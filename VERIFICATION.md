@@ -47,3 +47,23 @@ The private update uses site commit `8903220`. The separate release checks below
 [Organizer decision](evidence/screens/travel-decision-1440.png) · [Review](evidence/screens/travel-review-1440.png) · [Mobile review](evidence/screens/travel-review-360.png) · [Guest after cancellation](evidence/screens/travel-cancelled-390.png) · [Guest after confirmation](evidence/screens/travel-confirmed-390.png) · [Organizer receipt](evidence/screens/travel-receipt-360.png)
 
 Provider responses were generated inside the app. No external booking, payment, notification or paid inference was used. The automated browser scenarios executed locally. The private deployment status and access policy are checked separately.
+
+## Recording and rail recovery · 19 December 2026
+
+The private deployment described above has not been updated. The local Site fix is `f8d0169`. While recording a first train booking, cancellation and replacement, the approval wrongly rejected an unchanged offer after storage reordered fields. The server now compares all stored values independently of object key order. The regression test reproduces the previous failure, rejects a modified pickup point and checks that repeating a valid approval charges the simulated ledger once.
+
+| Check | Local result |
+| --- | --- |
+| `npm test` from the site directory | 35 passed. |
+| `npm run check` and `node_modules/.bin/eslint server/travel.ts server/travel.test.ts` | Passed. |
+| `npm run build` with the corrected source in an isolated copy | Passed. |
+| `node tests/worker.mjs` with the test URL changed from port 5250 to 5573 for the isolated Worker | Passed. Two-owner isolation, both AWS Strands workflows and booking replay succeeded. |
+| Browser capture of rail cancellation, hold and recovery | Two rehearsals and the recorded take succeeded on the corrected build. See 06:06 in the [chapter guide](planning/RECORDINGS.md). |
+| Approval to guest update | The recorded launch take measured 1,504 ms from the approval click to the revised guest message. Both sessions remained open. No refresh or edit accelerated the interval. |
+
+Both MP4 exports passed a full FFmpeg decode of picture and sound with `-xerror`. Their first 4,800 video packets have the same SHA-256 digest. The extracted text of every caption matched its English SRT. Picture is H.264 at 1920 × 1080 and 30 fps. Sound is stereo AAC at 48 kHz. Individual frames were checked across the edit, including approval, sync, the venue approach, the selected chair, the transition to the walkthrough and the closing card.
+
+| Cut | Frames | Chapters | Cues | Integrated loudness | True peak |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Launch · 02:40 | 4,800 | 8 | 38 | −15.9 LUFS | −2.3 dBTP |
+| Complete · 09:26 | 16,980 | 31 | 103 | −17.3 LUFS | −2.0 dBTP |

@@ -2,7 +2,7 @@
 
 BaraatOS keeps a wedding organizer’s decisions and a guest’s next destination on one versioned plan. This is a private design-review build for Winter Hacks. The planner can propose a reservation. Only the organizer can approve it. All bookings, the winter alert, personal details and travel arrangements are synthetic. No external notifications, payments or live bookings are enabled.
 
-[Demo and setup](site/README.md) · [Release checks](VERIFICATION.md) · [Screenshots](evidence/screens) · [Live Vertex run](evidence/vertex.json) · [AI and artwork](ARTWORK.md)
+[Films and chapters](planning/RECORDINGS.md) · [Demo and setup](site/README.md) · [Release checks](VERIFICATION.md) · [Screenshots](evidence/screens) · [Live Vertex run](evidence/vertex.json) · [AI and artwork](ARTWORK.md)
 
 ## Run the app
 
@@ -66,4 +66,6 @@ A single conditional D1 write updates the sandbox reservation, assignments, spen
 
 The top-level project includes a snapshot of the nested Site source. The Site has its own private Git history in the working directory. After subsequent Site edits, commit the intended nested revision and update that snapshot before handing off a new copy. The original [planning notes](planning/BUILD-PLAN.md) and [preflight](planning/AWS-PREFLIGHT.md) describe earlier targets. The implementation and release evidence here supersede those targets.
 
-GPT-6.3 Astra coordinated and implemented the app, tests and integrations through Codex. Claude Opus designed and implemented the guest, booking and review views. The [original stills and prompts](ARTWORK.md) use built-in OpenAI image generation. AI assistance and third-party licensing are documented here, in [the site notes](site/README.md) and [the planner notes](planner/README.md). The [film plan](planning/FILM-PLAN.md) is preproduction only. Recording is reserved for Astra 6.3 after the organizer reviews the design. There has been no public launch, video upload or competition submission. CSV import, voice commands, drag editing, vendor quotes, categorized expenses and hotel inventory remain P1.
+GPT-6.3 Astra coordinated and implemented the app, tests and integrations through Codex. Claude Opus designed and implemented the guest, booking and review views. The [original stills and prompts](ARTWORK.md) use built-in OpenAI image generation. AI assistance and third-party licensing are documented here, in [the site notes](site/README.md) and [the planner notes](planner/README.md).
+
+GPT-6.3 Astra captured and edited the [launch film and full walkthrough](planning/RECORDINGS.md) locally. The [shooting script](planning/FILM-PLAN.md) preserves the original plan. The MP4s and caption files stay in the local artifacts folder. There has been no public launch, video upload or competition submission. CSV import, voice commands, drag editing, vendor quotes, categorized expenses and hotel inventory remain P1.

@@ -143,6 +143,24 @@ test('rail provider failure keeps existing service and booked onward cab, cancel
   assert.equal(current(w).status,'blocked')
 })
 
+test('an approved rail quote survives a cancellation and a storage round trip, but a changed connection does not',()=>{
+  const initial=sampleWedding()
+  apply(initial,{type:'travelIncident',kind:'train',guestId:'riya',limit:200000,origin:'Durgapura'})
+  const w=copy(initial)
+  const approval=approve(w,['train-0'])
+  const modified=copy(w)
+  current(modified).options[0].ride!.point='Different gate'
+  refuses(modified,approval)
+
+  const pickup=guest(w).ride!.pickup
+  apply(w,approval)
+  apply(w,approval)
+  assert.equal(guest(w).ride?.train,'Aravali Link')
+  assert.equal(guest(w).ride?.pickup,pickup)
+  assert.equal(current(w).attempts.length,1)
+  assert.equal(w.committed-initial.committed,22000)
+})
+
 test('hotel replacement avoids occupied rooms, permits explicit retry and scopes confirmations to the record',()=>{
   const w=sampleWedding()
   w.guests[1].stay={hotel:'Raj Garden Inn',room:'201'}

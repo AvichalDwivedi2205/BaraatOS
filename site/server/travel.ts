@@ -1,4 +1,4 @@
-import type {Action, Guest, TravelKind, TravelNotice, TravelPlan, Wedding} from '../lib/types'
+import type {Action, Guest, TravelKind, TravelNotice, TravelOption, TravelPlan, Wedding} from '../lib/types'
 import { time } from '../lib/format'
 import {advance,at,log} from './proposals'
 import {integer,money,newId,recordById,requireThat,shift,textField} from './rules'
@@ -86,6 +86,16 @@ export function travelReplay(w:Wedding,a:Approval) {
   return {message:saved.message}
 }
 
+// Storage omits undefined ride fields. Rebuilding a cancelled trip can then
+// insert the same fields in a different order. Compare the full persisted
+// quote, preserving array order and every value while sorting object keys.
+function quoteSnapshot(offer:TravelOption) {
+  return JSON.stringify(offer, (_, value) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+  })
+}
+
 export function approveTravel(w:Wedding,a:Approval) {
   const replay=travelReplay(w,a)
   if(replay)return replay
@@ -102,7 +112,7 @@ export function approveTravel(w:Wedding,a:Approval) {
     const offer=recordById(p.options,id,'approved option')
     const current=recordById(checked,id,'provider')
     requireThat(!current.reasons.length,current.reasons.join(' '))
-    requireThat(JSON.stringify(offer)===JSON.stringify(current),'The reservation changed. Compare fresh options.')
+    requireThat(quoteSnapshot(offer)===quoteSnapshot(current),'The reservation changed. Compare fresh options.')
     return current
   })
   // Local provider adapter. A definite decline is the only reason to advance to

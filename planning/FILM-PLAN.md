@@ -6,7 +6,7 @@ A train runs late, a cab cancels and the reception moves indoors. Follow Riya fr
 
 [Director’s board](DIRECTORS-BOARD.html) · [Printable script](../output/pdf/BaraatOS-Shooting-Script.pdf) · [Original timing score](Timing-score.mp3) · [Edit sheet](SHOT-LIST.csv) · [Timed copy](DRAFT-CAPTIONS.srt)
 
-**How to read this.** Quoted lines are exact editorial copy set in type. A line break is a second beat. Keep the type beside the product, clear of its controls. The opening and closing words belong to Riya. The other lines provide context. The master uses no generated voice, fake call, message, notification or app sound. The music and effects form a timing sketch. The movie has yet to be recorded.
+**How to read this.** Quoted lines are editorial copy set in type. A line break is a second beat. Keep the type beside the product, clear of its controls. The opening and closing words belong to Riya. The other lines provide context. The master uses no generated voice, fake call, message, notification or app sound. This is the original shooting plan. See the [recordings and chapter guide](RECORDINGS.md) for the finished edit.
 
 **Visual direction.** A thin burgundy rule connects the printed venue, the invitation divider, the ledger, the aisle route and the place card. Ivory, dark ink and burgundy come from the app. Champagne is decorative. Use a single full-screen point of view. Frame actual UI with a readable crop, then stop moving before a figure appears. Use hard cuts, cuts on taps and matching baselines. Reserve the first and last shots for stationery. No chapter cards, stock footage or setup controls.
 
