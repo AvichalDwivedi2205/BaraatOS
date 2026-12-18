@@ -32,15 +32,15 @@ async function shot(page,name,widthsToTest=widths){
 async function loaded(page,txt){await page.getByText(txt).first().waitFor({timeout:13000})}
 try{
   await a.goto(base+'/organizer')
-  await loaded(a,/Explore sample wedding|Good (morning|afternoon|evening)/)
-  if(await button(a,'Explore sample wedding').count()){
+  await loaded(a,/Explore Mira & Arjun’s wedding|Good (morning|afternoon|evening)/)
+  if(await button(a,'Explore Mira & Arjun’s wedding').count()){
     await shot(a,'welcome')
-    await click(a,'Explore sample wedding')
+    await click(a,'Explore Mira & Arjun’s wedding')
   }else{
     await a.locator('.w-switch').click()
-    await click(a,'Explore new sample wedding')
+    await click(a,'Explore another sample wedding')
   }
-  await loaded(a,'Simulate cold wave')
+  await button(a,'Wedding day').waitFor()
   await shot(a,'desk')
   await click(a,'Riya’s invitation')
   await click(a,'Create private link')
@@ -53,6 +53,7 @@ try{
   await click(b,/attend|accept|count me|be there/i)
   await loaded(b,/Meet your cab/)
   await shot(b,'today')
+  await click(a,'Wedding day')
   await click(a,'Simulate cold wave')
   await loaded(a,'Review plan')
   await shot(a,'decision')

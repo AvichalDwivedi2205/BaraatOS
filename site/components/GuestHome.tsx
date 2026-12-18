@@ -125,19 +125,6 @@ function Rule({ className }: { className?: string }) {
   )
 }
 
-function Lotus({ className }: { className?: string }) {
-  return (
-    <svg className={`${s.lotus} ${className ?? ''}`} viewBox="0 0 48 28" aria-hidden="true" focusable="false">
-      <path d="M24 3 C28.5 9 28.5 17 24 23 C19.5 17 19.5 9 24 3 Z" />
-      <path d="M24 23 C17 21.5 12.5 15.5 11 9 C17 10.5 21.5 15.5 24 23 Z" />
-      <path d="M24 23 C31 21.5 35.5 15.5 37 9 C31 10.5 26.5 15.5 24 23 Z" />
-      <path d="M24 23 C15 23.5 7 20.5 2.5 15.5 C10 14.5 18 17.5 24 23 Z" />
-      <path d="M24 23 C33 23.5 41 20.5 45.5 15.5 C38 14.5 30 17.5 24 23 Z" />
-      <line x1="10" y1="26" x2="38" y2="26" />
-    </svg>
-  )
-}
-
 function Monogram({ couple }: { couple: string }) {
   const letters = coupleParts(couple).map((p) => p.trim()[0]?.toUpperCase() ?? '')
   return (
@@ -328,16 +315,15 @@ export default function GuestHome({ view, act, busy, offline, lastSync }: Props)
     <div className={s.root}>
       <a href="#guest-main" className={s.skip}>Skip to content</a>
 
-      <div className={s.strip} role="status">
+      {(offline || busy) && <div className={s.strip} role="status">
         <div className={s.stripInner}>
-          {view.demo && <span className={s.demo}>Demo data</span>}
           {offline ? (
             <span className={s.offline}>
               <WifiOff size={14} aria-hidden="true" /> Offline · showing details from {syncLabel(lastSync)}
             </span>
           ) : (
             <span className={s.stripMeta}>
-              Times in IST{lastSync ? ` · Updated ${syncLabel(lastSync)}` : ''}
+              All times IST
             </span>
           )}
           {busy && (
@@ -346,7 +332,7 @@ export default function GuestHome({ view, act, busy, offline, lastSync }: Props)
             </span>
           )}
         </div>
-      </div>
+      </div>}
 
       <header className={s.header}>
         <div className={s.headerInner}>
@@ -354,7 +340,7 @@ export default function GuestHome({ view, act, busy, offline, lastSync }: Props)
             <Monogram couple={view.couple} />
             <span className={s.brandText}>
               <span className={s.brandName}>{view.couple}</span>
-              <span className={s.brandSub}>{view.city}</span>
+              <span className={s.brandSub}>{view.city} · IST</span>
             </span>
           </button>
           <button
@@ -466,7 +452,6 @@ function InvitationView({ view, events, hallById, canAct, pending, offline, run,
     <article className={s.invite} aria-labelledby="invite-couple">
       <div className={s.inviteGrid}>
         <figure className={s.archWrap}>
-          <Lotus className={s.finial} />
           <div className={s.archFrame}>
             <div className={s.arch}>
               {photoFailed || !view.demo ? (
@@ -489,15 +474,18 @@ function InvitationView({ view, events, hallById, canAct, pending, offline, run,
         </figure>
 
         <div className={s.inviteText}>
-          <p className={s.eyebrow}>An invitation for {guest.name}</p>
+          <p className={s.inviteFor}>
+            <span>For</span> {guest.name}
+          </p>
           <h1 className={s.sr} ref={headRef} tabIndex={-1}>
             Your invitation from {view.couple}
           </h1>
+          <p className={s.inviteKicker}>Together with their families</p>
           <CoupleName couple={view.couple} as="p" id="invite-couple" />
-          <p className={s.inviteLine}>would love you beside them as they celebrate their wedding</p>
+          <p className={s.inviteLine}>would love you with them as they marry</p>
 
-          <p className={s.inviteDate}>{dateRange(view.date, view.endDate)}</p>
           <Rule className={s.inviteRule} />
+          <p className={s.inviteDate}>{dateRange(view.date, view.endDate)}</p>
           <p className={s.inviteVenue}>
             {view.venue}
             <span>{view.city}</span>
@@ -507,15 +495,15 @@ function InvitationView({ view, events, hallById, canAct, pending, offline, run,
           {events.length > 0 && (
             <section className={s.inviteEvents} aria-labelledby="invite-events">
               <h2 id="invite-events" className={s.smallCaps}>
-                {events.length === 1 ? 'You are invited to' : `You are invited to ${events.length} celebrations`}
+                {events.length === 1 ? 'Your celebration' : `Your ${events.length} celebrations`}
               </h2>
               <ul>
                 {events.map((e) => (
                   <li key={e.id}>
                     <span className={s.ieName}>{e.name}</span>
                     <span className={s.ieMeta}>
-                      {valid(e.start) ? `${dayShort(e.start)} · ${hm(e.start)}` : ''}
-                      {hallById.get(e.hallId) ? ` · ${hallById.get(e.hallId)!.name}` : ''}
+                      {valid(e.start) ? <time dateTime={e.start}>{dayShort(e.start)} · {hm(e.start)}</time> : null}
+                      {hallById.get(e.hallId) ? <span>{hallById.get(e.hallId)!.name}</span> : null}
                     </span>
                   </li>
                 ))}
@@ -525,7 +513,7 @@ function InvitationView({ view, events, hallById, canAct, pending, offline, run,
 
           <fieldset className={s.rsvp} disabled={!canAct}>
             <legend className={s.rsvpLegend}>
-              <span className={s.serifH2}>{responded ? 'Your reply' : 'Will you join them?'}</span>
+              <span className={s.serifH2}>{responded ? 'Your reply' : 'Kindly reply'}</span>
               <span className={s.rsvpStatus}>
                 {responded && <Check size={15} aria-hidden="true" />} {RSVP_STATUS[guest.rsvp]}
               </span>
@@ -566,7 +554,7 @@ function InvitationView({ view, events, hallById, canAct, pending, offline, run,
               Continue to your day <ArrowRight size={18} aria-hidden="true" />
             </button>
           )}
-          <p className={s.private}>This invitation is personal to you. Please don’t forward the link.</p>
+          <p className={s.private}>This link is just for you. Please keep it to yourself.</p>
         </div>
       </div>
     </article>
@@ -593,7 +581,6 @@ function TodayView(p: Shared) {
         <h1 ref={headRef} tabIndex={-1} className={s.h1}>
           {greeting}, {firstName(guest.name)}
         </h1>
-        <Rule className={s.headRule} />
       </header>
 
       {guest.rsvp !== 'attending' && (
@@ -645,12 +632,12 @@ function TodayView(p: Shared) {
 function NothingAhead({ view, events }: Shared) {
   return (
     <section className={s.heroCard}>
-      <p className={s.heroEyebrow}>Nothing else scheduled</p>
+      <p className={s.heroEyebrow}>Nothing else planned</p>
       <p className={s.heroTitle}>
         {events.length ? 'All of your celebrations have finished.' : 'Your hosts haven’t added events for you yet.'}
       </p>
       <p className={s.muted}>
-        Thank you for being part of {view.couple}’s wedding.
+        Thank you for celebrating with {view.couple}.
       </p>
     </section>
   )
@@ -758,10 +745,10 @@ function HeroCard(p: Shared & { step: Step }) {
 
   return (
     <section className={s.heroCard} aria-labelledby="hero-title">
-      <div className={s.heroTop}>
-        <p className={s.heroEyebrow}>{eyebrow}</p>
+      <p className={s.heroEyebrow}>
         <span className={s.heroIcon}>{icon}</span>
-      </div>
+        {eyebrow}
+      </p>
       <p className={s.heroTime}>
         <time dateTime={step.at}>{hm(step.at)}</time>
         <span>IST</span>
@@ -793,16 +780,16 @@ function ChangeNotice({ view, changes, steps, now, assignFor, openRoute, changeH
   return (
     <section className={s.change} aria-labelledby="change-h">
       <p className={s.changeEyebrow}>
-        <Route size={16} aria-hidden="true" /> Revised plan · updated {hm(latest.at)} IST
+        <Route size={16} aria-hidden="true" /> Plan updated · {hm(latest.at)} IST
       </p>
       <h2 id="change-h" className={s.changeTitle}>{changeHeadline(latest)}</h2>
-      {a && <p className={s.changeSeat}>Your new place: <strong>{seatLabel(a)}</strong></p>}
+      {a && <p className={s.changeSeat}>Your seat is now <strong>{seatLabel(a)}</strong></p>}
       <button type="button" className={s.primary} onClick={() => openRoute(latest.eventId)}>
         Open revised route <ArrowRight size={18} aria-hidden="true" />
       </button>
       {unchanged.length > 0 && (
         <div className={s.unchanged}>
-          <p className={s.smallCaps}>Unchanged</p>
+          <p className={s.smallCaps}>Still the same</p>
           <ul>
             {unchanged.map((x) => (
               <li key={x.key}>
@@ -941,12 +928,12 @@ function DelayCard({ view, canAct, pending, offline, run }: Shared) {
   return (
     <section className={s.card} aria-labelledby="delay-h">
       <h2 id="delay-h" className={s.cardTitle}>
-        <Hourglass size={18} aria-hidden="true" /> Running late?
+        <Hourglass size={17} aria-hidden="true" /> Running late?
       </h2>
       {current ? (
         <p className={s.cardText}>Your hosts know you’re running about <strong>{current} min</strong> late.</p>
       ) : (
-        <p className={s.cardText}>Let your hosts know. Nothing is rebooked automatically.</p>
+        <p className={s.cardText}>Pick roughly how late and we’ll let your hosts know. Nothing is rebooked automatically.</p>
       )}
       <fieldset className={s.chips} disabled={!canAct}>
         <legend className={s.sr}>How late will you be?</legend>
@@ -982,7 +969,7 @@ function StayCard({ view }: Shared) {
   return (
     <section className={s.card} aria-labelledby="stay-h">
       <h2 id="stay-h" className={s.cardTitle}>
-        <BedDouble size={18} aria-hidden="true" /> Your stay
+        <BedDouble size={17} aria-hidden="true" /> Your stay
       </h2>
       <p className={s.cardName}>{stay.hotel}</p>
       <dl className={s.details}>
@@ -1001,10 +988,10 @@ function HelpCard({ view }: Shared) {
   return (
     <section className={`${s.card} ${s.helpCard}`} aria-labelledby="help-h">
       <h2 id="help-h" className={s.cardTitle}>
-        <LifeBuoy size={18} aria-hidden="true" /> Need a hand?
+        <LifeBuoy size={17} aria-hidden="true" /> Need a hand?
       </h2>
       <p className={s.cardText}>
-        {view.host ? <>Your host, <strong>{view.host}</strong>, can help with travel, your stay or your seat.</> : 'Your hosts can help with travel, your stay or your seat.'}
+        {view.host ? <><strong>{view.host}</strong> is looking after guests and can help with travel, your room or your seat.</> : 'Your hosts can help with travel, your stay or your seat.'}
       </p>
       {href ? (
         <a className={s.secondary} href={href}>
@@ -1031,9 +1018,8 @@ function ScheduleView(p: Shared) {
   return (
     <div className={`${s.page} ${s.narrow}`}>
       <header className={s.pageHead}>
-        <p className={s.eyebrow}>{events.length === 1 ? '1 celebration' : `${events.length} celebrations`} · times in IST</p>
+        <p className={s.eyebrow}>{events.length === 1 ? 'One celebration' : `${events.length} celebrations`} · {view.city}</p>
         <h1 ref={headRef} tabIndex={-1} className={s.h1}>Your schedule</h1>
-        <Rule className={s.headRule} />
       </header>
       {days.length === 0 && <p className={s.muted}>Your hosts haven’t added any events for you yet.</p>}
       {days.map((d) => (

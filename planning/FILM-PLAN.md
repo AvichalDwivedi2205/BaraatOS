@@ -12,6 +12,10 @@ Riya is about to ask the bride a question every wedding guest has asked. “Mira
 
 The opening and closing words are a dramatic framing device. Never show a fake call, notification, chat or verification that Riya arrived. Print those lines as editorial text or use an existing, rights-cleared human performance if supplied. The default cut works with typography and original sound alone. No voice API or additional AI model is needed. The end line is **“BaraatOS. The invitation that keeps up.”**
 
+## Capture decisions
+
+Show a single application view at all times. Keep setup screens, test badges, chapter headers and rehearsal settings out of the launch footage. Set the train to Jaipur Express and the hotel fleet number to KBG 07 in the isolated wedding’s transport record before capture. Never alter existing guest records on the hosted site. Retain accurate disclosure at the point of a simulated weather alert or sandbox reservation. Use the real product screens and data throughout.
+
 ## The visual rule
 
 Begin close enough to feel the paper. A fine burgundy rule sits beneath *Garden Lawn* on an original ivory invitation. It matches the date on the phone, a schedule divider, the line under the wedding balance, a route with a contrasting outline, and finally the baseline on Riya's place card. Match a real feature of the previous frame to the next. Never bend, retouch or animate app values to get the match. Champagne appears as a small decorative flower at the ends of the paper rule. The route itself stays legible.
@@ -28,11 +32,11 @@ Use a single letterpress-inspired title system, a warm ink palette and one close
 
 ### 02 · 00:11–00:30 · Twenty minutes out
 
-Show all three RSVP states. Reconfirm the seeded Attending response without changing the count. Today shows train arrival 15:20, cab DEMO-07 at Gate 2 at 15:35. Hold long enough for a viewer to give the pickup point back. Tap Schedule and establish both original destinations, Lotus Hall at 17:00 and Garden Lawn at 19:00. The reception is one event in a larger day. Cut on the venue name to the organizer.
+Show all three RSVP states. Reconfirm the seeded Attending response without changing the count. Today shows train arrival 15:20, cab KBG 07 at Gate 2 at 15:35. Hold long enough for a viewer to give the pickup point back. Tap Schedule and establish both original destinations, Lotus Hall at 17:00 and Garden Lawn at 19:00. The reception is one event in a larger day. Cut on the venue name to the organizer.
 
 ### 03 · 00:30–00:48 · The cold arrives
 
-Show Avichal's uncluttered home. Trigger the labeled **Sample cold-wave alert** using the configured indoor limit of ₹50,000. Keep the “Demo data” indicator visible. Hold the single pending decision and open Review plan. Show that 120 people are affected. Ask a smaller, real question through Change constraints. “Could he do it for thirty thousand rupees?” Hold the blocked state. If computation needs more time, cut on an explicit passage of time before revealing the new result. Never imply a faster response.
+Show Avichal's uncluttered home. Prepare the simulated cold wave before the take, using the configured indoor limit of ₹50,000. Start on the actual weather decision. Keep its simulated alert label visible. Leave the setup controls out of frame. Hold the single pending decision and open Review plan. Show that 120 people are affected. Ask a smaller, real question through Change constraints. “Could he do it for thirty thousand rupees?” Hold the blocked state. If computation needs more time, cut on an explicit passage of time before revealing the new result. Never imply a faster response.
 
 ### 04 · 00:48–01:11 · Room for everyone
 
@@ -40,9 +44,9 @@ Hold on the rejection reasons. The lawn is exposed, Pearl is short by 24 seats a
 
 ### 05 · 01:11–01:32 · The shot the judges should remember
 
-Lock both live sessions inside one composition. The left two thirds show the organizer's review and approval. The right third shows the foreground guest window with the published lawn row visible. Use a single screen or simultaneous browser captures on one monotonic timebase. Pre-position both windows so mouse movement is confined to the left and all relevant text fits. Hold six seconds before clicking. “Watch Riya’s invitation.”
+Use one full-screen view at a time. Capture the organizer and Riya in separate sessions on one monotonic timeline. Begin with the organizer’s review. Keep the pointer clear of the price. Hold six seconds before the click. “Watch Riya’s invitation.”
 
-**At approximately 01:17, click Approve once.** Leave the pointer still, away from text. The score disappears. Do not touch, navigate, poll manually or refresh the guest browser. Capture the real interval until the server commits and Riya's notice appears. The scheduler's ordinary three-second revision polling is the sole update mechanism. Let the change breathe for at least four seconds. Hold the sandbox reference on the left, and the old and new location, timestamp and revised-route action on the right. No cuts, independent speed changes, post-produced notification, moving overlay or artificial latency counter anywhere in this take.
+**At approximately 01:17, click Approve once.** Switch directly to the simultaneous frame of the untouched guest capture. Keep the full interval from the click to the automatic update at real speed. Leave the guest window visible to the app throughout the take so normal polling continues. Keep Riya’s old and new destination, timestamp and revised-route action in view for at least four seconds. Show the reservation reference later in History. No manual refresh, extra notification, artificial counter or independent timing changes.
 
 If the next-action card and schedule cannot both fit, prioritize the changing reception row and the unchanged Lotus row. Gate 2 is already established. Verify the same cab in a clean continuation. A technical failure triggers a fix and a complete retake from a fresh seed.
 
@@ -62,12 +66,12 @@ Reopen History on a fresh page after persistence has been tested. Keep the sandb
 
 | Execution | Line to record or set in type |
 |---|---|
-| Local deterministic Strands | “Here, the demo planner runs locally.” |
-| EC2 deterministic Strands | “The demo planner runs privately on Amazon EC2.” |
+| Local deterministic Strands | “The planner uses fixed rules.” |
+| EC2 deterministic Strands | “The planner runs privately on Amazon EC2.” |
 | Local app with live Bedrock | “Amazon Bedrock interpreted the request.” |
 | EC2 with live Bedrock | “Amazon Bedrock interpreted the request on this AWS deployment.” |
 
-For live runs, show a redacted invocation reference tied to that proposal and the actual model label. For local runs, show the SDK graph executing real tools and identify Demo planner. A list of available models cannot serve as proof. No dashboard tour, staged logs or scrolling terminal full of identifiers.
+For live runs, show a redacted invocation reference tied to that proposal and the actual model label. For local runs, show the SDK graph executing real tools and identify the rules-based planner. A list of available models cannot serve as proof. No dashboard tour, staged logs or scrolling terminal full of identifiers.
 
 ### 08 · 02:28–02:40 · What she wanted to say
 
@@ -81,22 +85,22 @@ The lines below are a scratch script for timing. The separate SRT contains indiv
 |---|---|
 | The question | Mira? Sorry, just one thing. Is the reception still on the lawn? Riya’s twenty minutes from Jaipur. |
 | Twenty minutes out | She opens her invitation to Mira and Arjun’s wedding. Her train arrives at three twenty. Her cab will meet her at Gate Two. Lotus Hall at five. Garden Lawn at seven. |
-| The cold arrives | In this demo, a cold wave puts the outdoor reception at risk. Avichal asks BaraatOS to move 120 people indoors. Could he do it for thirty thousand rupees? |
+| The cold arrives | A simulated cold wave puts the outdoor reception at risk. Avichal asks BaraatOS to move 120 people indoors. Could he do it for thirty thousand rupees? |
 | Room for everyone | Pearl is twenty-four places short. Palace breaks the budget. The lowest workable quote is thirty-eight thousand rupees. At his original limit, Amber fits everyone. Four guests need step-free routes. All four have one. That leaves twenty-two thousand in the wedding budget. |
 | The proof | Watch Riya’s invitation. There. Amber Hall. Her cab and the ceremony stay exactly where they were. |
 | All the way to the chair | At the venue, Riya can pick an entrance or scan its sign. One path takes her inside. All the way to her chair. Table twelve. Seat four. If 3D won’t load, she has the same route in a map and written steps. |
-| The receipt | Back in History, Avichal can see the saved sandbox reservation. AWS Strands Agents coordinated venue, travel and seating checks. Here, the demo planner runs locally. A separate verifier checked the price, seats and routes. Avichal approved the move. |
+| The receipt | Back in History, Avichal can see the saved sandbox reservation. AWS Strands Agents coordinated venue, travel and seating checks. The planner uses fixed rules. A separate verifier checked the price, seats and routes. Avichal approved the move. |
 | What she wanted to say | Mira? You look beautiful. BaraatOS. The invitation that keeps up. |
 
 ## Capture and postproduction
 
 1. **Freeze the build.** Record a build ID, clock, seed, runtime mode and hall geometry hash. Verify clean setup, the matching 120 assignments, four accessible routes, Riya's chair, proposal boundary, restart persistence and the five-second sync target. Run the entire recording path successfully twice before recording. Keep two isolated browser contexts with separate secure session storage outside the project. Use only synthetic records.
-2. **Prepare the frame.** Target a 3840×2160 timeline at 30 fps only when the source is genuinely sharp enough. Otherwise master at native 1920×1080, 30 fps. Use high-density screen captures with a readable crop, a 1440 px organizer viewport and 390 px guest viewport. Check the 360 px variant separately. Reserve 5% outer margins and a clear lower caption region. Test the pair at a 720p playback size. Disable unrelated desktop notifications and hide credentials before recording. Turn off any external telemetry that might log an invitation.
-3. **Record under Astra 6.3.** Use semantic Playwright actions and assertions to drive approved screens. Capture the synchronized pair with a common start clock, or one real desktop recording with two foreground windows. Use event traces outside frame to confirm alignment. Record three clean proof takes with independent development-only resets, short handles on both ends and no deliberate duplicate approval. Keep real waiting time. Select one whole take, then use its exact approval and guest session for related shots. Archive its run reference for continuity.
+2. **Prepare the frame.** Target a 3840×2160 timeline at 30 fps only when the source is genuinely sharp enough. Otherwise master at native 1920×1080, 30 fps. Use high-density screen captures with a readable crop, a 1440 px organizer viewport and 390 px guest viewport. Check the 360 px variant separately. Reserve 5% outer margins and a clear lower caption region. Check each individual view at a 720p playback size. Disable unrelated desktop notifications and hide credentials before recording. Turn off any external telemetry that might log an invitation.
+3. **Record under Astra 6.3.** Use semantic Playwright actions and assertions to drive approved screens. Capture both sessions with the same clock. Show only one at a time. Use event traces outside frame to confirm alignment. Record three clean proof takes with independent development-only resets, short handles on both ends and no deliberate duplicate approval. Keep real waiting time. Select one whole take, then use its exact approval and guest session for related shots. Archive its run reference for continuity.
 4. **Cut for comprehension.** Match on the rule and venue text. Cut directly for changes of viewpoint. Use only small, eased crop movements and never while someone is reading a number. Preserve the approval interval at 1×. If the story runs over, trim the opening and transition handles before touching the proof. No global speed-up or synthetic interpolation of the interface.
 5. **Compose the sound.** A soft two-beat wheel pattern at approximately 80 BPM becomes a hand-drum rhythm, then a plucked three-note phrase. Create original tones and percussion with deterministic audio synthesis or use existing cleared recordings. Keep the opening intimate. Pull the score down before the approval, leave an honest stretch of room tone, and let the melody return only after the update. The click is an editorial accent. Never add a notification chime that suggests an external message. No generative voice provider. Target around −16 LUFS integrated and at most −1.5 dB true peak, and check mono playback.
 6. **Finish.** Keep app colors faithful. Grade only title elements and any licensed inserts. Export a clean high-quality master, a captioned H.264 MP4 with AAC stereo at 48 kHz, a timed SRT and a thumbnail made from the actual proposal and chair. Keep a separate clean textless screen-capture archive. Follow [YouTube upload guidance](https://support.google.com/youtube/answer/1722171?hl=en). Provide a 30-second launch cut only after the judged cut and release checks pass.
-7. **Inspect.** Use FFprobe on duration, streams, frame rate, dimensions and audio. Check all 23 shot boundaries plus frames every five seconds. Play straight through with sound, muted, on a narrow display and at 720p. Inspect captions against controls, aspect ratio, clipping, font loading, demo labels and launch copy. Confirm duration is strictly below 180 seconds including black frames. Deliver files locally. The organizer controls upload, signed-out verification and submission.
+7. **Inspect.** Use FFprobe on duration, streams, frame rate, dimensions and audio. Check all 23 shot boundaries plus frames every five seconds. Play straight through with sound, muted, on a narrow display and at 720p. Inspect captions against controls, aspect ratio, clipping, font loading, simulation disclosures and launch copy. Confirm duration is strictly below 180 seconds including black frames. Deliver files locally. The organizer controls upload, signed-out verification and submission.
 
 ## The first-viewer test
 

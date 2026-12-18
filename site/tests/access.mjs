@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { chromium } from 'playwright'
 
-const baseURL = 'http://127.0.0.1:5249'
+const baseURL = process.env.BARAATOS_URL || 'http://127.0.0.1:5249'
+assert.match(baseURL, /^http:\/\/127\.0\.0\.1:\d+$/)
 const plan = { type: 'plan', eventId: 'reception', limit: 5_000_000, indoor: true, guided: true }
 const reception = view => view.events.find(e => e.id === 'reception')
 const ceremony = view => view.events.find(e => e.id === 'ceremony')
@@ -23,7 +24,7 @@ async function request(ctx, path, body, expected = 200, headers = {}) {
       headers: { ...(body ? { 'X-Baraat': '1', 'Content-Type':'application/json' } : {}), ...headers },
     })
   } catch {
-    throw new Error('Local HTTP request failed. Check Vinext on loopback port 5249.')
+    throw new Error('Local HTTP request failed. Check the local Vinext server.')
   }
   const status = result.status()
   if (expected !== null) assert.equal(status, expected, 'Unexpected API response status')

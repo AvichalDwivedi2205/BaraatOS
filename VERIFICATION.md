@@ -9,7 +9,7 @@ Checks were run on 18 December 2026. These are local results unless the row expl
 | `cd site && npm test` | 26 passed. Includes solver, money, locks, malformed output, replay, real Strands graph execution in workerd with outbound access denied, geometry, QR and route parity. |
 | `cd planner && uv run pytest -q` | 40 passed. Includes real Python Strands, CP-SAT, independent verification, mocked Vertex transport, Lambda handler and packaging checks. |
 | `cd site && npm run test:access` | Nine passed. Anonymous and cross-guest requests denied, revocation, stale writes, inventory withdrawal, reject, idempotent replay, concurrent edits, delay and decline. |
-| `cd site && npm run test:flow` | Pass with two isolated browser contexts. Last observed approval to guest-visible Amber took 2,837 ms locally. The previous hosted-mode rehearsal took 2,869 ms. These are observations, not a latency guarantee. |
+| `cd site && npm run test:flow` | Pass with two isolated browser contexts. The latest isolated run took 2,866 ms from approval to guest-visible Amber. This is a local observation. |
 | `cd site && CHROME_CHANNEL=chrome node tests/navigation.browser.mjs` | Five passed. Chromium at 360, 390 and 1440 px and WebKit at 360 and 390 px. Includes forced WebGL failure, keyboard, step-free detours, valid and invalid QR images, and touch targets. |
 | `node checks/edit.mjs` | Pass. New wedding, no inherited guests, travel edit, seating and lock, keyboard dismissal, reload, 360 px. |
 | `node checks/refresh.mjs` | Pass. Offline guest sees last published chair. Reconnection replaces an open Garden Lawn route with Table 12, Seat 4 in Amber. |
@@ -17,9 +17,15 @@ Checks were run on 18 December 2026. These are local results unless the row expl
 | `cd site && BARAATOS_ALLOW_VERTEX=1 node tests/live.mjs` with live service | Pass. One Vertex call was made by the organizer application. [Sanitized evidence](evidence/vertex.json) includes graph timing, model, token count and zero approvals. |
 | Private Sites deployment and access check | Pass. Owner-only access, one allowed account, no additional editors. With a service credential but no user identity, the guest shell returned 200, organizer redirected to sign-in, and both scoped APIs returned 401. Full interaction was verified locally. |
 | Live AWS Lambda or Bedrock | Not run. The application uses real AWS open-source Strands. No AWS-hosted compute claim. |
-| Public guest distribution, recording and submission | Deferred. The Site is owner-only for review. No recording before design approval. |
+| Public guest distribution, launch film and submission | Deferred pending design review. Separate silent screen recordings are for private review. |
 
 The [screenshots](evidence/screens) are real browser stills of the app with synthetic records. The automated flow writes a complete set under `artifacts/`. Keyboard and reduced-motion paths were exercised. No external accessibility certification, real on-site routing test or authenticated hosted multi-user trial was performed.
+
+## Private design revision
+
+The second private Sites version uses the same source as site commit `ba81ff6`. The owner-only access policy is unchanged. The new organizer clock opens Wedding day, where the simulated cold wave is available. The test recordings use a separate database and editable transport fields set to Jaipur Express and KBG 07. The original fixtures remain available. The launch film still awaits review.
+
+The updated site passed `npm run check`, `npm test`, `npm run build` and `npm run lint` with four image optimization warnings. Run `BARAATOS_URL=http://127.0.0.1:5288 npm run test:access` and `BARAATOS_URL=http://127.0.0.1:5288 npm run test:flow` from the site with an isolated preview on port 5288. Both ran successfully. The flow checked both roles at 360, 390 and 1440 pixels.
 
 ## Clean export and process restart
 

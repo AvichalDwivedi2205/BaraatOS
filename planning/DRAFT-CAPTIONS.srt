@@ -37,7 +37,7 @@ Garden Lawn at seven.
 
 10
 00:00:30,400 --> 00:00:35,800
-In this demo, a cold wave puts
+A simulated cold wave puts
 the outdoor reception at risk.
 
 11
@@ -129,7 +129,7 @@ venue, travel and seating checks.
 
 30
 00:02:14,900 --> 00:02:18,600
-Here, the demo planner runs locally.
+The planner uses fixed rules.
 
 31
 00:02:19,100 --> 00:02:23,600

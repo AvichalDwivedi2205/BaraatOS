@@ -71,8 +71,8 @@ function modeLabel(mode: unknown) {
   const m = str(mode).toLowerCase()
   if (!m) return ''
   if (m.includes('bedrock')) return 'Strands with Bedrock'
-  if (m.includes('strands')) return str(mode)
-  if (m.includes('demo') || m.includes('determin')) return 'Demo planner (deterministic)'
+  if (m.includes('strands')) return 'AWS Strands'
+  if (m.includes('demo') || m.includes('determin')) return 'the rules-based planner'
   return str(mode)
 }
 
@@ -385,7 +385,7 @@ export default function Review({ w, p, act, busy, offline, onClose, onProposal, 
           {[
             clock(p.at) && `Drafted ${clock(p.at)} IST`,
             int(p.revision) > 0 && `from revision ${int(p.revision)}`,
-            modeLabel(p.mode) && `by ${modeLabel(p.mode)}`,
+            modeLabel(p.mode),
           ].filter(Boolean).join(' · ')}
         </p>
       </header>
@@ -436,7 +436,7 @@ export default function Review({ w, p, act, busy, offline, onClose, onProposal, 
             <li>
               Reserve <strong>{toName}</strong> for the {eventName}
               {timeRange && <> · {timeRange} IST</>}{day(d.event?.start) && <>, {day(d.event?.start)}</>}.
-              <span className={s.sub}>Sandbox reservation; no money moves outside BaraatOS.</span>
+              <span className={s.disclose}>Sandbox reservation. No payment or vendor request will be sent.</span>
             </li>
             {fromName && d.from?.id !== p.hallId && <li>Release <strong>{fromName}</strong> for this event.</li>}
             <li>
@@ -458,8 +458,8 @@ export default function Review({ w, p, act, busy, offline, onClose, onProposal, 
           <div className={s.compare} role="table" aria-label={`${eventName}: now and proposed`}>
             <div role="row" className={s.compareHead}>
               <span role="columnheader" className={s.visuallyHidden}>Detail</span>
-              <span role="columnheader">Now</span>
-              <span role="columnheader">Proposed</span>
+              <span role="columnheader" className={s.compareNowHead}>Now</span>
+              <span role="columnheader" className={s.compareNewHead}>Proposed</span>
             </div>
             <CompareRow label="Hall" a={fromName || '—'} b={toName} />
             <CompareRow label="Setting" a={d.from ? (d.from.indoor ? 'Indoor' : 'Outdoor') : '—'} b={d.to ? (d.to.indoor ? 'Indoor' : 'Outdoor') : '—'} />
@@ -562,7 +562,7 @@ export default function Review({ w, p, act, busy, offline, onClose, onProposal, 
                       </button>
                     ) : <span className={s.guestNameStatic}>{r.name}</span>}
                     <span className={s.move}>
-                      <span>{r.was ? `${d.nameOf(r.was.hallId)} ${int(r.was.table)}·${int(r.was.seat)}` : 'Not seated'}</span>
+                      <span className={s.moveFrom}>{r.was ? `${d.nameOf(r.was.hallId)} ${int(r.was.table)}·${int(r.was.seat)}` : 'Not seated'}</span>
                       <ArrowRight aria-hidden="true" size={13} className={s.moveArrow} /><span className={s.visuallyHidden}> to </span>
                       <span className={r.now ? s.moveTo : s.moveNone}>{r.now ? `${d.nameOf(r.now.hallId)} ${int(r.now.table)}·${int(r.now.seat)}` : 'No seat'}</span>
                     </span>
@@ -869,6 +869,7 @@ function SeatFinder(props: {
 
   return (
     <div className={s.finder}>
+      <div className={s.finderTop}>
       <div className={s.searchWrap}>
         <label htmlFor={uid + 'find'} className={s.label}>Find a guest’s new seat</label>
         <div className={s.search}>
@@ -920,15 +921,16 @@ function SeatFinder(props: {
           <p className={s.hint}>Search or pick a name to highlight their chair.</p>
         )}
       </div>
+      </div>
 
       <SeatMap hall={hall} hallName={hallName} tables={tables} perTable={perTable} seats={seats}
         selected={selected} selectedName={selectedId ? name(selectedId) : ''} onPick={onPick} />
 
       <ul className={s.legend} aria-hidden="true">
-        <li><svg width="14" height="14"><circle cx="7" cy="7" r="5" className={s.chairTaken} /></svg>Seated</li>
-        <li><svg width="14" height="14"><circle cx="7" cy="7" r="5" className={s.chairFree} /></svg>Open</li>
-        <li><svg width="14" height="14"><circle cx="7" cy="7" r="5" className={s.chairLocked} /></svg>Locked</li>
-        <li><svg width="14" height="14"><circle cx="7" cy="7" r="5" className={s.chairSelected} /></svg>Highlighted</li>
+        <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" className={s.chairTaken} /></svg>Seated</li>
+        <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" className={s.chairFree} /></svg>Open</li>
+        <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" className={s.chairLocked} /></svg>Locked</li>
+        <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" className={s.chairSelected} /></svg>Highlighted</li>
         <li className={s.legendNote}>Seats run clockwise from 1 at the top of each table</li>
       </ul>
 
@@ -938,7 +940,15 @@ function SeatFinder(props: {
           {byTable.map(([t, list]) => (
             <div key={t}>
               <dt>Table {t}</dt>
-              <dd>{list.map(a => `${int(a.seat)} ${name(a.guestId)}`).join(' · ')}</dd>
+              <dd>
+                <ol className={s.seatList}>
+                  {list.map(a => (
+                    <li key={a.guestId} className={a.guestId === selectedId ? s.seatItemSel : undefined}>
+                      <span className={s.seatNo}>{int(a.seat)}</span> {name(a.guestId)}
+                    </li>
+                  ))}
+                </ol>
+              </dd>
             </div>
           ))}
         </dl>
@@ -960,10 +970,10 @@ function SeatMap({ hall, hallName, tables, perTable, seats, selected, selectedNa
 
   const cols = tables <= 3 ? tables : Math.min(6, Math.ceil(Math.sqrt(tables)))
   const rows = Math.ceil(tables / cols)
-  const cell = 100, pad = 22, stageH = 26, top = pad + stageH + 22
+  const cell = 116, pad = 22, stageH = 28, top = pad + stageH + 20
   const W = cols * cell + pad * 2
   const H = top + rows * cell + 46
-  const tableR = 19, ring = 33, chairR = 6.4
+  const tableR = 21, ring = perTable > 10 ? 37 : 35, chairR = perTable > 12 ? 6.6 : 7.6
   const selTable = selected ? int(selected.table) : -1
   const selSeat = selected ? int(selected.seat) : -1
   const entrance = str(hall?.entrance) || 'Entrance'
@@ -984,13 +994,13 @@ function SeatMap({ hall, hallName, tables, perTable, seats, selected, selectedNa
     <div className={s.mapFrame}>
       <svg viewBox={`0 0 ${W} ${H}`} className={s.map} role="img" aria-labelledby={titleId}>
         <title id={titleId}>{label}</title>
-        <rect x={4} y={4} width={W - 8} height={H - 8} rx={6} className={s.floor} />
+        <rect x={4} y={4} width={W - 8} height={H - 8} rx={8} className={s.floor} />
         {/* door gap and label */}
         <rect x={W / 2 - 34} y={H - 6} width={68} height={4} className={s.door} />
         <path d={`M ${W / 2 - 5} ${H - 28} l 5 -6 l 5 6`} className={s.doorArrow} />
         <text x={W / 2} y={H - 14} className={s.mapCaption} textAnchor="middle">{entrance}</text>
         {/* stage */}
-        <rect x={W / 2 - Math.min(110, W / 3)} y={pad} width={Math.min(220, (W * 2) / 3)} height={stageH} rx={3} className={s.stage} />
+        <rect x={W / 2 - Math.min(110, W / 3)} y={pad} width={Math.min(220, (W * 2) / 3)} height={stageH} rx={5} className={s.stage} />
         <text x={W / 2} y={pad + stageH / 2 + 4} className={s.mapCaption} textAnchor="middle">Stage</text>
 
         {Array.from({ length: tables }, (_, i) => i + 1).map(t => {
@@ -1012,7 +1022,7 @@ function SeatMap({ hall, hallName, tables, perTable, seats, selected, selectedNa
                       onClick={a ? () => onPick(a.guestId) : undefined}
                       style={a ? { cursor: 'pointer' } : undefined} />
                     {isSel && (() => {
-                      const o = chairAt(cx, cy, n, ring + 12.5)
+                      const o = chairAt(cx, cy, n, ring + chairR + 6.5)
                       return <text x={o.x} y={o.y + 3} textAnchor="middle" className={sel ? s.seatNumSel : s.seatNum}>{n}</text>
                     })()}
                   </g>

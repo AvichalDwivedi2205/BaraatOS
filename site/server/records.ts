@@ -223,10 +223,10 @@ export function editRecord(w: Wedding, action: Action): ActionResult {
     case 'seat': return saveSeat(w, action)
     case 'settings': return settings(w, action.patch)
     case 'clock': {
-      requireThat(w.demo, 'Only the sample wedding has a demo clock.')
-      w.now = timestamp(action.now, 'the demo clock')
+      requireThat(w.demo, 'Only the sample wedding can change time.')
+      w.now = timestamp(action.now, 'the wedding time')
       advance(w)
-      return { message: 'Demo clock updated.' }
+      return { message: 'Wedding time updated.' }
     }
     case 'rsvp': {
       const guest = recordById(w.guests, action.guestId, 'guest')

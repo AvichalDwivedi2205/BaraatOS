@@ -46,10 +46,9 @@ export function usePlan(role:'host'|'guest'){
     if(started.current)return
     started.current=true
     const token=role==='guest'?location.hash.slice(1):''
-    if(token){
-      history.replaceState(null,'',location.pathname)
-      read('',{token}).then(()=>refresh()).catch(()=>fail('This invitation is unavailable or has expired. Ask your host for a new link.'))
-    }else void refresh()
+    if(token)history.replaceState(null,'',location.pathname)
+    const session=token?read('',{token}):Promise.resolve()
+    void session.then(()=>refresh(),()=>fail('This invitation is unavailable or has expired. Ask your host for a new link.'))
   },[read,refresh,role])
   useEffect(()=>{
     if(!loaded||error)return

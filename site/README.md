@@ -17,10 +17,10 @@ Open http://127.0.0.1:5249/organizer for the local simulated organizer identity.
 
 ## Rehearse the change
 
-1. Choose **Explore sample wedding**. Open **Riya’s invitation**, then **Create private link** and **Open invitation**. Use a second window for the guest. On the private deployment only the signed-in Site owner can access either view. Guest links last seven days. The guest session lasts one day. Revoke from the same invitation controls.
+1. Choose **Explore Mira & Arjun’s wedding**. Open **Riya’s invitation**, then **Create private link** and **Open invitation**. Use a second window for the guest. On the private deployment only the signed-in Site owner can access either view. Guest links last seven days. The guest session lasts one day. Revoke from the same invitation controls.
 2. Accept the invitation or continue to Today. Confirm Jaipur Junction at 15:20 and Gate 2 at 15:35. The Schedule includes the Lotus Hall ceremony and Garden Lawn reception.
-3. Back in the organizer, **Simulate cold wave** and **Review plan**. Check the cap, remaining budget, rejected halls and Riya’s seat. **Approve** once. On the guest screen open the revised route. Try both doors, My seat, the 2D plan and the text directions. History records the sandbox reference and real planner evidence.
-4. To challenge the solver, begin a fresh sample from Demo data. Choose Plan a change and set the cap to ₹30,000. Review the independently checked ₹38,000 adjustment. For a lock challenge, use Manage → Seating to lock a lawn seat and simulate the cold wave again.
+3. Back in the organizer, the city and time above the next event, then **Simulate cold wave** and **Review plan**. Check the cap, remaining budget, rejected halls and Riya’s seat. **Approve** once. On the guest screen open the revised route. Try both doors, My seat, the 2D plan and the text directions. History records the sandbox reference and real planner evidence.
+4. To challenge the solver, begin a fresh sample from the city and time above the next event. Choose Plan a change and set the cap to ₹30,000. Review the independently checked ₹38,000 adjustment. For a lock challenge, use Manage → Seating to lock a lawn seat and simulate the cold wave again.
 
 Type “Where is Riya seated?”, “What changed?” or “Move the reception indoors for up to ₹50,000”. A new wedding starts with zero guests. Add an attending guest and a pickup, then generate a seating proposal from Manage → Seating. New weddings use an initials motif in place of the sample couple.
 

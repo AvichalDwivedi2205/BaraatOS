@@ -1,6 +1,7 @@
 /* BaraatOS · Guest experience
-   Ivory stationery, burgundy ink, champagne used only for ornament.
-   No gradients. Every interactive target is at least 44px. */
+   The invitation is a printed card: ivory stock, wine ink, one champagne rule.
+   Today, Schedule and Venue read like a travel itinerary: ruled lines, not boxes.
+   No gradients, no shadows. Every interactive target is at least 44px. */
 
 .root {
   --gh-ivory: #faf7f0;
@@ -106,16 +107,6 @@
   stroke: none;
 }
 
-.lotus {
-  display: block;
-  width: 48px;
-  height: 28px;
-  color: var(--gh-champagne);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 0.9;
-  stroke-linejoin: round;
-}
 
 .monogram {
   position: relative;
@@ -171,18 +162,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-}
-.demo {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 9px;
-  border: 1px solid var(--gh-burgundy);
-  border-radius: 999px;
-  color: var(--gh-burgundy);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .stripMeta {
   font-variant-numeric: tabular-nums;
@@ -268,31 +247,32 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 4px;
   flex: none;
-  border: 1px solid var(--gh-line-strong);
-  border-radius: 999px;
-  background: var(--gh-paper);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
   font-size: 14px;
   font-weight: 500;
-  color: var(--gh-ink);
+  color: var(--gh-muted);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 .inviteBtn:hover {
-  border-color: var(--gh-burgundy);
+  color: var(--gh-ink);
 }
 .inviteBtn svg {
-  color: var(--gh-burgundy);
+  color: var(--gh-gold);
 }
 .inviteOn,
 .inviteOn:hover {
-  background: var(--gh-burgundy);
-  border-color: var(--gh-burgundy);
-  color: var(--gh-on-burgundy);
+  border-bottom-color: var(--gh-burgundy);
+  color: var(--gh-burgundy);
+  font-weight: 600;
 }
 .inviteOn svg {
-  color: var(--gh-on-burgundy);
+  color: var(--gh-burgundy);
 }
 
 /* ───────── live update ribbon ───────── */
@@ -337,7 +317,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--gh-on-burgundy);
   color: var(--gh-burgundy);
   font-size: 14px;
@@ -459,7 +439,7 @@
   gap: 8px;
   min-height: 48px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-family: var(--gh-sans);
   font-size: 15px;
   font-weight: 600;
@@ -555,17 +535,6 @@
   padding-top: 14px;
   width: min(76vw, 320px);
 }
-.finial {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  transform: translateX(-50%);
-  padding: 0 6px;
-  width: 60px;
-  height: 28px;
-  background: var(--gh-ivory);
-}
 .archFrame {
   padding: 9px;
   border: 1px solid var(--gh-champagne);
@@ -614,6 +583,33 @@
   align-items: center;
   text-align: center;
 }
+.inviteFor {
+  margin: 0 0 22px;
+  font-family: var(--gh-serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gh-ink);
+}
+.inviteFor span {
+  margin-right: 4px;
+  font-family: var(--gh-sans);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gh-gold);
+}
+.inviteKicker {
+  margin: 0 0 6px;
+  font-family: var(--gh-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gh-muted);
+}
 .coupleName {
   display: flex;
   flex-direction: column;
@@ -638,7 +634,7 @@
 }
 .inviteLine {
   max-width: 24ch;
-  margin: 8px 0 26px;
+  margin: 10px 0 0;
   font-family: var(--gh-serif);
   font-size: 22px;
   font-style: italic;
@@ -655,11 +651,11 @@
   text-wrap: balance;
 }
 .inviteRule {
-  margin: 14px auto 16px;
-  max-width: 220px;
+  margin: 26px auto 18px;
+  max-width: 200px;
 }
 .inviteVenue {
-  margin: 0;
+  margin: 10px 0 0;
   font-family: var(--gh-serif);
   font-size: 22px;
   font-weight: 600;
@@ -700,7 +696,10 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 0;
+  padding: 10px 0;
+}
+.inviteEvents li + li {
+  border-top: 1px solid var(--gh-line);
 }
 .ieName {
   font-family: var(--gh-serif);
@@ -712,6 +711,9 @@
   font-size: 14px;
   color: var(--gh-muted);
   font-variant-numeric: tabular-nums;
+}
+.ieMeta > * + *::before {
+  content: ' · ';
 }
 
 .rsvp {
@@ -732,7 +734,7 @@
 }
 .serifH2 {
   font-family: var(--gh-serif);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 600;
   line-height: 1.1;
   color: var(--gh-ink);
@@ -746,30 +748,33 @@
 }
 .rsvpOptions {
   display: grid;
-  gap: 10px;
+  border-top: 1px solid var(--gh-line-strong);
 }
 .rsvpBtn {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 66px;
-  padding: 12px 18px;
-  border: 1px solid var(--gh-line-strong);
-  border-radius: 14px;
-  background: var(--gh-paper);
+  min-height: 64px;
+  padding: 12px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--gh-line-strong);
+  border-radius: 0;
+  background: none;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 .rsvpBtn:hover {
-  border-color: var(--gh-burgundy);
+  background: var(--gh-paper);
 }
-.rsvpOn {
-  border-color: var(--gh-burgundy);
-  box-shadow: inset 0 0 0 1px var(--gh-burgundy);
+.rsvpOn,
+.rsvpOn:hover {
   background: var(--gh-blush);
   cursor: default;
+}
+.rsvpOn .rsvpLabel {
+  color: var(--gh-burgundy);
 }
 .rsvp:disabled .rsvpBtn {
   cursor: not-allowed;
@@ -824,11 +829,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 16px;
-  margin-bottom: 20px;
-  padding: 16px 18px;
-  border: 1px solid var(--gh-line-strong);
-  border-radius: 16px;
-  background: var(--gh-paper);
+  margin-bottom: 24px;
+  padding: 14px 0;
+  border-top: 1px solid var(--gh-line-strong);
+  border-bottom: 1px solid var(--gh-line-strong);
 }
 .replyCard p {
   flex: 1 1 220px;
@@ -853,30 +857,13 @@
 
 .heroCard {
   position: relative;
-  padding: 24px 22px 22px;
-  border: 1px solid var(--gh-line);
-  border-radius: 22px;
-  background: var(--gh-paper);
-  box-shadow: 0 1px 0 rgba(40, 35, 31, 0.03), 0 18px 40px -30px rgba(40, 35, 31, 0.45);
-}
-.heroCard::before {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border: 1px solid #efe5d3;
-  border-radius: 17px;
-  pointer-events: none;
-}
-.heroCard > * {
-  position: relative;
-}
-.heroTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  padding: 18px 0 6px;
+  border-top: 2px solid var(--gh-burgundy);
 }
 .heroEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 12.5px;
   font-weight: 600;
@@ -886,18 +873,13 @@
   font-variant-numeric: tabular-nums;
 }
 .heroIcon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--gh-line-strong);
-  border-radius: 50%;
-  color: var(--gh-gold);
+  display: inline-flex;
+  color: var(--gh-burgundy);
 }
 .heroIcon svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.6;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
 }
 .heroTime {
   display: flex;
@@ -965,9 +947,8 @@
   align-items: flex-start;
   gap: 8px;
   margin: 14px 0 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--gh-sand);
+  padding: 10px 0 10px 14px;
+  border-left: 2px solid var(--gh-champagne);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -978,10 +959,8 @@
 
 /* revised plan */
 .change {
-  padding: 22px 22px 20px;
-  border: 1px solid var(--gh-blush-line);
-  border-left: 4px solid var(--gh-burgundy);
-  border-radius: 18px;
+  padding: 20px 20px 16px;
+  border-left: 3px solid var(--gh-burgundy);
   background: var(--gh-blush);
   animation: gh-arrive 0.5s ease-out both;
 }
@@ -1191,10 +1170,7 @@
 .liveTag {
   display: inline-block;
   margin-left: 10px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--gh-burgundy);
-  color: var(--gh-on-burgundy);
+  color: var(--gh-burgundy);
   font-family: var(--gh-sans);
   font-size: 11px;
   font-weight: 600;
@@ -1206,13 +1182,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 10px 0 0;
-  padding: 4px 11px;
-  border: 1px solid var(--gh-blush-line);
-  border-radius: 999px;
-  background: var(--gh-blush);
+  margin: 8px 0 0;
   color: var(--gh-burgundy);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 .detailsInline {
@@ -1246,18 +1218,19 @@
 
 /* side cards */
 .card {
-  padding: 20px 20px 18px;
-  border: 1px solid var(--gh-line);
-  border-radius: 18px;
-  background: var(--gh-paper);
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--gh-line-strong);
 }
 .cardTitle {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin: 0 0 8px;
-  font-size: 15px;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 12.5px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gh-ink);
 }
 .cardTitle svg {
   color: var(--gh-gold);
@@ -1265,9 +1238,10 @@
 .cardText {
   margin: 0 0 14px;
   font-family: var(--gh-serif);
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: 500;
   line-height: 1.38;
+  text-wrap: pretty;
 }
 .cardText strong {
   font-weight: 700;
@@ -1293,10 +1267,10 @@
 }
 .chip {
   min-height: 44px;
-  min-width: 66px;
-  padding: 0 14px;
+  min-width: 62px;
+  padding: 0 12px;
   border: 1px solid var(--gh-line-strong);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--gh-ivory);
   font-size: 14px;
   font-weight: 500;
@@ -1317,9 +1291,8 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
-.helpCard {
-  background: var(--gh-sand);
-  border-color: var(--gh-line-strong);
+.helpCard .secondary {
+  padding: 0 18px;
 }
 
 /* ───────── schedule ───────── */
@@ -1366,9 +1339,9 @@
   align-items: flex-start;
   flex: none;
   min-height: 56px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border: 1px solid var(--gh-line-strong);
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--gh-paper);
   text-align: left;
   scroll-snap-align: start;
@@ -1391,7 +1364,6 @@
 .switchOn,
 .switchOn:hover {
   border-color: var(--gh-burgundy);
-  box-shadow: inset 0 0 0 1px var(--gh-burgundy);
   background: var(--gh-blush);
 }
 
@@ -1406,10 +1378,10 @@
   gap: 12px;
   margin-bottom: 16px;
   padding: 16px 18px;
-  border: 1px solid var(--gh-line);
-  border-radius: 18px;
+  border: 1px solid var(--gh-line-strong);
+  border-left: 3px solid var(--gh-burgundy);
+  border-radius: 2px;
   background: var(--gh-paper);
-  box-shadow: 0 14px 30px -26px rgba(40, 35, 31, 0.5);
 }
 .seatPin .smallCaps {
   margin-bottom: 4px;
@@ -1443,9 +1415,7 @@
   gap: 10px;
   margin: 0 0 16px;
   padding: 13px 16px;
-  border: 1px solid var(--gh-blush-line);
-  border-left: 4px solid var(--gh-burgundy);
-  border-radius: 12px;
+  border-left: 3px solid var(--gh-burgundy);
   background: var(--gh-blush);
   font-size: 14.5px;
   line-height: 1.45;
@@ -1524,7 +1494,7 @@
     --gh-gutter: 32px;
   }
   .heroCard {
-    padding: 30px 30px 26px;
+    padding: 22px 0 8px;
   }
   .change {
     padding: 24px 28px 22px;
@@ -1582,30 +1552,11 @@
   .main {
     padding-bottom: 140px;
   }
-  .tabs {
-    left: 50%;
-    right: auto;
-    bottom: 20px;
-    width: 420px;
-    padding: 6px;
-    border: 1px solid var(--gh-line-strong);
-    border-radius: 999px;
-    transform: translateX(-50%);
-    box-shadow: 0 18px 40px -24px rgba(40, 35, 31, 0.45);
-  }
   .tab {
     flex-direction: row;
     gap: 8px;
-    min-height: 48px;
-    border-radius: 999px;
+    min-height: 56px;
     font-size: 14px;
-  }
-  .tabOn,
-  .tabOn:hover {
-    background: var(--gh-blush);
-  }
-  .tabOn::before {
-    display: none;
   }
 }
 
@@ -1643,7 +1594,7 @@
 .root .coupleName {font-family:var(--gh-serif);font-weight:600;line-height:.95}
 .root .amp {font-size:.53em;color:var(--gh-burgundy)}
 @media (min-width:1024px){
-  .root .tabs{align-self:center;margin:8px 0 16px}
+  .root .tabs{align-self:stretch;margin:0}
   .root .inviteGrid{grid-template-columns:minmax(320px,455px) minmax(0,505px)}
   .root .archWrap{top:34px}
   .root .seatPin{padding:14px 20px}
