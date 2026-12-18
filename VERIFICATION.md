@@ -20,3 +20,7 @@ Checks were run on 18 December 2026. These are local results unless the row expl
 | Public guest distribution, recording and submission | Deferred. The Site is owner-only for review. No recording before design approval. |
 
 The [screenshots](evidence/screens) are real browser stills of the app with synthetic records. The automated flow writes a complete set under `artifacts/`. Keyboard and reduced-motion paths were exercised. No external accessibility certification, real on-site routing test or authenticated hosted multi-user trial was performed.
+
+## Clean export and process restart
+
+A fresh extraction of the project ZIP passed the installation, build, initial D1 migration, type check and all 26 TypeScript tests. With the development server started on 5249, `npm run seed` and `npm run test:access` passed. After stopping and restarting the server with the same local database, a new authenticated browser observed Amber Hall, exactly one approval receipt, ₹22,000 remaining and two unresolved guest reports.
