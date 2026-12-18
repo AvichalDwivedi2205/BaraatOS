@@ -1,155 +1,151 @@
 1
-00:00:00,500 --> 00:00:01,600
-[Riya] Mira?
+00:00:00,120 --> 00:00:02,900
+Mira?
 
 2
-00:00:01,900 --> 00:00:03,600
-Sorry, just one thing.
+00:00:03,120 --> 00:00:05,900
+Sorry, just one thing…
 
 3
-00:00:03,700 --> 00:00:06,450
-Is the reception still on the lawn?
+00:00:06,120 --> 00:00:10,900
+It’s Mira’s wedding day.
 
 4
-00:00:07,100 --> 00:00:10,400
-Riya’s twenty minutes from Jaipur.
+00:00:11,120 --> 00:00:16,900
+Which gate was it?
 
 5
-00:00:11,600 --> 00:00:15,800
-She opens her invitation
-to Mira and Arjun’s wedding.
-
-6
-00:00:17,100 --> 00:00:19,800
-Her train arrives at three twenty.
-
-7
-00:00:20,000 --> 00:00:23,400
-Her cab will meet her at Gate Two.
-
-8
-00:00:24,200 --> 00:00:26,300
+00:00:17,120 --> 00:00:19,400
 Lotus Hall at five.
 
-9
-00:00:26,600 --> 00:00:29,000
+6
+00:00:19,620 --> 00:00:21,900
 Garden Lawn at seven.
 
+7
+00:00:22,120 --> 00:00:24,400
+The train is 45 minutes late.
+
+8
+00:00:24,620 --> 00:00:26,900
+Her cab just cancelled.
+
+9
+00:00:27,120 --> 00:00:31,900
+Can she still make the ceremony?
+
 10
-00:00:30,400 --> 00:00:35,800
-A simulated cold wave puts
-the outdoor reception at risk.
+00:00:32,120 --> 00:00:37,900
+The cheapest cab gets her
+there five minutes late.
 
 11
-00:00:37,200 --> 00:00:42,300
-Avichal asks BaraatOS to move
-120 people indoors.
+00:00:38,120 --> 00:00:42,900
+Avichal approves one
+ride, with a backup.
 
 12
-00:00:43,100 --> 00:00:47,600
-Could he do it for
-thirty thousand rupees?
+00:00:43,120 --> 00:00:45,400
+The first operator declines.
 
 13
-00:00:48,200 --> 00:00:51,100
-Pearl is twenty-four places short.
+00:00:45,620 --> 00:00:47,900
+The backup confirms for ₹300.
 
 14
-00:00:51,400 --> 00:00:53,900
-Palace breaks the budget.
+00:00:48,120 --> 00:00:50,900
+Gate 2 at 16:20.
 
 15
-00:00:54,200 --> 00:00:58,800
-The lowest workable quote is
-thirty-eight thousand rupees.
+00:00:51,120 --> 00:00:53,900
+Ten minutes to spare.
 
 16
-00:00:59,200 --> 00:01:02,900
-At his original limit,
-Amber fits everyone.
+00:00:54,120 --> 00:00:59,900
+Now move 120 people indoors.
 
 17
-00:01:03,000 --> 00:01:06,900
-Four guests need step-free routes.
-All four have one.
+00:01:00,120 --> 00:01:05,900
+The reception is still at seven.
 
 18
-00:01:07,000 --> 00:01:10,900
-That leaves twenty-two thousand
-in the wedding budget.
+00:01:06,120 --> 00:01:10,900
+Could we do it for ₹30,000?
 
 19
-00:01:12,100 --> 00:01:14,200
-Watch Riya’s invitation.
+00:01:11,120 --> 00:01:13,400
+Pearl is 24 seats short.
 
 20
-00:01:24,000 --> 00:01:26,600
-There. Amber Hall.
+00:01:13,620 --> 00:01:15,900
+Palace costs ₹65,000.
 
 21
-00:01:27,000 --> 00:01:31,400
-Her cab and the ceremony
-stay exactly where they were.
+00:01:16,120 --> 00:01:21,900
+₹38,000 is the lowest workable quote.
 
 22
-00:01:32,500 --> 00:01:37,900
-At the venue, Riya can pick
-an entrance or scan its sign.
+00:01:22,120 --> 00:01:27,900
+120 guests. 128 seats.
 
 23
-00:01:40,000 --> 00:01:44,000
-One path takes her inside.
+00:01:28,120 --> 00:01:33,900
+All four step-free requests fit.
 
 24
-00:01:46,200 --> 00:01:49,200
-All the way to her chair.
+00:01:34,200 --> 00:01:36,900
+Watch Riya’s invitation.
 
 25
-00:01:52,000 --> 00:01:53,800
-Table twelve.
+00:01:46,120 --> 00:01:48,900
+The cab stays at 16:20.
 
 26
-00:01:54,200 --> 00:01:55,800
-Seat four.
+00:01:49,120 --> 00:01:51,900
+The ceremony stays at five.
 
 27
-00:01:57,200 --> 00:02:02,600
-If 3D won’t load, she has the same
-route in a map and written steps.
+00:01:52,120 --> 00:01:53,900
+One hall reserved.
 
 28
-00:02:03,500 --> 00:02:08,600
-Back in History, Avichal can see
-the saved sandbox reservation.
+00:01:54,120 --> 00:01:55,900
+₹21,700 left.
 
 29
-00:02:10,000 --> 00:02:14,600
-AWS Strands Agents coordinated
-venue, travel and seating checks.
+00:01:56,120 --> 00:02:01,900
+AWS Strands coordinated venue,
+travel and seating checks.
 
 30
-00:02:14,900 --> 00:02:18,600
-The planner uses fixed rules.
+00:02:02,120 --> 00:02:07,900
+From the drop-off to Amber Hall.
 
 31
-00:02:19,100 --> 00:02:23,600
-A separate verifier checked
-the price, seats and routes.
+00:02:08,120 --> 00:02:10,900
+West entrance.
 
 32
-00:02:23,800 --> 00:02:27,400
-Avichal approved the move.
+00:02:11,120 --> 00:02:13,900
+36.5 metres to her chair.
 
 33
-00:02:29,300 --> 00:02:30,700
-[Riya] Mira?
+00:02:21,120 --> 00:02:24,400
+Table 12.
 
 34
-00:02:32,000 --> 00:02:34,500
-You look beautiful.
+00:02:24,620 --> 00:02:27,900
+Seat 4.
 
 35
-00:02:36,000 --> 00:02:39,700
-BaraatOS.
-The invitation that keeps up.
+00:02:29,000 --> 00:02:30,600
+Mira?
 
+36
+00:02:32,000 --> 00:02:35,450
+You look beautiful.
+
+37
+00:02:36,000 --> 00:02:39,800
+BaraatOS
+The invitation that keeps up.

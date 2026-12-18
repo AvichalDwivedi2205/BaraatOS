@@ -1,109 +1,343 @@
-# BaraatOS · The call Riya almost made
+# The call Riya almost made
 
-**A 160-second launch film for Winter Hacks · 23 shots · 8 scenes · 30 fps**
+**BaraatOS · Shooting script · 02:40 · 28 shots · 8 scenes · 30 fps**
 
-**Recording owner — GPT-6.3 Astra only.** Astra 6.3 will operate both sessions, rehearse, record every take, check continuity, handle retakes, edit, mix and export. Playwright and FFmpeg are mechanical capture and encoding tools under Astra's control. Claude Opus contributed to early design ideation only. No other model will operate the recording, generate footage or narrate. This is a production plan. No finished video is represented here.
+A train runs late, a cab cancels and the reception moves indoors. Follow Riya from the invitation to the one chair marked for her. At the end she finally gets to tell Mira what she wanted to say.
 
-[Shot list with frame timecodes](SHOT-LIST.csv) · [Draft captions](DRAFT-CAPTIONS.srt) · [Interactive director’s board](DIRECTORS-BOARD.html) · [Verified AWS status](AWS-PREFLIGHT.md)
+[Director’s board](DIRECTORS-BOARD.html) · [Printable script](../output/pdf/BaraatOS-Shooting-Script.pdf) · [Original timing score](Timing-score.mp3) · [Edit sheet](SHOT-LIST.csv) · [Timed copy](DRAFT-CAPTIONS.srt)
 
-## The creative idea
+**How to read this.** Quoted lines are exact editorial copy set in type. A line break is a second beat. Keep the type beside the product, clear of its controls. The opening and closing words belong to Riya. The other lines provide context. The master uses no generated voice, fake call, message, notification or app sound. The music and effects form a timing sketch. The movie has yet to be recorded.
 
-Riya is about to ask the bride a question every wedding guest has asked. “Mira? Sorry, just one thing. Is the reception still on the lawn?” A last-minute winter move would ordinarily mean a cascade of calls. We follow one guest through one changed plan. By the time Riya reaches her chair, the line she has for Mira is “You look beautiful.”
+**Visual direction.** A thin burgundy rule connects the printed venue, the invitation divider, the ledger, the aisle route and the place card. Ivory, dark ink and burgundy come from the app. Champagne is decorative. Use a single full-screen point of view. Frame actual UI with a readable crop, then stop moving before a figure appears. Use hard cuts, cuts on taps and matching baselines. Reserve the first and last shots for stationery. No chapter cards, stock footage or setup controls.
 
-The opening and closing words are a dramatic framing device. Never show a fake call, notification, chat or verification that Riya arrived. Print those lines as editorial text or use an existing, rights-cleared human performance if supplied. The default cut works with typography and original sound alone. No voice API or additional AI model is needed. The end line is **“BaraatOS. The invitation that keeps up.”**
+**Recording.** Only Astra 6.3 operates the sessions, records and edits. The reference frames come from the app components and actual planning logic in an isolated in-memory rehearsal. They show planned framing and a consistent result. Record fresh authenticated sessions for the film. Never use the board as final footage.
 
-## Capture decisions
+## 01 · 00:00 - 00:22 · The question
 
-Show a single application view at all times. Keep setup screens, test badges, chapter headers and rehearsal settings out of the launch footage. Set the train to Jaipur Express and the hotel fleet number to KBG 07 in the isolated wedding’s transport record before capture. Never alter existing guest records on the hosted site. Retain accurate disclosure at the point of a simulated weather alert or sandbox reservation. Use the real product screens and data throughout.
+A guest on a train is about to call the bride.
 
-## The visual rule
+### 01 · 00:00 - 00:06 · Invitation on paper
 
-Begin close enough to feel the paper. A fine burgundy rule sits beneath *Garden Lawn* on an original ivory invitation. It matches the date on the phone, a schedule divider, the line under the wedding balance, a route with a contrasting outline, and finally the baseline on Riya's place card. Match a real feature of the previous frame to the next. Never bend, retouch or animate app values to get the match. Champagne appears as a small decorative flower at the ends of the paper rule. The route itself stays legible.
+> Mira?\
+> Sorry, just one thing…
 
-Use a single letterpress-inspired title system, a warm ink palette and one close tactile sound on each return to paper. Reuse locally licensed product fonts. Keep generated type and set pieces clearly separate from the screen capture. For an entirely workstation-based shoot, use original vector invitation and place-card compositions as the opening and closing titles. A licensed paper texture is optional. No stock wedding montage or staged app screen is necessary.
+Frame the names Mira & Arjun, Jaipur and 20 December. Move a little closer to Garden Lawn, 19:00. Riya’s words appear in the margin.
 
-## Scene direction
+- **Sound**  A paper fold, then two uneven train-wheel beats.
+- **Cut**  Open on ivory. Match the rule under Garden Lawn to the invitation divider.
 
-### 01 · 00:00–00:11 · The question
+### 02 · 00:06 - 00:11 · Riya’s invitation
 
-**0–6.5 s.** Start with the words *Garden Lawn* already large enough to read. Above the line, the printed invitation says Mira & Arjun, Jaipur, 20 December. Open with “Mira?” then take a breath. Let distant wheels and a paper fold place Riya in transit. Limit any editorial push to four percent. The important object is the printed promise.
+> It’s Mira’s wedding day.
 
-**6.5–11 s.** Cut on the rule to the actual invitation. Reveal Riya, the date and the city. “Riya’s twenty minutes from Jaipur.” Keep any clean device framing nearly flat. Hide the browser bar by capture framing only after the invitation exchange is complete.
+Hold the arched photograph and the words “For Riya Shah.” Scroll to the reply choices and reconfirm Attending.
 
-### 02 · 00:11–00:30 · Twenty minutes out
+- **Sound**  Three plucked notes enter over the train.
+- **Cut**  Cut on the tap. Keep the date in the same part of the frame.
 
-Show all three RSVP states. Reconfirm the seeded Attending response without changing the count. Today shows train arrival 15:20, cab KBG 07 at Gate 2 at 15:35. Hold long enough for a viewer to give the pickup point back. Tap Schedule and establish both original destinations, Lotus Hall at 17:00 and Garden Lawn at 19:00. The reception is one event in a larger day. Cut on the venue name to the organizer.
+### 03 · 00:11 - 00:17 · Today · Gate 2
 
-### 03 · 00:30–00:48 · The cold arrives
+> Which gate was it?
 
-Show Avichal's uncluttered home. Prepare the simulated cold wave before the take, using the configured indoor limit of ₹50,000. Start on the actual weather decision. Keep its simulated alert label visible. Leave the setup controls out of frame. Hold the single pending decision and open Review plan. Show that 120 people are affected. Ask a smaller, real question through Change constraints. “Could he do it for thirty thousand rupees?” Hold the blocked state. If computation needs more time, cut on an explicit passage of time before revealing the new result. Never imply a faster response.
+Let the app answer. Show Jaipur Express arriving at 15:20 and the Gate 2 cab at 15:35. Keep the type still for three seconds.
 
-### 04 · 00:48–01:11 · Room for everyone
+- **Sound**  One wooden tap. The wheel rhythm finds a pulse.
+- **Cut**  Let the next tap take us into Schedule.
 
-Hold on the rejection reasons. The lawn is exposed, Pearl is short by 24 seats and Palace exceeds both budgets. Show the verified minimum of ₹38,000. Explicitly restore the configured ₹50,000 limit. Hold Amber's actual map at 120 of 128 and inspect one step-free path. The four requested accessible paths must all have been verified. End on the projected net change of ₹38,000 and **₹22,000 left in the wedding budget**. The ₹12,000 unused portion of the decision cap is a different quantity. No proposed route is visible to Riya.
+### 04 · 00:17 - 00:22 · Schedule · original plan
 
-### 05 · 01:11–01:32 · The shot the judges should remember
+> Lotus Hall at five.\
+> Garden Lawn at seven.
 
-Use one full-screen view at a time. Capture the organizer and Riya in separate sessions on one monotonic timeline. Begin with the organizer’s review. Keep the pointer clear of the price. Hold six seconds before the click. “Watch Riya’s invitation.”
+Hold the two event rows together. Establish Lotus Hall for the ceremony and Garden Lawn for the reception.
 
-**At approximately 01:17, click Approve once.** Switch directly to the simultaneous frame of the untouched guest capture. Keep the full interval from the click to the automatic update at real speed. Leave the guest window visible to the app throughout the take so normal polling continues. Keep Riya’s old and new destination, timestamp and revised-route action in view for at least four seconds. Show the reservation reference later in History. No manual refresh, extra notification, artificial counter or independent timing changes.
+- **Sound**  The first low drum lands. A short brake sound begins under the last frame.
+- **Cut**  Carry the brake sound over a hard cut to the same phone.
 
-If the next-action card and schedule cannot both fit, prioritize the changing reception row and the unchanged Lotus row. Gate 2 is already established. Verify the same cab in a clean continuation. A technical failure triggers a fix and a complete retake from a fresh seed.
+## 02 · 00:22 - 00:43 · A missed connection
 
-### 06 · 01:32–02:03 · All the way to the chair
+One cancelled ride puts the ceremony in doubt.
 
-**92–98 s.** Enter via Open revised route. Show the property overview and select the actual property entrance. The station's Gate 2 is never used as a hall entrance. Manual selection is enough. A QR landmark is an alternative.
+### 05 · 00:22 - 00:27 · Today · cab cancelled
 
-**98–112 s.** Open Find my seat. Show immediate 2D and text, then the real 3D scene. Use a three-quarter orientation looking toward the stage, one gentle orbit of approximately 20 degrees and a deliberate zoom. The camera should stop before the viewer has to read the label. Show the aisle and correct final approach. Never invent a turn or distance.
+> The train is 45 minutes late.\
+> Her cab just cancelled.
 
-**112–123 s.** Hold “Table 12 · Seat 4” for at least three seconds. A single chair is marked. Briefly switch to top-down. Cut on the table shape to a clearly labeled **WebGL off** capture of the exact same published route and written instructions. Record the fallback in a separate isolated session for Riya with matching event, layout and start. No guest names, prices or internal controls anywhere on the guest surface.
+The expected arrival is now 16:05. The 15:35 pickup has disappeared. Leave the host contact accessible. Mark this as a simulated disruption.
 
-### 07 · 02:03–02:28 · The receipt
+- **Sound**  Stop the wheels mid-beat. Leave one low note.
+- **Cut**  Hold on 16:05, then cut to the organizer who can act.
 
-Reopen History on a fresh page after persistence has been tested. Keep the sandbox label, reservation reference and saved amount in the same frame. Open evidence for this exact approved run. One concise row per real result is enough. Hold the SDK, runtime, provider, revision and one meaningful tool result. Show the earlier blocked attempt only if there is enough room to read it. The executor and verifier must be distinguishable from the agents. Let an actual chair label set up the final cut.
+### 06 · 00:27 - 00:32 · Organizer · one decision
 
-**The line at 02:15 depends on the verified runtime.** Pick only the version the run proves.
+> Can she still make the ceremony?
 
-| Execution | Line to record or set in type |
-|---|---|
-| Local deterministic Strands | “The planner uses fixed rules.” |
-| EC2 deterministic Strands | “The planner runs privately on Amazon EC2.” |
-| Local app with live Bedrock | “Amazon Bedrock interpreted the request.” |
-| EC2 with live Bedrock | “Amazon Bedrock interpreted the request on this AWS deployment.” |
+Show Avichal’s single travel decision. Open Review travel and establish the 17:00 deadline.
 
-For live runs, show a redacted invocation reference tied to that proposal and the actual model label. For local runs, show the SDK graph executing real tools and identify the rules-based planner. A list of available models cannot serve as proof. No dashboard tour, staged logs or scrolling terminal full of identifiers.
+- **Sound**  A soft drum takes over the rail rhythm.
+- **Cut**  Cut from the question to the arrival times.
 
-### 08 · 02:28–02:40 · What she wanted to say
+### 07 · 00:32 - 00:38 · Travel bookings · options
 
-Match the angle, letter size and ivory field from frame one. The card now reads *Riya · Table 12 · Seat 4*. Let the paper settle. “Mira?” Pause. “You look beautiful.” Two warm notes resolve. At 02:36, hold the wordmark and line for four full seconds. No QR solicitation, fake app-store badge or pitch for votes.
+> The cheapest cab gets her there five minutes late.
 
-## Working copy
+Show the ₹220 car arriving at 17:05. Move up to Kesar Cars at ₹350 and Pink City Rides at ₹300. Both go straight to the venue.
 
-The lines below are a scratch script for timing. The separate SRT contains individual cues. Replace any phrase that the recorded state does not support. For the typography-led master, use dialogue and short editorial phrases in the negative space around footage. Let readable UI carry the rest. Do not burn all narration over the product. Use a single caption layer. The optional full narration transcript must be retimed against any authorized performance before it is called a final caption file.
+- **Sound**  Muted plucks, with space between them.
+- **Cut**  Hold all three quotes long enough to compare. Keep the rejection text visible.
 
-| Scene | Draft |
-|---|---|
-| The question | Mira? Sorry, just one thing. Is the reception still on the lawn? Riya’s twenty minutes from Jaipur. |
-| Twenty minutes out | She opens her invitation to Mira and Arjun’s wedding. Her train arrives at three twenty. Her cab will meet her at Gate Two. Lotus Hall at five. Garden Lawn at seven. |
-| The cold arrives | A simulated cold wave puts the outdoor reception at risk. Avichal asks BaraatOS to move 120 people indoors. Could he do it for thirty thousand rupees? |
-| Room for everyone | Pearl is twenty-four places short. Palace breaks the budget. The lowest workable quote is thirty-eight thousand rupees. At his original limit, Amber fits everyone. Four guests need step-free routes. All four have one. That leaves twenty-two thousand in the wedding budget. |
-| The proof | Watch Riya’s invitation. There. Amber Hall. Her cab and the ceremony stay exactly where they were. |
-| All the way to the chair | At the venue, Riya can pick an entrance or scan its sign. One path takes her inside. All the way to her chair. Table twelve. Seat four. If 3D won’t load, she has the same route in a map and written steps. |
-| The receipt | Back in History, Avichal can see the saved sandbox reservation. AWS Strands Agents coordinated venue, travel and seating checks. The planner uses fixed rules. A separate verifier checked the price, seats and routes. Avichal approved the move. |
-| What she wanted to say | Mira? You look beautiful. BaraatOS. The invitation that keeps up. |
+### 08 · 00:38 - 00:43 · Travel bookings · approval
 
-## Capture and postproduction
+> Avichal approves one ride, with a backup.
 
-1. **Freeze the build.** Record a build ID, clock, seed, runtime mode and hall geometry hash. Verify clean setup, the matching 120 assignments, four accessible routes, Riya's chair, proposal boundary, restart persistence and the five-second sync target. Run the entire recording path successfully twice before recording. Keep two isolated browser contexts with separate secure session storage outside the project. Use only synthetic records.
-2. **Prepare the frame.** Target a 3840×2160 timeline at 30 fps only when the source is genuinely sharp enough. Otherwise master at native 1920×1080, 30 fps. Use high-density screen captures with a readable crop, a 1440 px organizer viewport and 390 px guest viewport. Check the 360 px variant separately. Reserve 5% outer margins and a clear lower caption region. Check each individual view at a 720p playback size. Disable unrelated desktop notifications and hide credentials before recording. Turn off any external telemetry that might log an invitation.
-3. **Record under Astra 6.3.** Use semantic Playwright actions and assertions to drive approved screens. Capture both sessions with the same clock. Show only one at a time. Use event traces outside frame to confirm alignment. Record three clean proof takes with independent development-only resets, short handles on both ends and no deliberate duplicate approval. Keep real waiting time. Select one whole take, then use its exact approval and guest session for related shots. Archive its run reference for continuity.
-4. **Cut for comprehension.** Match on the rule and venue text. Cut directly for changes of viewpoint. Use only small, eased crop movements and never while someone is reading a number. Preserve the approval interval at 1×. If the story runs over, trim the opening and transition handles before touching the proof. No global speed-up or synthetic interpolation of the interface.
-5. **Compose the sound.** A soft two-beat wheel pattern at approximately 80 BPM becomes a hand-drum rhythm, then a plucked three-note phrase. Create original tones and percussion with deterministic audio synthesis or use existing cleared recordings. Keep the opening intimate. Pull the score down before the approval, leave an honest stretch of room tone, and let the melody return only after the update. The click is an editorial accent. Never add a notification chime that suggests an external message. No generative voice provider. Target around −16 LUFS integrated and at most −1.5 dB true peak, and check mono playback.
-6. **Finish.** Keep app colors faithful. Grade only title elements and any licensed inserts. Export a clean high-quality master, a captioned H.264 MP4 with AAC stereo at 48 kHz, a timed SRT and a thumbnail made from the actual proposal and chair. Keep a separate clean textless screen-capture archive. Follow [YouTube upload guidance](https://support.google.com/youtube/answer/1722171?hl=en). Provide a 30-second launch cut only after the judged cut and release checks pass.
-7. **Inspect.** Use FFprobe on duration, streams, frame rate, dimensions and audio. Check all 23 shot boundaries plus frames every five seconds. Play straight through with sound, muted, on a narrow display and at 720p. Inspect captions against controls, aspect ratio, clipping, font loading, simulation disclosures and launch copy. Confirm duration is strictly below 180 seconds including black frames. Deliver files locally. The organizer controls upload, signed-out verification and submission.
+Tick Try alternatives if declined. Hold the named ₹300 backup. Click Approve for up to ₹350 once. Only one successful ride can count.
 
-## The first-viewer test
+- **Sound**  A dry tap on the checkbox. A quieter tap on approval.
+- **Cut**  Stay inside the same sheet. Cut to the returned attempts after the response.
 
-After a single muted viewing, ask someone unfamiliar with the project to name the wedding problem, who approved the move, what Riya should do now, what changed later, where she sits and what AWS actually did. The target is all six answers. If anyone confuses the pickup with the reception, hold both times longer. If they cannot name the AWS contribution, simplify the real evidence panel and reshoot. If they think a paid booking occurred, increase the sandbox label. Record actual responses if available and disclose any test that could not run.
+## 03 · 00:43 - 00:54 · Ten minutes to spare
 
-**Optional 30-second edit.** 0–4 the unanswered question, 4–9 the cold wave and Amber recommendation, 9–18 one continuous real approval and update, 18–25 the route to the chair, 25–30 the answer and wordmark. Adjust handles for actual latency. Never accelerate the update to fit. The 160-second version remains the competition entry.
+The first operator declines. The approved backup is enough.
+
+### 09 · 00:43 - 00:48 · Booking attempts
+
+> The first operator declines.\
+> The backup confirms for ₹300.
+
+Frame the two real results. Kesar Cars declined at no charge. Pink City Rides confirmed. Show the simulated reservation label.
+
+- **Sound**  Two wood sounds, the second softer. No message chime.
+- **Cut**  Match Pink City Rides to the name on Riya’s screen.
+
+### 10 · 00:48 - 00:54 · Today · replacement cab
+
+> Gate 2 at 16:20.\
+> Ten minutes to spare.
+
+Hold the new pickup and driver. Show the Schedule arrival estimate of 16:50 and the 17:00 ceremony. Her room stays reserved.
+
+- **Sound**  The opening three notes return over a warmer chord.
+- **Cut**  Let the last note sustain. Bring in wind before leaving the phone.
+
+## 04 · 00:54 - 01:22 · The lawn goes cold
+
+An outdoor reception, 120 guests and one very real limit.
+
+### 11 · 00:54 - 01:00 · Organizer · cold wave
+
+> Now move 120 people indoors.
+
+Show the cold-wave decision with its simulated alert label. Hold Garden Lawn, 120 guests and the existing reception time.
+
+- **Sound**  A breath of winter air crosses the stereo field.
+- **Cut**  Cut on Review plan. Fill the frame with one review panel.
+
+### 12 · 01:00 - 01:06 · Review plan · reception
+
+> The reception is still at seven.
+
+Open the indoor proposal under the original ₹50,000 cap. Show Amber Hall at +₹38,000. Nothing has been approved.
+
+- **Sound**  A quiet lower string sound enters.
+- **Cut**  Keep the pointer clear of the amount. Move to Change constraints.
+
+### 13 · 01:06 - 01:11 · Change constraints
+
+> Could we do it for ₹30,000?
+
+Choose Change constraints. Keep Indoors only checked. Type 30000 and select Check new plan.
+
+- **Sound**  Four short key sounds and a pause.
+- **Cut**  Cut to the actual checked result. Leave the failure visible.
+
+### 14 · 01:11 - 01:16 · Halls considered
+
+> Pearl is 24 seats short.\
+> Palace costs ₹65,000.
+
+The lawn is outdoors. Pearl holds 96. Palace costs too much. Amber is ₹8,000 over the new limit. Approval is blocked.
+
+- **Sound**  The bass stops on a muted stroke.
+- **Cut**  Stay still while the eye reads the reasons. Cut to the checked adjustment.
+
+### 15 · 01:16 - 01:22 · Change constraints · revised limit
+
+> ₹38,000 is the lowest workable quote.
+
+Avichal selects Use checked limit ₹38,000, then Check new plan. Make both actions visible. No reservation is placed here.
+
+- **Sound**  Two small taps. The pulse begins again.
+- **Cut**  Match the checked amount to the new action bar.
+
+## 05 · 01:22 - 01:52 · Watch the invitation
+
+Hold the approval and guest update on one continuous clock.
+
+### 16 · 01:22 - 01:28 · Proposed seating
+
+> 120 guests. 128 seats.
+
+Show the Amber seating preview. Settle on Table 12 and Riya’s highlighted fourth chair. The guest still has the lawn itinerary.
+
+- **Sound**  A new high pluck joins the underlying rhythm.
+- **Cut**  Cut from the selected seat to the verification rows.
+
+### 17 · 01:28 - 01:34 · Verified constraints
+
+> All four step-free requests fit.
+
+Hold 120 unique reachable chairs, four step-free requests, eight accessible places and ₹21,700 projected remaining. Keep the Approve button readable.
+
+- **Sound**  Build gently, then remove the drum at 95 seconds.
+- **Cut**  Stop every camera move before the amount is read.
+
+### 18 · 01:34 - 01:38 · Approve · Amber Hall
+
+> Watch Riya’s invitation.
+
+Hold the visible cost. At exactly 01:38 in the planned cut, select Approve once. The other session is already open on Today.
+
+- **Sound**  Drain the score to room tone. One muted drum and click on contact.
+- **Cut**  Switch viewpoints at the same instant. Preserve every elapsed frame.
+
+### 19 · 01:38 - 01:46 · Today · automatic change
+
+*Hold without added copy.*
+
+Hold Riya’s untouched phone. The new banner says the reception moved from Garden Lawn to Amber Hall. Keep 16:20 and Gate 2 visible.
+
+- **Sound**  Only room tone until the banner has appeared. Let the melody return gently.
+- **Cut**  No refresh, timer, speed change or inserted notification. Hold at least four seconds after the update.
+
+### 20 · 01:46 - 01:52 · Schedule · what stayed put
+
+> The cab stays at 16:20.\
+> The ceremony stays at five.
+
+Hold Lotus Hall at 17:00, then reveal Amber Hall at 19:00. Leave the new seat and Open revised route visible.
+
+- **Sound**  A small phrase resolves on the new hall name.
+- **Cut**  Cut from the changed reception row to its saved record.
+
+## 06 · 01:52 - 02:02 · The receipt
+
+An approval is only as good as the record it leaves.
+
+### 21 · 01:52 - 01:56 · History · saved reservation
+
+> One hall reserved.\
+> ₹21,700 left.
+
+Reopen History after reload. Frame the actual reference, the simulated reservation disclosure, the 120 guests and the remaining balance.
+
+- **Sound**  A single low tap. Keep the drum well below the melody.
+- **Cut**  Open Planning evidence on this same approval.
+
+### 22 · 01:56 - 02:02 · History · planning evidence
+
+> AWS Strands coordinated venue, travel and seating checks.
+
+Show the real Strands graph entry. Hold the independent verifier row beside the 120-chair result. Keep the actual run and revision.
+
+- **Sound**  Remove the upper melody so the figures can be read.
+- **Cut**  Match the verified chair count to Riya’s seat label on her phone.
+
+## 07 · 02:02 - 02:28 · All the way to her chair
+
+The same destination survives the change from a map to a room.
+
+### 23 · 02:02 - 02:08 · Venue map · west entrance
+
+> From the drop-off to Amber Hall.
+
+Return to Riya’s Schedule. Tap Open revised route. The seat view opens first. Select Venue map and follow the route from Drop-off to the west entrance.
+
+- **Sound**  A light hand rhythm starts walking in pairs.
+- **Cut**  Follow the burgundy route to the west doorway. Match its position on the plan.
+
+### 24 · 02:08 - 02:14 · 2D plan · directions
+
+> West entrance.\
+> 36.5 metres to her chair.
+
+Tap 2D plan. Hold the same entrance, line and numbered instructions. Scroll down to the final step. The distance is for this indoor route only.
+
+- **Sound**  Two soft footfalls over the plucked motif.
+- **Cut**  Match Table 12 in plan view to the same table in the cutaway.
+
+### 25 · 02:14 - 02:21 · 3D hall · aisle
+
+*Hold without added copy.*
+
+Tap 3D hall. Let the stage and the central aisle establish orientation. Orbit gently by about 20 degrees with the real camera.
+
+- **Sound**  Widen the chords. Let the rhythm recede under one long note.
+- **Cut**  Stay inside the live 3D view and tap My seat.
+
+### 26 · 02:21 - 02:28 · My seat · close-up
+
+> Table 12.\
+> Seat 4.
+
+Let the camera settle. Hold the one outlined chair and the pinned label for three seconds. Keep the rest of the screen still.
+
+- **Sound**  Three plucked notes. Let the last one hang.
+- **Cut**  Match the Seat 4 label to the type on an ivory place card.
+
+## 08 · 02:28 - 02:40 · The call Riya almost made
+
+The question disappears. What she wanted to say remains.
+
+### 27 · 02:28 - 02:36 · Place card · Riya Shah
+
+> Mira?\
+> You look beautiful.
+
+Repeat the opening angle with Riya Shah, Table 12, Seat 4. Show “Mira?” at 02:29. Wait. Set “You look beautiful.” at 02:32.
+
+- **Sound**  The same paper fold. A pause, then two warm notes.
+- **Cut**  Hold the second line. Let the burgundy rule remain across the cut.
+
+### 28 · 02:36 - 02:40 · End card
+
+> BaraatOS\
+> The invitation that keeps up.
+
+Hold the wordmark and promise for four seconds. Leave all other text out of the frame.
+
+- **Sound**  A low final chord decays. Fade to silence in the final second.
+- **Cut**  End cleanly on ivory at 02:40.
+
+## Capture and finishing notes
+
+### The two approvals
+
+The organizer allows Kesar Cars and the named backup Pink City Rides. The first provider declines and the second confirms for ₹300. The hall move has its own approval. Both are simulated reservations. No messages, payments or provider calls go out.
+
+### One budget across the whole film
+
+Begin with ₹60,000 uncommitted. After the backup ride, ₹59,700 remains. A ₹30,000 hall limit fails. Avichal chooses the verified ₹38,000 amount himself. The new wedding balance is ₹21,700. Keep that figure consistent in the review and History.
+
+### The protected cut
+
+Record both sessions on one clock. At 01:38 switch from the Approve click to the same instant on Riya’s phone. Keep the guest session visible and untouched. Hold for at least four seconds after the banner arrives. If the wait runs long, extend the silence and shorten an earlier hold. Preserve the real elapsed time.
+
+### Sound and legibility
+
+Use the original 80 BPM sketch as a timing guide. Match the final click to the recorded action and delay the returning melody until the banner is visible. Master for stereo at 48 kHz near -16 LUFS with peaks below -1.5 dBTP. Check phone speakers and muted playback.
+
+### Evidence and privacy
+
+Keep the simulation labels on the weather alert and reservations. Show the Strands graph, verifier and receipt from the selected take. No live rail feed, GPS, cloud hosting or paid model claim. Keep private URLs, sign-in, rehearsal menus and unrelated identities out of frame.
+
+### Before release
+
+Use a fresh local wedding for each rehearsal. Pass the complete sequence twice before filming. Capture a clean master at 1920 × 1080, 30 fps. Check the focus move, caption timing, mobile readability, all cuts and final four-second hold. Deliver the MP4 and timed copy locally for review.
+
+## Rehearsal sequence
+
+1. Start a fresh Jaipur wedding with the clock at 15:00 IST. Open Riya’s private invitation in another session. Reconfirm attendance. Capture the invitation, Gate 2 and the two original events.
+2. Between takes trigger **Wedding day → Riya · Train 45 min late, cab cancelled**. Use **Review travel** and enable **Try alternatives if declined**. Set **Provider response → First choice declines** with the selector closed for the approval. Show the real decline and backup confirmation. Dismiss the travel update only after recording its details.
+3. Trigger **Wedding day → Simulate cold wave**. Show the decision. Use **Review plan → Change constraints**, leave **Indoors only** on, set **30000** and select **Check new plan**. Show why it fails. Select **Change constraints → Use checked limit ₹38,000 → Check new plan**. Inspect the preview and checks. Leave the guest on Today.
+4. Shoot the one hall approval at real speed. Let the guest update automatically. Open Schedule. After confirming the receipt and run in History, return to the same guest’s reception. **Open revised route** opens the seat view. Select **Venue map**, confirm the west entrance, then **2D plan**, written directions, **3D hall** and **My seat**. Match the final place card to Table 12, Seat 4.
+5. The 36.5 m path is the indoor west-entrance route in the rehearsed layout. Use the exact distance the take reports. The station’s Gate 2 is separate from the property entrance. Keep the 16:50 venue time an estimate. No arrival tracking is implied.
