@@ -1,0 +1,155 @@
+1
+00:00:00,500 --> 00:00:01,600
+[Riya] Mira?
+
+2
+00:00:01,900 --> 00:00:03,600
+Sorry, just one thing.
+
+3
+00:00:03,700 --> 00:00:06,450
+Is the reception still on the lawn?
+
+4
+00:00:07,100 --> 00:00:10,400
+Riya’s twenty minutes from Jaipur.
+
+5
+00:00:11,600 --> 00:00:15,800
+She opens her invitation
+to Mira and Arjun’s wedding.
+
+6
+00:00:17,100 --> 00:00:19,800
+Her train arrives at three twenty.
+
+7
+00:00:20,000 --> 00:00:23,400
+Her cab will meet her at Gate Two.
+
+8
+00:00:24,200 --> 00:00:26,300
+Lotus Hall at five.
+
+9
+00:00:26,600 --> 00:00:29,000
+Garden Lawn at seven.
+
+10
+00:00:30,400 --> 00:00:35,800
+In this demo, a cold wave puts
+the outdoor reception at risk.
+
+11
+00:00:37,200 --> 00:00:42,300
+Avichal asks BaraatOS to move
+120 people indoors.
+
+12
+00:00:43,100 --> 00:00:47,600
+Could he do it for
+thirty thousand rupees?
+
+13
+00:00:48,200 --> 00:00:51,100
+Pearl is twenty-four places short.
+
+14
+00:00:51,400 --> 00:00:53,900
+Palace breaks the budget.
+
+15
+00:00:54,200 --> 00:00:58,800
+The lowest workable quote is
+thirty-eight thousand rupees.
+
+16
+00:00:59,200 --> 00:01:02,900
+At his original limit,
+Amber fits everyone.
+
+17
+00:01:03,000 --> 00:01:06,900
+Four guests need step-free routes.
+All four have one.
+
+18
+00:01:07,000 --> 00:01:10,900
+That leaves twenty-two thousand
+in the wedding budget.
+
+19
+00:01:12,100 --> 00:01:14,200
+Watch Riya’s invitation.
+
+20
+00:01:24,000 --> 00:01:26,600
+There. Amber Hall.
+
+21
+00:01:27,000 --> 00:01:31,400
+Her cab and the ceremony
+stay exactly where they were.
+
+22
+00:01:32,500 --> 00:01:37,900
+At the venue, Riya can pick
+an entrance or scan its sign.
+
+23
+00:01:40,000 --> 00:01:44,000
+One path takes her inside.
+
+24
+00:01:46,200 --> 00:01:49,200
+All the way to her chair.
+
+25
+00:01:52,000 --> 00:01:53,800
+Table twelve.
+
+26
+00:01:54,200 --> 00:01:55,800
+Seat four.
+
+27
+00:01:57,200 --> 00:02:02,600
+If 3D won’t load, she has the same
+route in a map and written steps.
+
+28
+00:02:03,500 --> 00:02:08,600
+Back in History, Avichal can see
+the saved sandbox reservation.
+
+29
+00:02:10,000 --> 00:02:14,600
+AWS Strands Agents coordinated
+venue, travel and seating checks.
+
+30
+00:02:14,900 --> 00:02:18,600
+Here, the demo planner runs locally.
+
+31
+00:02:19,100 --> 00:02:23,600
+A separate verifier checked
+the price, seats and routes.
+
+32
+00:02:23,800 --> 00:02:27,400
+Avichal approved the move.
+
+33
+00:02:29,300 --> 00:02:30,700
+[Riya] Mira?
+
+34
+00:02:32,000 --> 00:02:34,500
+You look beautiful.
+
+35
+00:02:36,000 --> 00:02:39,700
+BaraatOS.
+The invitation that keeps up.
+

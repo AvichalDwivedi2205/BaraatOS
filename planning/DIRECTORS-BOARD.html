@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BaraatOS · The call Riya almost made · Director’s board</title>
+<style>
+:root{color-scheme:light dark;--paper:var(--secondary, light-dark(#f5f3ed,#2e2c29));--line:var(--border,light-dark(#d8d3ca,#56514c));--fg:var(--foreground, light-dark(#28231f,#faf7f0));--quiet:var(--muted-foreground,light-dark(#675e58,#cac4be));--accent-ink:var(--primary,light-dark(#70243b,#f1c799))}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent}body{color:var(--fg);font:15px/1.48 var(--font-sans,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif)}main{max-width:920px;margin:auto}p,h2,figure{margin:0}button,summary{font:inherit;color:inherit;cursor:pointer}button{background:none;border:1px solid var(--line);min-height:44px;min-width:44px;border-radius:var(--radius,8px);padding:0}button:focus-visible,summary:focus-visible{outline:3px solid var(--ring,#b87841);outline-offset:2px}button:hover,button[aria-pressed=true]{background:var(--paper)}button[aria-pressed=true]{font-weight:700;border:2px solid currentColor}button:disabled{opacity:.35;cursor:default}
+#list{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:0 0 12px}#list button{font:600 13px var(--font-mono,monospace);line-height:1.4}#list span{display:block;font-size:10px;font-weight:400;letter-spacing:.02em}
+figure{border-radius:var(--radius,10px);overflow:hidden}svg{width:100%;display:block}header{display:flex;align-items:center;gap:8px;margin:12px 0 10px}header div{flex:1;min-width:0}h2{font:normal 27px/1.1 Georgia,serif;letter-spacing:-.025em;margin-top:4px}.kicker,small{font:600 11px/1.4 var(--font-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}header button{font-size:20px}#line{font:italic 21px/1.34 Georgia,serif;margin:12px 0;padding-left:14px;border-left:2px solid var(--accent-ink)}#notes{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:14px}small{display:block;margin-bottom:4px}#notes p{margin-top:4px}details{border-top:1px solid var(--line);margin-top:14px}summary{font-weight:600;font-size:14px;min-height:44px;padding:12px 0}.shot{border-top:1px solid var(--line);padding:12px 0 10px;font-size:14px}.shot p{margin:4px 0}footer{border-top:1px solid var(--line);padding:8px 0 0;color:var(--quiet);font-size:12px}
+@media(max-width:410px){#list{grid-template-columns:repeat(4,1fr)}#list span{display:inline;margin-left:4px}h2{font-size:23px}#notes{grid-template-columns:1fr;gap:10px}#line{font-size:19px}.kicker{font-size:10px}}
+@media print{body{color:black}button{display:none}main{max-width:100%}}
+</style></head><body><main aria-label="BaraatOS planning storyboard. Drawings indicate framing, not product footage.">
+<nav id="list" aria-label="Choose one of eight scenes"></nav>
+<figure id="frame"></figure>
+<header><div aria-live="polite"><p id="time" class="kicker"></p><h2 id="scene"></h2></div><button id="prev" aria-label="Previous scene">←</button><button id="next" aria-label="Next scene">→</button></header>
+<p id="action"></p><p id="line"></p>
+<div id="notes"><div><small>Sound</small><p id="sound"></p></div><div><small>Continuity</small><p id="check"></p></div></div>
+<details id="detail"><summary id="count"></summary><div id="shots"></div></details>
+<footer>Planning storyboard · 02:40 at 30 fps · Recording reserved for GPT-6.3 Astra</footer>
+</main><script>
+const scenes=[["The question",0,11,"A paper invitation fills the frame. The eye lands on Garden Lawn before we see a screen.","A dry paper fold, distant rail rhythm and Riya’s words. Hold the pause after “Mira?”","Lock the printed venue above the bottom third. Match its fine rule to the invitation date."],["Twenty minutes out",11,30,"Riya opens her private invitation. Track her next action and establish both original destinations.","Use the rail rhythm as a light beat. Let the cab time sit before revealing the evening.","Show all three RSVP choices. Riya reconfirms. Headcount stays at 120."],["The cold arrives",30,48,"Cut on Garden Lawn to Avichal’s home. A labeled sample alert creates the only pending decision.","Withdraw the low strings for the alert. A small key sound marks the lower limit.","The first review uses ₹50,000. Changing the draft limit to ₹30,000 must block approval."],["Room for everyone",48,71,"Follow the price, the reason each alternative fails, then four verified step-free paths.","One muted pluck per change in focus. No sound for the blocked button.","A verified ₹38,000 option and ₹22,000 remaining in the wedding budget must be legible separately."],["The proof",71,92,"Organizer on the left, Riya on the right. One click. Leave both pictures untouched until the invitation changes.","Drop the score. Preserve one dry click and the room tone. Bring music back after the change.","One continuous take. No refresh, time compression or independently shifted capture. Keep the guest update visible for at least four seconds."],["All the way to the chair",92,123,"Enter from the updated notice. Start outside the hall, settle over a table, then end on one labeled chair.","A bowed note opens into plucked strings. Breathe between “Table twelve” and “Seat four”.","The same starting landmark, ordered route and destination must survive the change to text and 2D."],["The receipt",123,148,"Follow the approval into History. Show what AWS ran, the decision it supported and the saved sandbox receipt.","Pull the music back for the technical explanation. Carry the click motif into the paper sound.","Show a genuine matching run. Select the narration matching local Strands, hosted Strands or verified Bedrock."],["What she wanted to say",148,160,"Return to the opening composition. A place card replaces the invitation and Riya finishes her thought.","Return to Riya’s words, now close and relaxed. Two notes resolve and leave a clean tail.","No phone call, fake message or invented arrival confirmation. The end card needs a full four seconds."]], shots=[[0,6.5,"Macro · printed invitation","Frame Garden Lawn, 7 pm on warm ivory. Stop the framing on the venue line.","We know what the invitation promised.","Cut on the burgundy rule. Let the train sound lead."],[6.5,11,"Tight · private invitation","Clean guest page opens on Mira & Arjun, Riya, Jaipur, 20 December. Demo time 15:00.","A specific guest is approaching a specific wedding.","Match date baselines. No token or browser bar."],[11,16.5,"Phone · RSVP","Hold Attending, Declining, Unsure. Riya reconfirms Attending.","One invitation and an existing confirmed guest.","Cut on the touch to Today."],[16.5,23.5,"Phone · Today","Hold arrival 15:20, Gate 2, DEMO-07 and pickup at 15:35.","The pickup is the next action.","Keep the driver's personal details outside frame."],[23.5,30,"Phone · Schedule","Show Lotus Hall 17:00 and Garden Lawn 19:00. Select the lawn reception.","Two distinct events. The lawn is still published.","Match Garden Lawn across the cut."],[30,37,"Desktop · organizer home","Trigger Sample cold-wave alert. Hold the automatic indoor proposal at the configured ₹50,000 limit once ready.","The alert is simulated. One actual decision appears.","If processing is long, use a clearly signaled cut before review."],[37,43,"Desktop · review","Open Review plan. Show 120 affected and Garden Lawn to Amber Hall, still awaiting approval.","No guest-visible change has been made.","Push only on the physical screen crop. Show Change constraints."],[43,48,"Desktop · change limit","Enter ₹30,000 and request a new check. Hold the blocked state.","The planner respects the user's lower limit.","Cut to the real new result after any marked wait."],[48,54,"Desktop · alternatives","Show outdoor exclusion, Pearl short 24, Palace +₹65,000. Hold Amber +₹38,000 above cap.","Every alternative has a reason.","Stay still during comparison. Keep explanations beside values."],[54,60,"Desktop · adjustment","Reveal the verified ₹38,000 minimum. Explicitly restore the original ₹50,000 limit.","No silent relaxation or approval.","Cut only after the updated result is ready. No invented loading UI."],[60,66,"Desktop · seating preview","Show Amber, 120 of 128 chairs, four of four reachable step-free assignments and one inspected path.","Capacity and usable access are separate checks.","Match the route to the rule beneath the amount."],[66,71,"Desktop · projected ledger","Hold +₹38,000 and ₹22,000 remaining of the total wedding budget. Approval still pending.","The cost is a change to the published plan, not a second full venue fee.","Cut to the synchronized pair before the cursor enters Approve."],[71,92,"Locked wide · two real sessions","Keep Riya's old venue visible beside the review. Click Approve once near 01:17. Hold the untouched guest session through the new destination and timestamp.","One sandbox receipt. Gate 2 and Lotus unchanged. Garden Lawn becomes Amber Hall without refresh.","No cuts, zooms, retiming, cursor coverage, artificial notifications or split offset. Record three takes with independent seed resets."],[92,98,"Phone · property overview","Tap Open revised route. Hold the labeled hall, lawn, drop-off and entrances. Choose a starting landmark.","Start comes from a selection or public sign. No live position.","Follow the route line into the property."],[98,104,"Phone · hall threshold","Tap Find my seat. Show the immediate SVG and text route before the hall loads.","The route is usable on first paint.","Cut on the same entrance in the 3D cutaway."],[104,112,"Hall · orbit and zoom","Use real controls to orient to the stage and aisle, orbit modestly and settle over Table 12.","The route reaches the correct table without crossing chairs.","Finish the camera motion before the chair label is read."],[112,117,"Hall · destination","Hold the pinned Table 12 · Seat 4 and a single chair outline. Toggle top-down.","Exactly one destination, no other guest identities.","Cut with a matched table orientation."],[117,123,"Phone · WebGL disabled","Show the same revision, entrance and chair with WebGL off, using SVG and text. Label the separate capture.","A working accessible fallback carries the same directions.","Use an honest hard cut to the separate test, then History."],[123,130,"Desktop · History","Reopen the saved approval. Hold the time, net amount and actual sandbox reservation reference.","The result persisted and is simulated.","Match the real run reference across the next cut."],[130,139,"Desktop · AWS evidence","Show the actual Strands run, provider, execution location, inventory and travel checks, solver outcome and linked revision. Compare the two caps if legible.","Real runtime evidence identifies what AWS did. Show Bedrock only after a successful call.","One restrained framing change. No generic console montage."],[139,148,"Desktop · verification","Show the independent verifier result and organizer approval. Bring the selected map back to the same chair.","The verifier checked the draft. A human authorized the change.","Match the seat-label baseline to a printed place card."],[148,156,"Macro · place card","Repeat the opening angle. Match-cut to Riya, Table 12, Seat 4. Leave space for the second line.","Riya can say something personal to Mira.","A paper sound, a pause, then two warm notes."],[156,160,"Title · clean hold","BaraatOS. The invitation that keeps up.","Four full seconds with a readable name and promise.","Resolve the score. End cleanly at 02:40."]];
+const lines=["Mira? Sorry, just one thing. Is the reception still on the lawn?","Lotus Hall at five. Garden Lawn at seven.","Could he do it for thirty thousand rupees?","Four guests need step-free routes. All four have one.","Watch Riya’s invitation.","Table twelve. Seat four.","AWS Strands Agents coordinated venue, travel and seating checks.","Mira? … You look beautiful."];
+const $=id=>document.getElementById(id), fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+(t%1?'.5':'');
+const W='#70243b',D='#471929',P='#faf7f0',G='#c9a56d',K='#28231f',S='#f2e7d5',J='#ead4b2';
+function tag(n,attr,inside=''){return '<'+n+' '+attr+'>'+inside+'</'+n+'>'}
+function g(x,y,inset,transform=''){return tag('g','transform="translate('+x+' '+y+') '+transform+'"',inset)}
+function rect(x,y,w,h,fill,stroke='none',r=0,sw=1){return tag('rect','x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"')}
+function path(d,s=G,w=1,f='none'){return tag('path','d="'+d+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" fill="'+f+'"')}
+function dot(x,y,r,f,s='none',w=1){return tag('circle','cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"')}
+function txt(x,y,copy,size=24,color=K,font='Georgia',ls=0,anchor='middle'){return tag('text','x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="'+color+'" font-family="'+font+'" letter-spacing="'+ls+'"',copy)}
+const label=(x,y,t,color=W,size=14)=>txt(x,y,t,size,color,'Arial',2.3);
+function flower(x,y,r,col=G){
+ let petals=''; for(let i=0;i<12;i++){petals+=g(0,0,path('M0 -4 Q-8 -10 0 -17 Q8 -10 0 -4',col,1.2),'rotate('+i*30+')')}
+ return g(x,y,petals+dot(0,0,3.5,col),'scale('+r/17+')')
+}
+function arch(x,y,scale){
+ let a=path('M-82 86 V-2 Q-82 -22 -62 -22 Q-68 -43 -47 -46 Q-46 -64 -24 -66 Q-12 -66 0 -83 Q12 -66 24 -66 Q46 -64 47 -46 Q68 -43 62 -22 Q82 -22 82 -2 V86',G,1.7)
+ a+=path('M-73 86 V-1 Q-73 -16 -52 -15 Q-60 -37 -39 -38 Q-38 -57 -22 -57 Q-10 -56 0 -70 Q10 -56 22 -57 Q38 -57 39 -38 Q60 -37 52 -15 Q73 -16 73 -1 V86',G,1.4)
+ return g(x,y,a,'scale('+scale+')')
+}
+function card(last){
+ let body=rect(0,0,820,420,D);
+ for(let i=0;i<12;i++){body+=arch(27+i*80,170+(i%2)*100,.72)}
+ let leaf=rect(-302,-260,604,517,P)+rect(-287,-246,574,482,'none',G,2,1)+rect(-282,-242,564,474,'none',G);
+ leaf+=arch(0,56,3.1)+flower(0,-115,21,W)+label(0,-56,last?'AMBER HALL':'JAIPUR   ·   20 DECEMBER',W,15);
+ leaf+=txt(0,22,last?'Riya':'Mira &amp; Arjun',49,W)+path('M-154 51H-15 M15 51H154',W,2)+flower(0,51,9,W);
+ leaf+=txt(0,104,last?'Table 12   ·   Seat 4':'Garden Lawn   ·   7 pm',32,K)+label(0,146,last?'MIRA &amp; ARJUN':'THE RECEPTION',W,13);
+ return body+g(410,212,leaf,'rotate(-3)')+flower(75,70,36)+flower(734,345,43);
+}
+function table(x,y,r,selected=false){
+ let base=dot(0,0,22,selected?W:S,G,1.4);
+ for(let j=0;j<8;j++)base+=g(0,0,rect(-6,-38,12,10,selected&&j===3?W:P,selected&&j===3?W:G,3,1.8),'rotate('+j*45+')');
+ if(selected)base+=txt(0,6,'12',18,P);return g(x,y,base,'scale('+r+')')
+}
+function panel(n){
+ if(n===0||n===7)return card(n===7);
+ let b=rect(0,0,820,420,P), a='';
+ if(n===1){
+ b+=rect(0,0,277,420,W)+arch(138,236,1.46)+flower(138,188,23)+txt(138,255,'Riya',52,P)+label(138,299,'JAIPUR',P);
+ b+=path('M337 73 V344',W,2.4);
+ const events=[['15:20','Jaipur station'],['15:35','Gate 2 · DEMO-07'],['17:00','Lotus Hall'],['19:00','Garden Lawn']];
+ events.forEach(([time,place],i)=>{let y=80+86*i;b+=dot(337,y,8,i===1?W:P,W,2)+txt(409,y+9,time,23,W,'Arial')+txt(490,y+10,place,28,K,'Georgia',0,'start')});return b}
+ if(n===2){
+ b+=rect(0,0,820,420,W); for(let i=0;i<6;i++){a+=g(0,0,path('M0 0V-94 M-19 -74L0 -57L19 -74 M-20 -50L0 -30L20 -50',J,2.3),'rotate('+i*60+')')}
+ return b+g(162,208,a)+path('M301 65 V355',G)+label(547,119,'SAMPLE COLD WAVE',J,15)+txt(547,194,'120 guests.',49,P)+txt(547,248,'Indoors by seven.',43,P)+path('M393 291H701',G)+label(547,329,'REVIEW LIMIT   ₹30,000',P,15)}
+ if(n===3){
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)b+=table(78+92*c,73+r*91,.93,r*4+c===11)
+ return b+path('M414 44V376',G)+label(608,84,'RECEPTION   ·   19:00')+txt(608,150,'Amber Hall',43,W)+txt(608,196,'120 of 128 places',24,K)+txt(608,234,'4 step-free routes',24,K)+path('M472 269H744',G)+txt(608,312,'+ ₹38,000',36,W)+txt(608,350,'₹22,000 left in total',21,K)}
+ if(n===4){
+ b=rect(0,0,820,420,D)+rect(24,48,445,305,P,'none',9)+rect(496,24,298,352,P,'none',24)+rect(616,36,58,5,D,'none',3);
+ b+=label(246,99,'ORGANIZER')+txt(246,165,'Amber Hall',42,W)+txt(246,206,'120 guests   ·   +₹38,000',23)+rect(151,248,190,57,W,'none',7)+txt(246,284,'Approve',22,P,'Arial')+label(645,88,'GUEST');
+ return b+txt(645,143,'Garden Lawn',30,K)+path('M645 162V211 M637 202L645 211L653 202',W,2.5)+txt(645,255,'Amber Hall',35,W)+label(645,304,'19:00',W,19)+label(410,405,'21 SECONDS   /   ONE TAKE',J,13)}
+ if(n===5){
+ let floor=rect(-233,-201,466,402,S,G,0,2)+rect(-126,-192,252,36,W)+label(0,-168,'STAGE',P,18);
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)floor+=table(-164+109*c,-109+82*r,.92,r*4+c===11)
+ floor+=path('M0 222 V98 H189 V77',P,12)+path('M0 222 V98 H189 V77',W,6)+dot(189,77,8,W,P,2);
+ b+=g(335,207,floor,'matrix(.86 .32 -.58 .51 0 0)')+path('M453 307L680 240V144',W,2.4)+dot(453,307,8,W,P,2);
+ return b+rect(571,54,218,91,W,'none',7)+label(680,86,'TABLE 12',P)+txt(680,125,'Seat 4',34,P)}
+ b+=rect(0,0,231,420,W)+flower(115,140,39)+txt(115,225,'History',42,P)+label(115,272,'SANDBOX',J,15);
+ b+=label(511,68,'EVIDENCE TO CAPTURE')+txt(511,117,'AWS Strands Agents',33,W)+path('M310 146H714',G);
+ ['Venue and travel results','Verified seat assignments','Approval and receipt'].forEach((t,i)=>{let y=197+i*65;b+=dot(314,y-7,7,P,W,2)+txt(343,y,t,25,K,'Georgia',0,'start')});return b
+}
+let current=0;
+function show(n){
+ current=n;const [name,i,o,action,sound,check]=scenes[n];$('time').textContent='Scene 0'+(n+1)+'   ·   '+fmt(i)+' – '+fmt(o)+'   ·   '+(o-i)+' s';
+ $('scene').textContent=name;$('action').textContent=action;$('sound').textContent=sound;$('check').textContent=check;$('line').textContent='“'+lines[n]+'”';
+ $('frame').innerHTML='<svg role="img" aria-label="Storyboard composition for '+name+'" viewBox="0 0 820 420" xmlns="http://www.w3.org/2000/svg">'+panel(n)+'</svg>';
+ $('prev').disabled=n===0;$('next').disabled=n===7;
+ [...$('list').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===n?'true':'false'));
+ const items=shots.filter(x=>x[0]>=i&&x[0]<o);$('count').textContent='View '+items.length+(items.length===1?' shot':' shots')+' and edit cues';$('shots').innerHTML=items.map(([a,b,title,how,proof,cut])=>'<div class="shot"><small>'+fmt(a)+' – '+fmt(b)+'</small><strong>'+title+'</strong><p>'+how+'</p><p>'+proof+'</p><p><em>'+cut+'</em></p></div>').join('');
+}
+scenes.forEach(([name,i],j)=>{let b=document.createElement('button');b.innerHTML='0'+(j+1)+'<span>'+fmt(i)+'</span>';b.title=name;b.setAttribute('aria-label','Scene '+(j+1)+' '+name);b.onclick=()=>show(j);$('list').appendChild(b)});
+$('prev').onclick=()=>show(Math.max(current-1,0));$('next').onclick=()=>show(Math.min(current+1,7));
+$('list').onkeydown=e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();const k=e.key==='Home'?0:e.key==='End'?7:Math.max(0,Math.min(7,current+(e.key==='ArrowLeft'?-1:1)));show(k);$('list').children[k].focus()}};
+show(0);
+</script></body></html>
