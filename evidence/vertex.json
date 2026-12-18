@@ -1,0 +1,23 @@
+{
+  "mode": "Strands · Vertex AI gemini-3.1-flash-lite",
+  "status": "pending",
+  "hall": "amber",
+  "receiptCount": 0,
+  "checks": [
+    "120 guests · 128 places",
+    "120 unique, reachable chairs",
+    "4 step-free requests · 8 places",
+    "Venue and pickup times checked",
+    "₹22,000 left in the wedding budget",
+    "₹12,000 below the change limit"
+  ],
+  "evidence": [
+    "AWS Strands Agents 1.70.0 · local · run 0beb6b966b0d · revision 1",
+    "Venue · 3862.4 ms · 1 of 5 pass availability, indoor, capacity, access and price checks · Strands GeminiModel · Vertex AI gemini-3.1-flash-lite · check #1 · 346 tokens · 1 eligible",
+    "Logistics · 167.7 ms · 1 travel records · 4 usable floors · 4 step-free requests",
+    "Seating · 87.3 ms · amber · feasible · 120 assignments",
+    "OR-Tools 9.15.6755 · assignment matching + CP-SAT · one worker",
+    "Verifier · 120 distinct seats · 4 step-free requests · slots, locks and budgets checked",
+    "0 family splits · 0 drafts · 0 table changes · 2527.8 m combined · 0 unmet seat preferences"
+  ]
+}

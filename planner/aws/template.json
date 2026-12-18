@@ -1,0 +1,58 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Private read-only BaraatOS planning rehearsal. No public URLs or event sources.",
+  "Parameters": {
+    "CodeBucket": {"Type":"String","MinLength":3,"Description":"Private versioned S3 bucket in this region"},
+    "CodeKey": {"Type":"String","MinLength":1,"Description":"Object key of the verified planner ZIP"},
+    "CodeVersion": {"Type":"String","MinLength":1,"Description":"Exact S3 version ID of the verified object"}
+  },
+  "Resources": {
+    "PlannerLog": {
+      "Type":"AWS::Logs::LogGroup",
+      "Properties":{"RetentionInDays":1}
+    },
+    "PlannerRole": {
+      "Type":"AWS::IAM::Role",
+      "Properties":{
+        "AssumeRolePolicyDocument":{
+          "Version":"2012-10-17",
+          "Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]
+        },
+        "Policies":[{
+          "PolicyName":"WriteOwnLogsOnly",
+          "PolicyDocument":{
+            "Version":"2012-10-17",
+            "Statement":[{
+              "Effect":"Allow",
+              "Action":["logs:CreateLogStream","logs:PutLogEvents"],
+              "Resource":{"Fn::GetAtt":["PlannerLog","Arn"]}
+            }]
+          }
+        }]
+      }
+    },
+    "Planner":{
+      "Type":"AWS::Lambda::Function",
+      "Properties":{
+        "Runtime":"python3.12",
+        "Architectures":["x86_64"],
+        "Handler":"handler.handle",
+        "MemorySize":2048,
+        "Timeout":25,
+        "ReservedConcurrentExecutions":1,
+        "Role":{"Fn::GetAtt":["PlannerRole","Arn"]},
+        "Code":{"S3Bucket":{"Ref":"CodeBucket"},"S3Key":{"Ref":"CodeKey"},"S3ObjectVersion":{"Ref":"CodeVersion"}},
+        "LoggingConfig":{"LogGroup":{"Ref":"PlannerLog"},"LogFormat":"JSON","ApplicationLogLevel":"ERROR","SystemLogLevel":"WARN"},
+        "Environment":{"Variables":{
+          "BARAATOS_RUNTIME":"lambda",
+          "BARAATOS_VERTEX":"0",
+          "AWS_EC2_METADATA_DISABLED":"true",
+          "OPENBLAS_NUM_THREADS":"1",
+          "OMP_NUM_THREADS":"1",
+          "NUMEXPR_NUM_THREADS":"1"
+        }}
+      }
+    }
+  },
+  "Outputs":{"FunctionArn":{"Value":{"Fn::GetAtt":["Planner","Arn"]}}}
+}

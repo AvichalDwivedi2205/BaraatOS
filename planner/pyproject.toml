@@ -1,0 +1,19 @@
+[project]
+name = "baraatos-planner"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.120,<1",
+    "ortools==9.15.6755",
+    "pydantic>=2.11,<3",
+    "strands-agents[gemini]==1.70.0",
+    "uvicorn>=0.38,<1",
+]
+
+[dependency-groups]
+dev = ["httpx", "pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"
