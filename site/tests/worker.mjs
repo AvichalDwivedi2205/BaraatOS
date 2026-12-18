@@ -27,3 +27,19 @@ const approved=await request(a,confirm)
 assert.equal(approved.wedding.budget-approved.wedding.committed,2200000)
 assert.equal(approved.wedding.reservations.length,2)
 console.log('PASS built Worker, two owner scopes, Strands and sandbox commit')
+
+const incident={wedding:w.id,version:approved.version,action:{type:'travelIncident',guestId:'riya',kind:'cab',limit:50000,minutes:45}}
+await request(b,incident,404)
+const cab=await request(a,incident)
+assert.match(cab.wedding.history[0].evidence[0],/AWS Strands Agents · Travel review/)
+const trip=cab.wedding.travelPlans[0]
+assert.equal(trip.status,'pending')
+const backup={wedding:w.id,version:cab.version,action:{type:'travelApprove',planId:trip.id,key:randomUUID(),optionIds:['cab-0','cab-1'],response:'first'}}
+await request(b,backup,404)
+const saved=await request(a,backup)
+const receipt=await request(a,backup)
+assert.equal(receipt.version,saved.version)
+assert.equal(saved.wedding.budget-saved.wedding.committed,2170000)
+assert.equal(saved.wedding.guests.find(g=>g.id==='riya').ride.plate,'RJ 14 PC 2318')
+assert.deepEqual(saved.wedding.travelPlans[0].attempts.map(t=>t.status),['failed','confirmed'])
+console.log('PASS built Worker, Strands travel shortlist, scoped fallback and replay')

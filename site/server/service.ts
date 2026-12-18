@@ -12,7 +12,7 @@ export async function runPlanner(w:Wedding,a:Extract<Action,{type:'plan'}>):Prom
   try{
     response=await fetch(config.PLANNER_URL+'/plan',{
       method:'POST',headers:{'Content-Type':'application/json',...(config.PLANNER_TOKEN?{'Authorization':'Bearer '+config.PLANNER_TOKEN}:{})},
-      body: JSON.stringify({wedding:{id:w.id,revision:w.revision,budget:w.budget,committed:w.committed,events:w.events,halls:w.halls,guests:w.guests,assignments:w.assignments},eventId,hallId,indoor,limit,guided:!!guided,floors}),signal:AbortSignal.timeout(30000)
+      body: JSON.stringify({wedding:{id:w.id,revision:w.revision,budget:w.budget,committed:w.committed,events:w.events.map(e=>({...e,venuePending:undefined})),halls:w.halls,guests:w.guests.map(g=>({...g,travel:undefined})),assignments:w.assignments},eventId,hallId,indoor,limit,guided:!!guided,floors}),signal:AbortSignal.timeout(30000)
     })
   }catch{throw new Error('The planner could not be reached. Your plan is unchanged. Retry when connected.')}
   if(!response.ok)throw new Error('The planner could not verify this request. Try the guided action or check the event details.')

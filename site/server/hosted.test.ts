@@ -32,7 +32,7 @@ test('AWS Strands runs two sources and a dependent seating node with matching pr
     assert.ok(output.evidence[0].includes(data.scope.runId))
     assert.deepEqual(data.evidenceIds, [data.scope.runId + '/' + node.nodeId])
   }
-  assert.doesNotMatch(JSON.stringify(result.results), /Riya Shah|DEMO-07|Haveli Kesar|\+91 00000/)
+  assert.doesNotMatch(JSON.stringify(result.results), /Riya Shah|RJ 14 KB 0707|Haveli Kesar|\+91 00000/)
   assert.equal(output.mode, 'Demo planner · AWS Strands')
   assert.equal(output.hallId, 'amber')
   assert.equal(new Set(output.assignments.map(a => a.seatId)).size, 120)

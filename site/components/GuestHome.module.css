@@ -373,7 +373,7 @@
 .h1 {
   margin: 0;
   font-family: var(--gh-display);
-  font-size: clamp(34px, 9vw, 54px);
+  font-size: clamp(29px, 8.75vw, 54px);
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.018em;
@@ -1608,3 +1608,198 @@
 @media(max-height:520px){.root{height:auto;overflow:visible}.root .main{flex:auto;overflow:visible}}
 .root, .root .main {position:relative}
 @media(max-width:959px){.root .archWrap{top:0}.root .colSide{top:auto}}
+
+/* ───────── travel recovery ─────────
+   A ruled itinerary insert, like a correction slip tucked into the card:
+   wine for anything needing attention, quiet ink for what is confirmed.
+   It never outranks the hero; the hero keeps the single primary action. */
+
+.travel {
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--gh-line-strong);
+  animation: gh-arrive 0.5s ease-out both;
+}
+.travelCompact {
+  margin: 0 0 28px;
+}
+.travelHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gh-ink);
+  scroll-margin-top: calc(var(--gh-header) + 64px);
+}
+.travelHead:focus {
+  outline: none;
+}
+.travelHead:focus-visible {
+  outline: 2px solid var(--gh-burgundy);
+}
+.travelHead svg {
+  color: var(--gh-gold);
+}
+.travelList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.travelItem {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--gh-line);
+}
+.travelItem:last-child {
+  border-bottom: 0;
+}
+.travelIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--gh-line-strong);
+  border-radius: 999px;
+  background: var(--gh-paper);
+  color: var(--gh-gold);
+}
+.travelCancelled .travelIcon {
+  border-color: var(--gh-blush-line);
+  background: var(--gh-blush);
+  color: var(--gh-burgundy);
+}
+.travelBody {
+  min-width: 0;
+}
+.travelMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--gh-muted);
+  font-variant-numeric: tabular-nums;
+}
+.statusConfirmed,
+.statusCancelled {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.statusConfirmed {
+  color: var(--gh-ink);
+}
+.statusConfirmed svg {
+  color: var(--gh-gold);
+}
+.statusCancelled {
+  color: var(--gh-burgundy);
+}
+.travelTitle {
+  margin: 4px 0 2px;
+  font-family: var(--gh-serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.travelDetail {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--gh-ink);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+.reservation {
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+.reservation summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--gh-burgundy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--gh-champagne);
+  text-underline-offset: 5px;
+}
+.reservation summary:hover {
+  text-decoration-color: var(--gh-burgundy);
+}
+.reservation p {
+  margin: 0 0 4px;
+  color: var(--gh-muted);
+  line-height: 1.45;
+}
+.refCode {
+  color: var(--gh-ink);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+.travelHelp {
+  margin: 4px 0 0;
+  padding: 10px 0 10px 14px;
+  border-left: 2px solid var(--gh-burgundy);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.travelHelp a {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+  color: var(--gh-burgundy);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.held {
+  color: var(--gh-burgundy);
+  font-weight: 600;
+}
+.lateTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--gh-burgundy);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stepHeld time {
+  text-decoration: line-through;
+  text-decoration-color: var(--gh-burgundy);
+  text-decoration-thickness: 1px;
+}
+
+@media (min-width: 1024px) {
+  .colMain > .travel {
+    padding-top: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .travelHelp {
+    border-left-color: CanvasText;
+  }
+}

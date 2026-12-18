@@ -27,7 +27,7 @@ test('seed has separate event routes and the correct 15:00 IST arrival sequence'
   const r = riya(w)
   assert.deepEqual(r.eventIds, ['ceremony','reception'])
   assert.equal(r.ride?.point, 'Gate 2')
-  assert.equal(r.ride?.plate, 'DEMO-07')
+  assert.equal(r.ride?.plate, 'RJ 14 KB 0707')
   assert.equal(r.ride?.pickup, '2026-12-20T10:05:00.000Z')
   assert.equal(r.ride?.arrival, '2026-12-20T09:50:00.000Z')
   assert.equal(w.assignments.some(a => a.locked), false)
@@ -146,7 +146,7 @@ test('in-flight inventory withdrawal or quote change preserves the published pla
       case 'stepFree': hall.accessible = 0; break
       case 'duplicate': w.proposals[0].assignments[1] = w.proposals[0].assignments[0]; break
       case 'exclusion': riya(w).excludedSeats = ['reception:amber:12:4']; break
-      case 'vehicle': w.guests[0].ride = { ...riya(w).ride, plate:'demo 07' }; break
+      case 'vehicle': w.guests[0].ride = { ...riya(w).ride, plate:'rj14-kb0707' }; break
     }
     unchanged(w, publish(proposalId!), /./)
     assert.equal(w.proposals[0].status, 'pending')
@@ -200,7 +200,7 @@ test('declines and delay reports require human follow-up, never automatically bo
   const reservations = JSON.stringify(w.reservations)
   apply(w, { type:'delay', guestId:'riya', minutes:35 })
   assert.equal(w.decisions.length, 1)
-  assert.equal(riya(w).ride?.plate, 'DEMO-07')
+  assert.equal(riya(w).ride?.plate, 'RJ 14 KB 0707')
   apply(w, { type:'rsvp', guestId:'riya', rsvp:'declining' })
   assert.equal(w.decisions.length, 2)
   assert.equal(JSON.stringify(w.reservations), reservations)

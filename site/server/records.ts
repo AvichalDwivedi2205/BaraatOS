@@ -1,4 +1,5 @@
 import type { Action, ActionResult, Guest, Hall, Ride, RSVP, Stay, Wedding, WeddingEvent } from '../lib/types'
+import { checkConnection } from './travel'
 import { checkChair, rideConflicts, slotAvailable } from './checks'
 import { chair, checkEventDate, seatId } from './fixtures'
 import { advance, at, log } from './proposals'
@@ -68,6 +69,18 @@ function saveGuest(w: Wedding, input: Guest) {
   }
   if (input.ride) g.ride = rideRecord(input.ride)
   if (input.stay) g.stay = stayRecord(input.stay)
+  // Confirmation references are server-owned and only follow an unchanged booking.
+  if (old?.travel) {
+    const same = (kind:string) => {
+      if (kind==='hotel') return old.stay?.hotel===g.stay?.hotel && old.stay?.room===g.stay?.room &&
+        old.stay?.checkIn===g.stay?.checkIn && old.stay?.departure===g.stay?.departure
+      const fields = kind==='cab' ? ['plate','pickup','point','driver'] as const : ['train','station','arrival'] as const
+      return fields.every(key=>old.ride?.[key]===g.ride?.[key])
+    }
+    g.travel=old.travel.filter(n=>n.status==='confirmed'?same(n.kind):
+      n.kind==='hotel'?!g.stay:n.kind==='train'?!g.ride?.train:!g.ride?.pickup)
+    w.decisions=w.decisions.filter(d=>!old.travel!.some(n=>d.id==='travel-'+n.kind+'-'+g.id&&!g.travel!.includes(n)))
+  }
   if (input.preference) {
     const hall = recordById(w.halls, input.preference.hallId, 'preferred hall')
     const table = integer(input.preference.table, 'a preferred table', 1, hall.tables)
@@ -133,6 +146,7 @@ function saveEvent(w: Wedding, input: WeddingEvent) {
   requireThat(input && typeof input === 'object', 'Enter the event.')
   const old = input.id ? recordById(w.events, input.id, 'event') : undefined
   const hall = recordById(w.halls, input.hallId, 'hall')
+  requireThat(!old?.venuePending, 'Approve a new hall before editing this event.')
   requireThat(!old || old.hallId === hall.id, 'Request a hall change and approve the proposal to move this event.')
   const event: WeddingEvent = {
     id: old?.id || newId('event'), name: textField(input.name, 'an event name'), hallId: hall.id,
@@ -223,7 +237,7 @@ export function editRecord(w: Wedding, action: Action): ActionResult {
     case 'seat': return saveSeat(w, action)
     case 'settings': return settings(w, action.patch)
     case 'clock': {
-      requireThat(w.demo, 'Only the sample wedding can change time.')
+      requireThat(w.demo, 'The clock follows local time for this wedding.')
       w.now = timestamp(action.now, 'the wedding time')
       advance(w)
       return { message: 'Wedding time updated.' }
@@ -248,6 +262,7 @@ export function editRecord(w: Wedding, action: Action): ActionResult {
       put(w.decisions, { id: 'delay-' + guest.id, title, detail, at: at(w), guestId: guest.id })
       advance(w)
       log(w, title, detail)
+      checkConnection(w,guest)
       return { message: 'Your host can see the delay. Your ride is unchanged.' }
     }
     case 'dismiss': {

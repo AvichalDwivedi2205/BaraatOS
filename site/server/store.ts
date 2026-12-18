@@ -2,6 +2,9 @@ import { env } from 'cloudflare:workers'
 import type { Wedding, GuestView, Action, ActionResult } from '@/lib/types'
 import { apply, createWedding, sampleWedding, parseCommand } from './engine'
 import { getChatGPTUser } from '@/app/chatgpt-auth'
+import { checkNewTravelPlan } from './travelGraph'
+import { travelReplay } from './travel'
+import { withdrawHall } from './proposals'
 import { runPlanner } from './service'
 
 const db = () => env.DB!
@@ -17,17 +20,21 @@ async function digest(value:string){
 }
 const frozen = (data:string):Wedding=>JSON.parse(data)
 function fresh(w:Wedding){
+  // Retire old example identifiers in existing private workspaces.
+  const ride=w.demo?w.guests.find(g=>g.id==='riya')?.ride:undefined
+  if(ride?.plate==='DEMO-07')ride.plate='RJ 14 KB 0707'
+  if(ride?.train==='Jaipur Express · DEMO-29')ride.train='Jaipur Express'
   return w.demo?w:{...w,now:new Date().toISOString()}
 }
 function project(w:Wedding,id:string,invitationKey:string):GuestView|undefined{
   const g=w.guests.find(x=>x.id===id)
   if(!g) return
-  const {id:guestId,name,rsvp,eventIds,stepFree,ride,stay}=g
-  const guest={id:guestId,name,rsvp,eventIds,stepFree,ride,stay}
+  const {id:guestId,name,rsvp,eventIds,stepFree,ride,stay,travel}=g
+  const guest={id:guestId,name,rsvp,eventIds,stepFree,ride,stay,travel}
   const {couple,city,date,endDate,venue,address,host,contact,demo,now,revision}=w
-  const events=w.events.filter(x=>eventIds.includes(x.id)).sort((a,b)=>a.start.localeCompare(b.start))
+  const events=w.events.filter(x=>eventIds.includes(x.id)).map(e=>e.venuePending?{...e,hallId:''}:e).sort((a,b)=>a.start.localeCompare(b.start))
   const assignments=w.assignments.filter(x=>x.guestId===id&&events.some(e=>e.id===x.eventId&&e.hallId===x.hallId)&&x.revision===revision)
-  const changes=w.history.filter(a=>a.eventId&&eventIds.includes(a.eventId)&&a.fromHallId&&a.toHallId&&a.fromHallId!==a.toHallId)
+  const changes=w.history.filter(a=>a.eventId&&events.some(e=>e.id===a.eventId&&!e.venuePending)&&a.fromHallId&&a.toHallId&&a.fromHallId!==a.toHallId)
     .sort((a,b)=>b.revision-a.revision).map(a=>({eventId:a.eventId!,at:a.at,before:w.halls.find(h=>h.id===a.fromHallId)?.name||'Previous hall',after:w.halls.find(h=>h.id===a.toHallId)?.name||'New hall'}))
   const halls = w.halls.map(({id,name,entrance,capacity,tables,indoor,accessible})=>
     ({id,name,entrance,capacity,tables,indoor,accessible,available:true,cost:0}))
@@ -63,9 +70,13 @@ async function host(req:Request,body?:Body){
   if(!body&&url.searchParams.get('since')===String(row.version))return json({unchanged:true,version:row.version})
   const w=fresh(frozen(row.data))
   if(!body)return json({wedding:w,version:row.version,list:await list(owner)})
-  if(!action||!['invite','revoke','command','plan','approve','reject','dismiss','guest','hall','event','seat','clock','settings'].includes(action.type))return err('Unknown organizer action.')
+  if(!action||!['invite','revoke','command','plan','approve','reject','dismiss','guest','hall','event','seat','clock','settings','hallIncident','travelPlan','travelIncident','travelApprove','travelReject'].includes(action.type))return err('Unknown organizer action.')
   const respond=(result:ActionResult,version=row.version)=>json({wedding:w,version,result})
   if(action.type==='approve'&&Object.hasOwn(w.receipts,action.key)&&w.receipts[action.key]===action.proposalId)return respond({message:'Already approved. No additional charge.'})
+  if(action.type==='travelApprove'){
+    const receipt=travelReplay(w,action)
+    if(receipt)return respond(receipt)
+  }
   if(row.version!==body.version)return conflict()
   if(action.type==='invite'||action.type==='revoke'){
     const guest=action.guestId
@@ -83,8 +94,20 @@ async function host(req:Request,body?:Body){
     if(!('type' in parsed))return respond(parsed)
     action=parsed
   }
-  const external=action.type==='plan'?await runPlanner(w,action):undefined
+  const withdrawal=action.type==='hallIncident'
+  if(action.type==='hallIncident')action=withdrawHall(w,action)
+  // A planner outage must not send guests to a cancelled hall. Keep the
+  // withdrawal and the organizer's unresolved alert even when no draft exists.
+  let external
+  try {
+    external=action.type==='plan'?await runPlanner(w,action):undefined
+  } catch(error) {
+    if(!withdrawal)throw error
+    return await write(row,w)?respond({message:'Hall withdrawn. Planning could not finish. Compare alternatives again.'},row.version+1):conflict()
+  }
+  const previousId=w.travelPlans?.[0]?.id
   const result=apply(w,action,external)
+  await checkNewTravelPlan(w,previousId)
   return await write(row,w)?respond(result,row.version+1):conflict()
 }
 const inactive=()=>err('This invitation is unavailable or has expired. Ask your host for a new link.',401)
@@ -109,7 +132,9 @@ async function guest(req:Request,body?:Body){
     const a=body.action
     if(!a||(a.type!=='delay'&&a.type!=='rsvp')||a.guestId!==row.guest||body.wedding)return err('This action is unavailable for this invitation.',403)
     if(row.version!==body.version)return conflict()
+    const previousId=w.travelPlans?.[0]?.id
     apply(w,a)
+    await checkNewTravelPlan(w,previousId)
     if(!await write(row,w,session))return conflict()
     ++row.version
   }

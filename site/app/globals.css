@@ -105,7 +105,7 @@ svg{flex-shrink:0}
 @keyframes slide{from{transform:translateX(30px);opacity:.6}}
 .sheet::backdrop{background:#24181147;backdrop-filter:blur(1px)}
 .sheet-top{flex:none;background:var(--paper);padding:12px 20px 12px 24px;border-bottom:1px solid var(--line);z-index:5}
-.sheet[aria-label="Review plan"]{width:min(700px,100%)}
+.sheet[aria-label="Review plan"],.sheet[aria-label="Travel bookings"]{width:min(700px,100%)}
 .sheet-top h2{font-size:33px;flex:1;outline:none}
 .sheet-top .icon-btn:first-child{margin-left:-14px;margin-right:-9px}
 .sheet-body:has(.records>.link-btn) .records>.link-btn:first-child{margin-top:-10px;margin-bottom:10px}

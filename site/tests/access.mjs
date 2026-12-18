@@ -45,13 +45,13 @@ function isolated(payload, guestId) {
   assert.ok(view.events.every(e => view.guest.eventIds.includes(e.id)))
   const serialized = JSON.stringify(payload)
   const forbidden = [
-    'wedding','guests','proposals','decisions','history','reservations','receipts','evidence',
+    'wedding','guests','travelPlans','travelReceipts','proposals','decisions','history','reservations','receipts','evidence',
     'budget','committed','limit','invitation','token','family','preference','excludedSeats',
   ]
   for (const field of forbidden) assert.ok(!serialized.includes('"' + field + '":'), 'Internal data in guest response')
   assert.ok(view.halls.every(h => !h.cost && !h.slots), 'Inventory prices or slots leaked')
   if (guestId !== 'riya') {
-    for (const value of ['riya', 'Riya Shah', 'DEMO-07', 'Dev Singh', 'Haveli Kesar', 'reception:amber:12:4', 'reception:lawn:12:5']) {
+    for (const value of ['riya', 'Riya Shah', 'RJ 14 KB 0707', 'Dev Singh', 'Haveli Kesar', 'reception:amber:12:4', 'reception:lawn:12:5']) {
       assert.ok(!serialized.includes(value), 'Another guest’s private itinerary leaked')
     }
   }
@@ -128,7 +128,7 @@ describe('BaraatOS local API · organizer and two private invitations', { concur
       assert.ok(cookies.some(c => c.path === '/api/guest' && c.httpOnly && c.sameSite !== 'None' && c.value !== token))
     }
     const riya = isolated(await readGuest(a), 'riya')
-    assert.equal(riya.guest.ride?.plate, 'DEMO-07')
+    assert.equal(riya.guest.ride?.plate, 'RJ 14 KB 0707')
     assert.equal(seat(riya)?.seatId, 'reception:lawn:12:5')
     const second = isolated(await readGuest(b, '?guestId=riya&id=riya&wedding=' + weddingId), secondId)
     assert.ok(!second.guest.ride)
@@ -237,6 +237,38 @@ describe('BaraatOS local API · organizer and two private invitations', { concur
     assert.ok(wedding.decisions.some(d => d.guestId === 'riya'))
     assert.ok(JSON.stringify(wedding.reservations) === JSON.stringify(before.wedding.reservations))
     assert.equal(wedding.committed, before.wedding.committed)
+  })
+
+  it('keeps provider failures private, forbids guest bookings and commits one backup even when requests race',async()=>{
+    const { version,wedding }=await readHost()
+    const incident={type:'travelIncident',guestId:'riya',kind:'cab',minutes:45,limit:50000}
+    await request(a,'/api/guest',{action:incident,version},403)
+    const {data:draft}=await writeHost(incident,version)
+    const plan=draft.wedding.travelPlans[0]
+    assert.equal(plan.status,'pending')
+    const approval={type:'travelApprove',planId:plan.id,optionIds:['cab-0','cab-1'],response:'first',key:randomUUID()}
+    const pending=isolated(await readGuest(a),'riya')
+    assert.equal(pending.guest.travel[0].status,'cancelled')
+    assert.equal(pending.guest.ride.pickup,undefined)
+    assert.ok(!JSON.stringify(pending).includes('Kesar Cars'))
+    await request(a,'/api/guest',{action:approval,version:draft.version},403)
+    const failure={...approval,response:'all',key:randomUUID()}
+    const {data:failed}=await writeHost(failure,draft.version)
+    assert.equal(failed.wedding.committed,wedding.committed)
+    assert.equal(failed.wedding.travelPlans[0].attempts.length,2)
+    assert.equal((await writeHost(failure,draft.version)).data.version,failed.version)
+    const races=await Promise.all([writeHost(approval,failed.version,null),writeHost(approval,failed.version,null)])
+    assert.ok(races.some(r=>r.status===200) && races.every(r=>[200,409].includes(r.status)))
+    const {data:replayed}=await writeHost(approval,failed.version)
+    assert.equal(replayed.wedding.committed,wedding.committed+30000)
+    assert.equal(replayed.wedding.travelPlans[0].attempts.length,4)
+    const confirmed=isolated(await readGuest(a),'riya')
+    assert.equal(confirmed.guest.ride.plate,'RJ 14 PC 2318')
+    assert.ok(!JSON.stringify(confirmed).includes('Kesar Cars'))
+    const other=isolated(await readGuest(b,'?guestId=riya&planId='+plan.id),secondId)
+    assert.ok(!other.guest.travel && !other.guest.ride)
+    assert.ok(!JSON.stringify(other).includes(confirmed.guest.travel[0].reference))
+    await writeHost({...approval,optionIds:['cab-1']},replayed.version,422)
   })
 
   it('revoking a link invalidates existing sessions and fresh exchanges without revoking the other guest', async () => {

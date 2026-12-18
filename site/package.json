@@ -17,7 +17,8 @@
     "test:flow": "node tests/flow.mjs",
     "check": "tsc --noEmit",
     "seed": "node scripts/sample.mjs",
-    "reset": "node scripts/sample.mjs --reset"
+    "reset": "node scripts/sample.mjs --reset",
+    "test:travel": "node tests/travel.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

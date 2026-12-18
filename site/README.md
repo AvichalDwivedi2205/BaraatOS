@@ -24,6 +24,18 @@ Open http://127.0.0.1:5249/organizer for the local simulated organizer identity.
 
 Type “Where is Riya seated?”, “What changed?” or “Move the reception indoors for up to ₹50,000”. A new wedding starts with zero guests. Add an attending guest and a pickup, then generate a seating proposal from Manage → Seating. New weddings use an initials motif in place of the sample couple.
 
+## Try a disrupted journey
+
+1. Open the Jaipur wedding at 15:00 and Riya’s invitation in another window. Continue to Today. The original Gate 2 pickup is at 15:35.
+2. Select the organizer’s city and time, then **Riya · Train 45 min late, cab cancelled**. The guest sees the cancellation and a revised train arrival of 16:05. The organizer gets one **Review travel** decision. A guest’s own delay report can also trigger a review, but never cancels a booking.
+3. Open the review. Kesar Cars costs an additional ₹350 and reaches the venue at 16:45. Pink City Rides costs ₹300 and arrives at 16:50. Both skip the hotel stop and retain the room. A cheaper car misses the 17:00 ceremony.
+4. Select **Try alternatives if declined**, expand **Provider response**, choose **First choice declines**, then approve. Only the named, eligible backup may run. The guest’s pickup moves to 16:20. History records the decline, single confirmation, revision, cost and Strands evidence. Choose **All decline** instead to test an unsuccessful attempt. Nothing is charged. Select **Normal** to retry.
+5. Use **Manage → Travel bookings** to switch guests or compare cab, train and hotel options. In the Jaipur wedding, Durgapura is the local departure station. Train options must leave at least ten minutes for a booked pickup. For a new cab, add a station arrival and pickup point in **Transport**. To withdraw a confirmed hall, use **Manage → Halls → Current → Report hall cancellation**. The invitation pauses outdated seat directions until a new hall is approved.
+
+The provider inventory, transfers, prices and responses are simulated. The app makes no rail, cab, hotel, payment, messaging or weather API calls. The server keeps reservations and failed attempts in the wedding record. Fares are incremental changes. Cancelling an existing booking does not assume any refund. The ₹500 travel review limit is editable. A cap never authorizes a charge on its own. The local AWS Strands graph checks connections and spending in parallel, then compares the shortlist with the inventory. Approval rechecks the chosen options, availability, guest needs, timing, budget and revision in the same conditional write as the receipt. Repeating a completed request returns the original outcome.
+
+For the original ₹22,000 balance after the hall move, start with a fresh Jaipur wedding. If the ₹300 backup ride is approved first, the same move leaves ₹21,700. Approving the ₹350 ride instead leaves ₹21,650.
+
 ## Tests
 
 ```sh
@@ -33,6 +45,7 @@ npx playwright install webkit
 CHROME_CHANNEL=chrome node tests/navigation.browser.mjs
 # With development server on port 5249
 npm run test:access
+npm run test:travel
 npm run test:flow
 # With npm start -- --port 5250 in another terminal
 node tests/worker.mjs

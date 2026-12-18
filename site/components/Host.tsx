@@ -1,7 +1,7 @@
 'use client'
 import {useState} from 'react'
 import {ArrowRight,ArrowUp,History,Grid2X2,Users,Castle,Armchair,CalendarDays,CarFront,Check,ChevronDown,ChevronRight,Mail,Plus,RotateCcw,Snowflake,Clock3,X,LockKeyhole,Settings2,BookOpen} from 'lucide-react'
-import type {Act,Action, Wedding,Proposal} from '@/lib/types'
+import type {Act,Action, Wedding,Proposal,TravelKind,TravelPlan} from '@/lib/types'
 import {money,day,time,local} from '@/lib/format'
 import {Status,usePlan} from './usePlan'
 import {Pavilion} from './Pavilion'
@@ -9,8 +9,9 @@ import {Wordmark,Sheet,Seal} from './Desk'
 import {WeddingForm} from './WeddingForm'
 import Review from './Review'
 import Manage from './Manage'
+import Travel from './Travel'
 const sections=[['Guests',Users],['Halls',Castle],['Seating',Armchair],['Schedule',CalendarDays],['Transport',CarFront]] as const
-type Panel=typeof sections[number][0]|'Manage'|'Weddings'|'History'|'Review plan'|'Wedding details'|'Create wedding'|'Wedding day'|'Invitation'|'Plan a change'|''
+type Panel=typeof sections[number][0]|'Travel bookings'|'Manage'|'Weddings'|'History'|'Review plan'|'Wedding details'|'Create wedding'|'Wedding day'|'Invitation'|'Plan a change'|''
 function Welcome({sample,create,busy}:{sample:()=>void;create:()=>void;busy:boolean}){
   return <main className="welcome">
     <div className="intro"><Wordmark/>
@@ -47,7 +48,9 @@ export default function Host(){
   const s=usePlan('host'),{wedding:w,act,busy,offline}=s
   const [panel,open]=useState<Panel>(''),[pid,review]=useState(''),[text,write]=useState(''),[answer,say]=useState('')
   const [picked,pick]=useState('')
-  const close=()=>{open('');pick('')}
+  const [kind,setKind]=useState<TravelKind>()
+  const travel=(id:string,service?:TravelKind)=>{s.notify('');pick(id);setKind(service);open('Travel bookings')}
+  const close=()=>{if(panel==='Travel bookings')s.notify('');open('');pick('');setKind(undefined)}
   const choose=(id:string)=>{review(id);open('Review plan')}
   const run=async(a:Action,auto=true)=>{
     try{
@@ -60,14 +63,20 @@ export default function Host(){
   if(!s.loaded||s.error)return <Status state={s}/>
   if(!w)return <><Welcome sample={()=>run({type:'sample'})} create={()=>open('Create wedding')} busy={busy}/>
     {panel&&<Sheet title="Create wedding" close={close}><WeddingForm done={close} busy={busy} act={act}/></Sheet>}<Status state={s}/></>
+  const travelAct:Act=async a=>{try{return await act(a)}finally{s.notify('')}}
   const now=time(w.now),hour=Number(now.slice(0,2)),greeting=hour<12?'morning':hour<17?'afternoon':'evening'
   const rec=w.events.find(e=>e.id==='reception')
   const next=[...w.events].sort((a,b)=>a.start.localeCompare(b.start)).find(e=>e.end>w.now)
   const target=w.proposals.find(x=>x.id===pid)
   const plans=w.proposals.filter(p=>['pending','blocked','failed'].includes(p.status)).sort((a,b)=>a.deadline.localeCompare(b.deadline)||b.affected-a.affected)
-  const count=plans.length+w.decisions.length,first=w.events.find(e=>e.id===plans[0]?.eventId)
+  const trips=(w.travelPlans||[]).filter(p=>['pending','blocked','failed'].includes(p.status))
+  const decisions=w.decisions.filter(d=>!trips.some(p=>d.id==='travel-'+p.kind+'-'+p.guestId||
+    (p.kind==='cab'&&d.id==='delay-'+p.guestId)))
+  const queue=[...trips,...plans].sort((a,b)=>deadline(w,a).localeCompare(deadline(w,b)))
+  const missing=w.events.filter(e=>e.venuePending && !plans.some(p=>p.eventId===e.id))
+  const count=queue.length+decisions.length+missing.length,first=w.events.find(e=>e.id===queue[0]?.eventId)
   const riya=w.demo?w.guests.find(g=>g.id==='riya'):undefined
-  const demoAlert=rec&&w.demo&&w.halls.some(h=>h.id===rec.hallId&&!h.indoor)&&!plans.some(p=>p.eventId===rec.id)
+  const demoAlert=rec&&!rec.venuePending&&w.demo&&w.halls.some(h=>h.id===rec.hallId&&!h.indoor)&&!plans.some(p=>p.eventId===rec.id)
   const invitationName=riya?.name.split(' ')[0]
   const showGuest=(id:string)=>{pick(id);open('Guests')}
   const manage=sections.find(([name])=>name===panel)
@@ -108,10 +117,15 @@ export default function Host(){
       </div>
       <section className="decisions" aria-live="polite">
         {busy&&<div className="busy">Checking the plan…</div>}
-        {plans.map(p=><PlanCard key={p.id} p={p} w={w} choose={choose}/>)}
-        {w.decisions.map(d=><article className="decision" key={d.id}>
+        {missing.map(e=><article className="decision" key={e.id}>
+          <div className="eyebrow">Reservation cancelled · {time(e.start)} IST</div><h2>{e.name} needs a hall</h2>
+          <p>Guests will see new directions once you approve a replacement.</p>
+          <button className="btn" disabled={offline||busy} onClick={()=>run({type:'plan',eventId:e.id,limit:w.limit,indoor:w.halls.find(h=>h.id===e.hallId)?.indoor??true,guided:true,reason:'Replace cancelled hall'})}>Compare alternatives</button>
+        </article>)}
+        {queue.map(p=>'kind' in p?<TripCard key={p.id} w={w} p={p} travel={travel}/>:<PlanCard key={p.id} p={p} w={w} choose={choose}/>)}
+        {decisions.map(d=><article className="decision" key={d.id}>
           <div className="eyebrow">{time(d.at)} · Guest update</div><h2>{d.title}</h2><p>{d.detail}</p>
-          <div className="inline">{d.guestId&&<button className="btn" onClick={()=>showGuest(d.guestId!)}>Review guest</button>}<button className="btn secondary" onClick={()=>run({type:'dismiss',decisionId:d.id})}>Mark reviewed</button></div>
+          <div className="inline">{d.guestId&&(d.id.startsWith('delay-')||d.id.startsWith('travel-'))?<button className="btn" onClick={()=>travel(d.guestId!,d.id.startsWith('delay-')?'cab':d.id.split('-')[1] as TravelKind)}>Review travel</button>:d.guestId&&<button className="btn" onClick={()=>showGuest(d.guestId!)}>Review guest</button>}<button className="btn secondary" onClick={()=>run({type:'dismiss',decisionId:d.id})}>Mark reviewed</button></div>
         </article>)}
         {count===0&&next&&<button className="next" onClick={()=>open('Schedule')}>
           <div className="when"><span>{next.start>w.now?'Up next':'Now'}</span><time dateTime={next.start}>{time(next.start)}</time></div>
@@ -120,17 +134,20 @@ export default function Host(){
         {!w.guests.length&&<div className="inline"><button className="btn secondary" onClick={()=>open('Guests')}><Users size={16}/> Add your first guest</button></div>}
       </section>
     </main>
-    {panel&&<Sheet title={panel} close={close} back={manage?()=>{pick('');open('Manage')}:undefined}>
+    {panel&&<Sheet title={panel} close={close} back={manage||panel==='Travel bookings'?()=>{pick('');open('Manage')}:undefined}>
       {panel==='Weddings'&&<div className="list">{s.list?.map(x=><button className="row" key={x.id} onClick={()=>{say('');write('');void s.refresh(x.id);close()}}>{x.label}{x.id===w.id?<Check/>:<ChevronRight/>}</button>)}
-        <button className="row" onClick={()=>open('Create wedding')}><Plus/>Create wedding</button><button className="row" onClick={()=>run({type:'sample'})} disabled={busy}><BookOpen/>Explore another sample wedding</button></div>}
-      {panel==='Manage'&&<div className="list">{sections.map(([name,Icon])=><button className="row" key={name} onClick={()=>open(name)}><Icon/>{name}<ChevronRight/></button>)}<button className="row" onClick={()=>open('Wedding details')}><Settings2/>Wedding details<ChevronRight/></button></div>}
+        <button className="row" onClick={()=>open('Create wedding')}><Plus/>Create wedding</button><button className="row" onClick={()=>run({type:'sample'})} disabled={busy}><BookOpen/>Open a fresh Jaipur wedding</button></div>}
+      {panel==='Manage'&&<div className="list">{sections.map(([name,Icon])=><button className="row" key={name} onClick={()=>open(name)}><Icon/>{name}<ChevronRight/></button>)}<button className="row" onClick={()=>travel('')}><BookOpen/>Travel bookings<ChevronRight/></button><button className="row" onClick={()=>open('Wedding details')}><Settings2/>Wedding details<ChevronRight/></button></div>}
       {panel==='Invitation'&&riya&&<><img className="invite-photo" src="/wedding.webp" alt="Mira and Arjun"/><Invite w={w} id={riya.id} act={act} busy={busy}/></>}
       {panel==='Wedding day'&&<form className="fields" onSubmit={e=>{e.preventDefault();act({type:'clock',now:String(new FormData(e.currentTarget).get('now'))}).then(close).catch(()=>{})}}>
         <h3>{w.couple}</h3>
-        <p className="hint">Rehearse the day in {w.city} with a sample wedding. Weather alerts and reservations are simulated.</p>
+        <p className="hint">Weather and travel disruptions are simulated. No one will be charged or contacted.</p>
         {demoAlert&&<button type="button" className="btn secondary" disabled={busy||offline} onClick={async()=>{
           try{await act({type:'plan',eventId:rec.id,indoor:true,limit:w.limit,reason:'Cold wave · simulated alert',guided:true});close()}catch{}
         }}><Snowflake size={17}/> Simulate cold wave</button>}
+        {riya?.ride?.pickup&&riya.ride.arrival&&<button type="button" className="btn secondary" disabled={busy||offline} onClick={async()=>{
+          try{await act({type:'travelIncident',guestId:riya.id,kind:'cab',minutes:45,limit:50000});close()}catch{}
+        }}><CarFront size={17}/> {invitationName} · Train 45 min late, cab cancelled</button>}
         <label>Local time · IST<input type="datetime-local" name="now" defaultValue={local(w.now)} required/></label><button className="btn">Set time</button>
         <button type="button" className="btn secondary" disabled={busy} onClick={()=>run({type:'sample'})}><RotateCcw size={17}/> Start a fresh copy</button>
       </form>}
@@ -138,8 +155,8 @@ export default function Host(){
       {panel==='Review plan'&&target&&<Review key={pid} w={w} p={target} act={act} busy={busy} offline={offline} onClose={close} onProposal={choose} onSeating={()=>open('Seating')}/>}
       {panel==='History'&&<div className="journal"><p className="hint">Plan revision {w.revision} · {money(w.budget-w.committed)} remaining</p>
         {!w.history.length&&<p>Decisions and changes will appear here.</p>}
-        {w.history.map(a=><article key={a.id}><div className="eyebrow">{day(a.at)} · {time(a.at)} IST · Rev {a.revision}</div><h3>{a.title}</h3><p>{a.detail.replace('Demo planner','Rules-based planner')}</p>
-          {a.reference&&<strong>Sandbox reservation · {a.reference}</strong>}
+        {w.history.map(a=><article key={a.id}><div className="eyebrow">{day(a.at)} · {time(a.at)} IST · Rev {a.revision}</div><h3>{a.title}</h3><p>{a.detail.replace('Demo planner','Rules-based planner').replace('Sandbox reservation','Simulated reservation')}</p>
+          {a.reference&&<strong>Simulated reservation · {a.reference.replace(/^SANDBOX-/,'')}</strong>}
           {a.evidence?.length?<details><summary>Planning evidence</summary><ul>{a.evidence.map((ev,i)=><li key={i}>{ev}</li>)}</ul></details>:null}</article>)}</div>}
       {panel==='Plan a change'&&<form className="fields" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);run({type:'plan',eventId:String(f.get('event')),indoor:f.has('indoor'),limit:Math.round(Number(f.get('limit'))*100),guided:true})}}>
         <p className="hint">Compare available spaces, guest access, seating and costs. You’ll review the plan before anything changes.</p>
@@ -147,10 +164,11 @@ export default function Host(){
         <label>Maximum additional cost (₹)<input type="number" name="limit" min="0" required defaultValue={w.limit/100}/></label>
         <label className="tick"><input type="checkbox" name="indoor" defaultChecked/>Indoors only</label>
         <button className="btn" disabled={busy||offline}>Compare options <ArrowRight size={18}/></button></form>}
-      {manage&&<Manage key={panel} section={manage[0]} w={w} act={act} busy={busy} initial={picked} review={choose}/>}
-      {s.message&&<div className="sheet-note" role="status">{s.message}</div>}
+      {panel==='Travel bookings'&&<Travel w={w} initial={picked} initialKind={kind} act={travelAct} busy={busy} offline={offline} close={close}/>}
+      {manage&&<Manage travel={travel} key={panel} section={manage[0]} w={w} act={act} busy={busy} initial={picked} review={choose}/>}
+      {s.message&&panel!=='Travel bookings'&&<div className="sheet-note" role="status">{s.message}</div>}
     </Sheet>}
-    <Status state={s}/>
+    {!panel&&<Status state={s}/>}
   </div>
 }
 function PlanCard({w,p,choose}:{w:Wedding;p:Proposal;choose:(id:string)=>void}){
@@ -160,5 +178,25 @@ function PlanCard({w,p,choose}:{w:Wedding;p:Proposal;choose:(id:string)=>void}){
     <h2>{hall?(e?.hallId===hall.id?'Review seating for '+e?.name:'Move the '+e?.name.toLowerCase()+' to '+hall.name+'?'):'This plan needs a change'}</h2>
     <p>{hall?w.halls.find(h=>h.id===e?.hallId)?.name+' · '+p.affected+' guests · '+(p.cost?((p.cost>0?'+':'')+money(p.cost)):'No extra cost'):p.warnings[0]}</p>
     <div className="decision-end"><span className="fine">{e?.name} · {e&&time(e.start)} IST</span><button className="btn" onClick={()=>choose(p.id)}>Review plan <ArrowRight size={18}/></button></div>
+  </article>
+}
+
+function deadline(w:Wedding,p:TravelPlan|Proposal) {
+  if('deadline' in p)return p.deadline
+  const option=p.options.find(o=>!o.reasons.length)
+  return option?.departure||option?.ride?.pickup||option?.stay?.checkIn||w.events.find(e=>e.id===p.eventId)?.start||p.at
+}
+
+function TripCard({w,p,travel}:{w:Wedding;p:TravelPlan;travel:(id:string,kind:TravelKind)=>void}){
+  const name=w.guests.find(g=>g.id===p.guestId)?.name
+  const best=p.options.find(o=>!o.reasons.length)
+  const event=w.events.find(e=>e.id===p.eventId)
+  return <article className="decision">
+    <div className="decision-top"><span><CarFront size={17}/>Travel · {name}</span><span>Before {time(deadline(w,p))} IST</span></div>
+    <h2>{p.status==='failed'?'The '+p.kind+' booking fell through':best?'Reserve '+best.provider+' for '+name?.split(' ')[0]+'?':'Review '+name+'’s '+p.kind}</h2>
+    <p>{p.reason}</p>
+    {best&&<p>{best.title} · +{money(best.cost)}{best.arrivalAtVenue&&' · Arrive by '+time(best.arrivalAtVenue)}</p>}
+    <div className="decision-end"><span className="fine">{event?.name} · {event&&time(event.start)} IST</span>
+    <button className="btn" onClick={()=>travel(p.guestId,p.kind)}>Review travel <ArrowRight size={18}/></button></div>
   </article>
 }

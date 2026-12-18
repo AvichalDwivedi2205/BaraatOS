@@ -13,7 +13,7 @@ export function WeddingForm({w,act,done,busy}:{w?:Wedding;act:Act;done:()=>void;
       done()
     }catch(e){error((e as Error).message)}
   }}>
-    <p className="hint">{w?'Amounts are in rupees. Additional venue costs are applied at approval.':'Start with an empty guest list and an editable sample floor plan. All times use India Standard Time.'}</p>
+    <p className="hint">{w?'Amounts are in rupees. Additional venue costs are applied at approval.':'Start with an empty guest list and an editable floor plan. All times use India Standard Time.'}</p>
     <label>Couple<input name="couple" required defaultValue={w?.couple} placeholder="Names of the couple"/></label>
     <div className="pair"><label>Host<input name="host" defaultValue={w?.host||'Avichal'}/></label><label>Host contact<input name="contact" defaultValue={w?.contact} type="tel"/></label></div>
     <div className="pair"><label>City<input required name="city" defaultValue={w?.city}/></label><label>Property<input name="venue" defaultValue={w?.venue}/></label></div>

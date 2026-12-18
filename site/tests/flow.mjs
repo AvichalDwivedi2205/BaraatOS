@@ -38,7 +38,7 @@ try{
     await click(a,'Explore Mira & Arjun’s wedding')
   }else{
     await a.locator('.w-switch').click()
-    await click(a,'Explore another sample wedding')
+    await click(a,'Open a fresh Jaipur wedding')
   }
   await button(a,'Wedding day').waitFor()
   await shot(a,'desk')
@@ -77,7 +77,7 @@ try{
   await click(b,/Venue map/i)
   await shot(b,'venue')
   await click(a,'History')
-  await loaded(a,/Sandbox reservation/i)
+  await loaded(a,/Simulated reservation/i)
   await shot(a,'history',[1440,360])
   await a.keyboard.press('Escape')
   await click(a,'Manage')

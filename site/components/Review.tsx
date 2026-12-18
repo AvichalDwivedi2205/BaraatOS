@@ -436,7 +436,7 @@ export default function Review({ w, p, act, busy, offline, onClose, onProposal, 
             <li>
               Reserve <strong>{toName}</strong> for the {eventName}
               {timeRange && <> · {timeRange} IST</>}{day(d.event?.start) && <>, {day(d.event?.start)}</>}.
-              <span className={s.disclose}>Sandbox reservation. No payment or vendor request will be sent.</span>
+              <span className={s.disclose}>Simulated reservation. No payment or vendor request will be sent.</span>
             </li>
             {fromName && d.from?.id !== p.hallId && <li>Release <strong>{fromName}</strong> for this event.</li>}
             <li>

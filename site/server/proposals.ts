@@ -2,7 +2,7 @@ import type { Action, Assignment, Audit, Hall, Option, PlannerResult, Proposal, 
 import { allocate, evaluate, order } from './allocator'
 import { amount, attendees, blockers, verifyAssignments } from './checks'
 import { chair } from './fixtures'
-import { flag, integer, money, newId, recordById, requireThat, shift, textField } from './rules'
+import { flag, integer, money, newId, recordById, requireThat, shift, textField, timestamp } from './rules'
 
 export const at = (w: Wedding) => w.demo ? w.now : new Date().toISOString()
 
@@ -25,6 +25,9 @@ export function advance(w: Wedding) {
   w.revision++
   for (const assignment of w.assignments) assignment.revision = w.revision
   stale(w)
+  for(const plan of w.travelPlans||[]) {
+    if (['pending','blocked','failed'].includes(plan.status)) plan.status='stale'
+  }
 }
 
 type Request = Extract<Action, { type: 'plan' }>
@@ -164,6 +167,7 @@ export function approve(w: Wedding, action: Extract<Action, {type:'approve'}>) {
   w.reservations.push({ eventId: event.id, hallId: hall.id, at: at(w), reference })
   w.assignments = w.assignments.filter(a => a.eventId !== event.id).concat(p.assignments)
   event.hallId = hall.id
+  delete event.venuePending
   w.committed += cost
   p.status = 'committed'
   p.assignments = []
@@ -180,9 +184,9 @@ export function approve(w: Wedding, action: Extract<Action, {type:'approve'}>) {
   advance(w)
   const moved = previous.id !== hall.id
   log(w, moved ? `${event.name} moved to ${hall.name}` : `${event.name} approved`,
-    `${moved ? previous.name + ' → ' : ''}${hall.name} · ${money(cost)} change · ${p.affected} guests · Sandbox reservation`,
+    `${moved ? previous.name + ' → ' : ''}${hall.name} · ${money(cost)} change · ${p.affected} guests · Simulated reservation`,
     { eventId: event.id, fromHallId: previous.id, toHallId: hall.id, reference, evidence: [...p.evidence, ...p.checks] })
-  return { message: `${hall.name} confirmed · ${reference}` }
+  return { message: `${hall.name} confirmed · Simulated reservation · ${reference.replace(/^SANDBOX-/,'')}` }
 }
 
 export function reject(w: Wedding, proposalId: string) {
@@ -192,4 +196,22 @@ export function reject(w: Wedding, proposalId: string) {
   p.assignments = []
   log(w, 'Plan rejected', 'The confirmed plan stays in place.', { eventId: p.eventId })
   return { message: 'Rejected. Your confirmed plan is unchanged.' }
+}
+
+// A withdrawal is distinct from a declined request. Retain the previous hall
+// internally as the basis for net quotes, family groups and physical seat locks.
+export function withdrawHall(w:Wedding,a:Extract<Action,{type:'hallIncident'}>):Request {
+  const event=recordById(w.events,a.eventId,'event')
+  const hall=recordById(w.halls,a.hallId,'hall')
+  requireThat(event.hallId===hall.id && !event.venuePending &&
+    w.reservations.some(r=>r.eventId===event.id&&r.hallId===hall.id),'There is no active reservation for this event and hall.')
+  requireThat(event.end>at(w),'This event has already ended.')
+  w.reservations=w.reservations.filter(r=>r.eventId!==event.id)
+  if(!hall.slots)hall.slots=[{start:timestamp(w.date+'T00:00','start'),end:timestamp(w.endDate+'T23:59:59','end'),available:true}]
+  hall.slots.push({start:event.start,end:event.end,available:false})
+  event.venuePending=true
+  advance(w)
+  const reason=hall.name+' cancelled the '+event.name.toLowerCase()+' reservation.'
+  log(w, 'Hall reservation cancelled',reason+' Directions are paused until a replacement is confirmed.',{eventId:event.id})
+  return {type:'plan',eventId:event.id,indoor:hall.indoor,limit:w.limit,reason,guided:true}
 }

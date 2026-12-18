@@ -6,7 +6,7 @@ import {money,local,day,time,paise} from '@/lib/format'
 import {property} from '@/lib/geometry'
 import Navigation from './Navigation'
 import {Invite} from './Host'
-type Props={section:string;w:Wedding;act:Act;busy:boolean;initial:string;review:(id:string)=>void}
+type Props={section:string;w:Wedding;act:Act;busy:boolean;initial:string;review:(id:string)=>void;travel:(id:string)=>void}
 const val=(f:FormData,k:string)=>String(f.get(k)||'').trim()
 const dt=(start:string)=>day(start)+' · '+time(start)
 const options=(w:Wedding)=>w.halls.map(h=><option key={h.id} value={h.id}>{h.name}</option>)
@@ -24,7 +24,7 @@ function QR({w}:{w:Wedding}){
     {png&&<a className="qr" href={png} download={'baraat-'+id+'.png'}><img width="160" height="160" src={png} alt={'QR code for '+id}/>Save QR code</a>}
   </details>
 }
-export default function Manage({section,w,act,busy,initial,review}:Props){
+export default function Manage({section,w,act,busy,initial,review,travel}:Props){
   const [item,select]=useState(initial),[q,find]=useState(''),[error,fail]=useState('')
   const [eid,choose]=useState(w.events.find(e=>e.id==='reception')?.id||w.events[0].id)
   const ev=w.events.find(e=>e.id===eid)!,hall=w.halls.find(h=>h.id===ev.hallId)!
@@ -36,12 +36,13 @@ export default function Manage({section,w,act,busy,initial,review}:Props){
     try{const r=await act(a);if(r.proposalId)review(r.proposalId);else select('')}
     catch(e){fail((e as Error).message)}
   }
-  function plan(hallId?:string){void save({type:'plan',eventId:eid,indoor:false,hallId,limit:w.limit,guided:true,reason:isSeat?'Generate seating proposal':'Sandbox hall request'})}
+  function plan(hallId?:string){void save({type:'plan',eventId:eid,indoor:false,hallId,limit:w.limit,guided:true,reason:isSeat?'Generate seating proposal':'Hall reservation request'})}
   const back=()=>{select('');fail('')}
   return <div className="records" key={item}>
     {!item&&!isHall&&!isSeat&&<p className="record-summary">
       {isEvent?w.events.length+' events · All times IST':isRide?w.guests.filter(x=>x.ride?.pickup).length+' pickups arranged · '+w.guests.length+' guests':w.guests.length+' guests · '+w.guests.filter(x=>x.rsvp==='attending').length+' attending'}
     </p>}
+    {isRide&&!!w.guests.length&&<button className="btn secondary" onClick={()=>travel(g?.id||'')}>Travel bookings <ArrowRight size={17}/></button>}
     {item&&<button className="link-btn" onClick={back}>← All {section.toLowerCase()}</button>}
     {(!item&&(isHall||isSeat))&&<div className="fields">
       <label>Event<select value={eid} onChange={e=>choose(e.target.value)}>{w.events.map(x=><option value={x.id} key={x.id}>{x.name} · {time(x.start)}</option>)}</select></label>
@@ -52,9 +53,9 @@ export default function Manage({section,w,act,busy,initial,review}:Props){
     {!item?<div className="list">
       {(!isHall&&!isEvent)&&<Finder q={q} find={find}/>}
       {!(isSeat||isRide)&&<button className="row add" onClick={()=>select('new')}><Plus/>Add {isEvent?'event':isHall?'hall':'guest'}</button>}
-      {isHall?w.halls.map(h=><button className="row" key={h.id} onClick={()=>select(h.id)}><div>{h.name}{h.id===ev.hallId?' · Current':''}
+      {isHall?w.halls.map(h=><button className="row" key={h.id} onClick={()=>select(h.id)}><div>{h.name}{h.id===ev.hallId?(ev.venuePending?' · Cancelled':' · Current'):''}
         <small>{h.indoor?'Indoor':'Outdoor'} · {h.capacity} places · {h.accessible} step-free</small><small>{!h.available?'Unavailable':h.slots?.length?h.slots.map(s=>time(s.start)+'–'+time(s.end)+(s.available?'':' unavailable')).join(', '):'Available all day'}</small></div><span className="record-amount">{money(h.cost)}</span><ChevronRight/></button>):
-       isEvent?[...w.events].sort((a,b)=>a.start.localeCompare(b.start)).map(e=><button className="row" key={e.id} onClick={()=>select(e.id)}><time className="record-time" dateTime={e.start}>{time(e.start)}</time><div>{e.name}<small>{day(e.start)} · {w.halls.find(h=>h.id===e.hallId)?.name}</small></div><ChevronRight/></button>):
+       isEvent?[...w.events].sort((a,b)=>a.start.localeCompare(b.start)).map(e=><button className="row" key={e.id} onClick={()=>select(e.id)}><time className="record-time" dateTime={e.start}>{time(e.start)}</time><div>{e.name}<small>{day(e.start)} · {e.venuePending?'Awaiting a hall':w.halls.find(h=>h.id===e.hallId)?.name}</small></div><ChevronRight/></button>):
        guests.length?guests.map(x=>{
          const a=w.assignments.find(a=>a.eventId===eid&&a.guestId===x.id)
          return <button key={x.id} className="row" onClick={()=>select(x.id)}><div>{x.name}
@@ -143,13 +144,18 @@ function EventEdit({w,ev,save,busy}:Editor&{ev?:WeddingEvent}){
 }
 function HallEdit({w,h,ev,save,busy,plan}:Editor&{h?:Hall;ev:WeddingEvent;plan:(id:string)=>void}){
   const [slots,edit]=useState(h?.slots||[])
+  const [withdraw,setWithdraw]=useState(false)
   const booked=w.reservations.find(x=>x.eventId===ev.id&&x.hallId===h?.id)
   return <div className="fields">
     {h&&<>
     <h3>{h.name}</h3>
     <p className="hint">{ev.name} · {dt(ev.start)} IST<br/>{h.indoor?'Indoor':'Outdoor'} · {h.capacity} places · {h.accessible} step-free</p>
-    {booked&&<p className="warning">Confirmed in sandbox · {booked.reference}</p>}
-    {!booked&&<button className="btn" disabled={busy} onClick={()=>plan(h.id)}>Request sandbox reservation</button>}
+    {booked&&<p className="warning">Simulated reservation · {booked.reference.replace(/^SANDBOX-/,'')}</p>}
+    {booked&&!withdraw&&<button className="link-btn" onClick={()=>setWithdraw(true)}>Report hall cancellation</button>}
+    {booked&&withdraw&&<div className="fields"><p>Remove the {ev.name.toLowerCase()} reservation at {h.name}? Guests will stop seeing directions until you approve another hall.</p>
+      <div className="inline"><button disabled={busy} className="btn" onClick={()=>save({type:'hallIncident',hallId:h.id,eventId:ev.id})}>Confirm cancellation</button>
+      <button className="link-btn" disabled={busy} onClick={()=>setWithdraw(false)}>Keep reservation</button></div></div>}
+    {!booked&&<button className="btn" disabled={busy} onClick={()=>plan(h.id)}>Request a reservation</button>}
     <Navigation hall={h} halls={w.halls} mode="preview"/>
     </>}
     <form className="fields" onSubmit={e=>{

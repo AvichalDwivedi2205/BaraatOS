@@ -30,3 +30,20 @@ The updated site passed `npm run check`, `npm test`, `npm run build` and `npm ru
 ## Clean export and process restart
 
 A fresh extraction of the project ZIP passed the installation, build, initial D1 migration, type check and all 26 TypeScript tests. With the development server started on 5249, `npm run seed` and `npm run test:access` passed. After stopping and restarting the server with the same local database, a new authenticated browser observed Amber Hall, exactly one approval receipt, ₹22,000 remaining and two unresolved guest reports.
+
+## Booking and disruption recovery
+
+The private update uses site commit `8903220`. The separate release checks below were run from `site` with a local D1 database. The browser checks used two independent sessions and the access suite used a third guest context. The measurements are individual local runs.
+
+| Command | Result |
+| --- | --- |
+| `npm run check`, `npm run lint`, `npm run build` | Passed. Lint retained four image optimization warnings. |
+| `npm test` | 34 passed, including connection and spend verification, a malformed Strands result, cancellations, rejected quotes, declined backups, room conflicts, stale edits and idempotent approval. |
+| `BARAATOS_URL=http://127.0.0.1:5288 npm run test:access` | 10 passed, including a concurrent booking race, a lost response, scoped receipts, and blocked guest approvals. |
+| `BARAATOS_URL=http://127.0.0.1:5288 npm run test:travel` | Passed. The first attempt failed with no charge. On retry the first cab declined, the permitted ₹300 backup confirmed once, and the guest received the new pickup after 852 ms. Train, hotel and hall recovery, hidden routes after cancellation, persistence, reduced motion and layout checks at 360, 390 and 1440 px passed. |
+| `BARAATOS_URL=http://127.0.0.1:5288 npm run test:flow` | Passed. The original two-session cold-wave flow updated the guest after 2,870 ms. |
+| `node tests/worker.mjs` with the built local Worker on port 5250 | Passed. The second owner could neither trigger nor approve the trip. Both Strands graphs ran and one travel receipt survived replay. |
+
+[Organizer decision](evidence/screens/travel-decision-1440.png) · [Review](evidence/screens/travel-review-1440.png) · [Mobile review](evidence/screens/travel-review-360.png) · [Guest after cancellation](evidence/screens/travel-cancelled-390.png) · [Guest after confirmation](evidence/screens/travel-confirmed-390.png) · [Organizer receipt](evidence/screens/travel-receipt-360.png)
+
+Provider responses were generated inside the app. No external booking, payment, notification or paid inference was used. The automated browser scenarios executed locally. The private deployment status and access policy are checked separately.

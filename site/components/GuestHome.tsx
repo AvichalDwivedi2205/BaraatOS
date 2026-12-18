@@ -23,15 +23,30 @@ import {
   DoorOpen,
   Accessibility,
   LifeBuoy,
+  CircleAlert,
+  CircleCheck,
 } from 'lucide-react'
 import Navigation from './Navigation'
-import type { Act, Action, Assignment, GuestView, Hall, RSVP, WeddingEvent } from '@/lib/types'
+import type { Act, Action, Assignment, GuestView, Hall, RSVP, TravelKind, TravelNotice, WeddingEvent } from '@/lib/types'
 import s from './GuestHome.module.css'
 
 type Tab = 'invite' | 'today' | 'schedule' | 'venue'
 type Change = GuestView['changes'][number]
 type StepKind = 'train' | 'pickup' | 'checkin' | 'event' | 'departure'
-type Step = { key: string; kind: StepKind; at: string; end?: string; event?: WeddingEvent }
+type Step = { key: string; kind: StepKind; at: string; end?: string; event?: WeddingEvent; held?: boolean }
+/* What the guest's own travel looks like right now, after any recovery. */
+type Travel = {
+  notices: TravelNotice[] // newest first, one per kind
+  arrival?: string // effective train arrival: scheduled + reported delay
+  scheduled?: string // the timetable arrival, when a delay moves it
+  delay: number
+  trainCancelled: boolean
+  cabCancelled: boolean
+  hotelCancelled: boolean
+  cabHeld: boolean // a cab exists but cannot be met as booked
+  heldReason: string
+  cabTouched: boolean // the cab was changed on its own, so never "still the same"
+}
 
 type Props = { view: GuestView; act: Act; busy: boolean; offline: boolean; lastSync: string }
 
@@ -109,6 +124,43 @@ const RSVP_STATUS: Record<RSVP, string> = {
   pending: 'Awaiting your reply',
 }
 const DELAYS = [10, 20, 30, 45, 60]
+const PICKUP_BUFFER_MIN = 10 // a pickup closer than this to the expected arrival cannot be met
+const TRAVEL_LABEL: Record<TravelKind, string> = { train: 'Train', cab: 'Cab', hotel: 'Hotel' }
+const TRAVEL_ICON: Record<TravelKind, typeof TrainFront> = { train: TrainFront, cab: CarTaxiFront, hotel: BedDouble }
+const travelKey = (n: TravelNotice) => `travel|${n.kind}|${n.status}|${n.at}|${n.reference ?? n.detail}`
+const plusMin = (iso: string, min: number) => new Date(ms(iso) + min * 60000).toISOString()
+
+function deriveTravel(guest: GuestView['guest']): Travel {
+  const latest = new Map<TravelKind, TravelNotice>()
+  for (const n of guest.travel ?? []) {
+    if (!n || !valid(n.at)) continue
+    const prev = latest.get(n.kind)
+    if (!prev || ms(n.at) > ms(prev.at)) latest.set(n.kind, n)
+  }
+  const notices = [...latest.values()].sort((a, b) => ms(b.at) - ms(a.at))
+  const { ride } = guest
+  const trainCancelled = latest.get('train')?.status === 'cancelled'
+  const cabCancelled = latest.get('cab')?.status === 'cancelled'
+  const hotelCancelled = latest.get('hotel')?.status === 'cancelled'
+  const delay = !trainCancelled && ride?.delay && ride.delay > 0 ? ride.delay : 0
+  const scheduled = !trainCancelled && valid(ride?.arrival) ? ride.arrival : undefined
+  const arrival = scheduled ? (delay ? plusMin(scheduled, delay) : scheduled) : undefined
+  const pickup = !cabCancelled && valid(ride?.pickup) ? ride.pickup : undefined
+  const tooTight = !!(pickup && arrival && ms(pickup) - ms(arrival) < PICKUP_BUFFER_MIN * 60000)
+  const cabHeld = !!pickup && (trainCancelled || tooTight)
+  return {
+    notices: cabHeld ? notices.filter(n=>n.kind!=='cab') : notices,
+    arrival,
+    scheduled: delay ? scheduled : undefined,
+    delay,
+    trainCancelled,
+    cabCancelled,
+    hotelCancelled,
+    cabHeld,
+    heldReason: trainCancelled ? 'Your train was cancelled' : tooTight ? `Your train now arrives around ${hm(arrival)}` : '',
+    cabTouched: latest.has('cab') || cabHeld,
+  }
+}
 
 /* ───────────────────────── ornaments (original, hand-drawn SVG) ───────────────────────── */
 
@@ -240,22 +292,34 @@ export default function GuestHome({ view, act, busy, offline, lastSync }: Props)
   const unseen = changes.filter((c) => !ack.includes(changeKey(c)))
   const latestUnseen = unseen[0]
 
+  const travel = useMemo(() => deriveTravel(guest), [guest])
+  const stay = useMemo(() => {
+    if (travel.hotelCancelled || !guest.stay) return undefined
+    // Keep the room visible while a missed transfer puts the stop on hold.
+    return (travel.cabHeld || travel.cabCancelled || travel.trainCancelled)
+      ? { ...guest.stay, checkIn: undefined, departure: undefined } : guest.stay
+  }, [travel, guest.stay])
+
   const steps = useMemo<Step[]>(() => {
     const out: Step[] = []
-    const { ride, stay } = guest
-    if (valid(ride?.arrival)) out.push({ key: 'train', kind: 'train', at: ride.arrival })
-    if (valid(ride?.pickup)) out.push({ key: 'pickup', kind: 'pickup', at: ride.pickup })
+    const { ride } = guest
+    if (travel.arrival) out.push({ key: 'train', kind: 'train', at: travel.arrival })
+    if (!travel.cabCancelled && valid(ride?.pickup)) out.push({ key: 'pickup', kind: 'pickup', at: ride.pickup, held: travel.cabHeld })
     if (valid(stay?.checkIn)) out.push({ key: 'checkin', kind: 'checkin', at: stay.checkIn })
     for (const e of events) if (valid(e.start)) out.push({ key: `e-${e.id}`, kind: 'event', at: e.start, end: e.end, event: e })
     if (valid(stay?.departure)) out.push({ key: 'departure', kind: 'departure', at: stay.departure })
     return out.sort((a, b) => ms(a.at) - ms(b.at))
-  }, [guest, events])
+  }, [guest, events, travel, stay])
 
   const now = view.now
   const isAhead = (st: Step) => ms(valid(st.end) ? st.end : st.at) > ms(now)
-  const hasPickup = steps.some((x) => x.kind === 'pickup')
-  // The train and the cab are one journey: lead with the cab once it exists.
-  const hero = steps.find((x) => isAhead(x) && !(x.kind === 'train' && hasPickup && steps.some((p) => p.kind === 'pickup' && isAhead(p))))
+  // The train and the cab are one journey: lead with the cab once it can be met.
+  // A cab on hold never leads; the train (or the next event) does, with the hold explained.
+  const meetCab = steps.some((p) => p.kind === 'pickup' && !p.held && isAhead(p))
+  const hero = steps.find((x) => isAhead(x) && !x.held && !(x.kind === 'train' && meetCab))
+
+  const unseenTravel = travel.notices.filter((n) => !ack.includes(travelKey(n)))
+  const latestTravel = unseenTravel[0]
 
   const hallName = (ref: string) => hallById.get(ref)?.name ?? view.halls.find((h) => h.name === ref)?.name ?? ref
   const isHallRef = (ref: string) => hallById.has(ref) || view.halls.some((h) => h.name === ref)
@@ -306,10 +370,22 @@ export default function GuestHome({ view, act, busy, offline, lastSync }: Props)
     go('venue')
   }
 
+  function openTravel() {
+    acknowledge(travel.notices.map(travelKey))
+    setTab('today')
+    requestAnimationFrame(() => {
+      const h = document.getElementById('travel-h')
+      h?.scrollIntoView({ block: 'start' })
+      h?.focus({ preventScroll: true })
+    })
+  }
+
   const shared = {
     view, events, hallById, assignFor, changes, changedIds, steps, hero, now, canAct, pending, offline,
-    run, go, openRoute, changeHeadline, hallName, headRef,
+    run, go, openRoute, changeHeadline, hallName, headRef, travel, stay,
   }
+  const showVenueRibbon = !!latestUnseen && !(tab === 'venue' && venueEventId === latestUnseen.eventId)
+  const TravelIcon = latestTravel ? TRAVEL_ICON[latestTravel.kind] : Route
 
   return (
     <div className={s.root}>
@@ -355,7 +431,7 @@ export default function GuestHome({ view, act, busy, offline, lastSync }: Props)
         </div>
       </header>
 
-      {latestUnseen && !(tab === 'venue' && venueEventId === latestUnseen.eventId) && (
+      {showVenueRibbon && latestUnseen && (
         <div className={s.ribbon}>
           <div className={s.ribbonInner}>
             <Route size={18} aria-hidden="true" className={s.ribbonIcon} />
@@ -377,8 +453,31 @@ export default function GuestHome({ view, act, busy, offline, lastSync }: Props)
           </div>
         </div>
       )}
+      {!showVenueRibbon && latestTravel && (
+        <div className={s.ribbon}>
+          <div className={s.ribbonInner}>
+            <TravelIcon size={18} aria-hidden="true" className={s.ribbonIcon} />
+            <p className={s.ribbonText}>
+              <strong>{latestTravel.title}</strong>
+              <span> · {hm(latestTravel.at)} IST</span>
+            </p>
+            <button type="button" className={s.ribbonCta} onClick={openTravel}>
+              View travel update
+            </button>
+            <button
+              type="button"
+              className={s.ribbonClose}
+              onClick={() => acknowledge(unseenTravel.map(travelKey))}
+              aria-label="Dismiss travel update"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
       <p className={s.sr} aria-live="polite">
         {latestUnseen ? `Update: ${changeHeadline(latestUnseen)}.` : ''}
+        {latestTravel ? ` Travel update: ${latestTravel.title}.${latestTravel.status === 'cancelled' ? ' Cancelled.' : ' Confirmed.'}` : ''}
       </p>
 
       <main id="guest-main" className={s.main}>
@@ -439,6 +538,8 @@ type Shared = {
   changeHeadline: (c: Change) => string
   hallName: (ref: string) => string
   headRef: RefObject<HTMLHeadingElement | null>
+  travel: Travel
+  stay?: GuestView['guest']['stay']
 }
 
 /* ───────────────────────── Invitation ───────────────────────── */
@@ -503,7 +604,7 @@ function InvitationView({ view, events, hallById, canAct, pending, offline, run,
                     <span className={s.ieName}>{e.name}</span>
                     <span className={s.ieMeta}>
                       {valid(e.start) ? <time dateTime={e.start}>{dayShort(e.start)} · {hm(e.start)}</time> : null}
-                      {hallById.get(e.hallId) ? <span>{hallById.get(e.hallId)!.name}</span> : null}
+                      {e.venuePending ? <span>Venue to be confirmed</span> : hallById.get(e.hallId) ? <span>{hallById.get(e.hallId)!.name}</span> : null}
                     </span>
                   </li>
                 ))}
@@ -564,7 +665,7 @@ function InvitationView({ view, events, hallById, canAct, pending, offline, run,
 /* ───────────────────────── Today ───────────────────────── */
 
 function TodayView(p: Shared) {
-  const { view, steps, hero, now, changes, go, headRef } = p
+  const { view, steps, hero, now, changes, go, headRef, travel, stay } = p
   const { guest } = view
   const h = valid(now) ? hourOf(now) : 12
   const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
@@ -602,6 +703,8 @@ function TodayView(p: Shared) {
         <div className={s.colMain}>
           {hero ? <HeroCard {...p} step={hero} /> : <NothingAhead {...p} />}
 
+          {travel.notices.length > 0 && <TravelUpdates {...p} />}
+
           {changes.length > 0 && <ChangeNotice {...p} />}
 
           {ahead.length > 0 && (
@@ -621,7 +724,7 @@ function TodayView(p: Shared) {
 
         <aside className={s.colSide} aria-label="Travel, stay and help">
           {guest.rsvp !== 'declining' && <DelayCard {...p} />}
-          {guest.stay && <StayCard {...p} />}
+          {stay && <StayCard {...p} />}
           <HelpCard {...p} />
         </aside>
       </div>
@@ -644,8 +747,8 @@ function NothingAhead({ view, events }: Shared) {
 }
 
 function HeroCard(p: Shared & { step: Step }) {
-  const { step, view, now, hallById, assignFor, openRoute, changedIds } = p
-  const { ride, stay } = view.guest
+  const { step, view, now, hallById, assignFor, openRoute, changedIds, travel, stay } = p
+  const { ride } = view.guest
   const rel = relative(step.at, now)
   const ongoing = step.kind === 'event' && ms(step.at) <= ms(now)
   const eyebrow = ongoing ? 'Happening now' : `Next · ${rel}`
@@ -661,19 +764,21 @@ function HeroCard(p: Shared & { step: Step }) {
       step.kind === 'pickup'
         ? `Meet your cab${ride?.point ? ` at ${ride.point}` : ''}`
         : `Your train arrives${ride?.station ? ` at ${ride.station}` : ''}`
-    const expected = ride?.delay && valid(ride.arrival) ? hm(new Date(ms(ride.arrival) + ride.delay * 60000).toISOString()) : null
+    const hasCab = !travel.cabCancelled && valid(ride?.pickup)
     body = (
       <>
         <dl className={s.details}>
-          {valid(ride?.arrival) && (
+          {travel.arrival && (
             <Detail label="Train">
-              {ride.train ? `${ride.train} · ` : ''}arrives {hm(ride.arrival)}
-              {ride.station && step.kind === 'pickup' ? ` at ${ride.station}` : ''}
+              {ride?.train ? `${ride.train} · ` : ''}
+              {travel.delay ? 'now around ' : 'arrives '}
+              {hm(travel.arrival)}
+              {ride?.station && step.kind === 'pickup' ? ` at ${ride.station}` : ''}
             </Detail>
           )}
-          {ride?.delay ? (
-            <Detail label="Your delay">
-              {ride.delay} min reported{expected ? ` · expected around ${expected}` : ''}
+          {travel.delay ? (
+            <Detail label="Running late">
+              {travel.delay} min · due {hm(travel.scheduled)}
             </Detail>
           ) : null}
           {step.kind === 'pickup' && (
@@ -686,16 +791,37 @@ function HeroCard(p: Shared & { step: Step }) {
               )}
             </>
           )}
+          {step.kind === 'train' && hasCab && travel.cabHeld && (
+            <Detail label="Cab">
+              <span className={s.held}>On hold</span> · booked for {hm(ride?.pickup)}
+              {ride?.point ? ` at ${ride.point}` : ''}
+            </Detail>
+          )}
         </dl>
-        {step.kind === 'train' && !ride?.pickup && (
-          <p className={s.notice2}>Your cab isn’t assigned yet. Pickup details will appear here once your hosts add them.</p>
+        {step.kind === 'train' && travel.cabHeld && (
+          <p className={s.notice2}>
+            <CircleAlert size={16} aria-hidden="true" /> Don’t go to the pickup yet. {hostName(view)} will confirm a new time with you.
+          </p>
+        )}
+        {step.kind === 'train' && !hasCab && (
+          <p className={s.notice2}>
+            {travel.cabCancelled
+              ? `Your cab was cancelled. ${hostName(view)} will arrange another. The new pickup will appear here.`
+              : 'Your cab isn’t assigned yet. Pickup details will appear here once your hosts add them.'}
+          </p>
         )}
       </>
     )
-    const href = ride?.contact ? contactHref(ride.contact) : undefined
+    const href = step.kind === 'pickup' && ride?.contact ? contactHref(ride.contact) : undefined
+    const hostHref = view.contact ? contactHref(view.contact) : undefined
+    const needsHost = step.kind === 'train' && (travel.cabHeld || travel.cabCancelled)
     actions = <> {href ? (
       <a className={s.secondary} href={href}>
         <Phone size={17} aria-hidden="true" /> Call {ride?.driver ? firstName(ride.driver) : 'driver'}
+      </a>
+    ) : needsHost && hostHref ? (
+      <a className={s.secondary} href={hostHref}>
+        <Phone size={17} aria-hidden="true" /> Call {view.host ? firstName(view.host) : 'your hosts'}
       </a>
     ) : null}
     <MapLink query={`${view.venue}, ${view.address || view.city}`} label="Directions to property" />
@@ -705,7 +831,7 @@ function HeroCard(p: Shared & { step: Step }) {
     const hall = hallById.get(e.hallId)
     const a = assignFor.get(e.id)
     icon = <Armchair aria-hidden="true" />
-    title = `${e.name}${hall ? ` · ${hall.name}` : ''}`
+    title = e.venuePending ? e.name+' · Venue to be confirmed' : `${e.name}${hall ? ` · ${hall.name}` : ''}`
     body = (
       <dl className={s.details}>
         <Detail label="Until">{hm(e.end)}</Detail>
@@ -713,7 +839,7 @@ function HeroCard(p: Shared & { step: Step }) {
         <Detail label="Your seat">{seatState(e, a)}</Detail>
       </dl>
     )
-    actions = (
+    actions = e.venuePending ? <p>Wait for new directions or contact {view.host} {view.contact}.</p> : (
       <>
         <button type="button" className={s.primary} onClick={() => openRoute(e.id)}>
           <Route size={18} aria-hidden="true" />{' '}
@@ -771,11 +897,15 @@ function seatState(e: WeddingEvent, a?: Assignment) {
   return 'Being arranged by your hosts'
 }
 
-function ChangeNotice({ view, changes, steps, now, assignFor, openRoute, changeHeadline, hallById }: Shared) {
+function ChangeNotice({ view, changes, steps, now, assignFor, openRoute, changeHeadline, hallById, travel }: Shared) {
   const latest = changes[0]
   const a = assignFor.get(latest.eventId)
+  // A cab that was rebooked, cancelled or put on hold has its own story: never list it as "still the same".
   const unchanged = steps.filter(
-    (x) => ms(x.at) > ms(now) && (x.kind === 'pickup' || (x.kind === 'event' && x.event && !changes.some((c) => c.eventId === x.event!.id))),
+    (x) =>
+      ms(x.at) > ms(now) &&
+      ((x.kind === 'pickup' && !x.held && !travel.cabTouched) ||
+        (x.kind === 'event' && x.event && !changes.some((c) => c.eventId === x.event!.id))),
   )
   return (
     <section className={s.change} aria-labelledby="change-h">
@@ -820,8 +950,8 @@ function ChangeNotice({ view, changes, steps, now, assignFor, openRoute, changeH
   )
 }
 
-function StepRow({ step, view, now, hallById, assignFor, changedIds, hallName, changes, openRoute, compact }: Shared & { step: Step; compact?: boolean }) {
-  const { ride, stay } = view.guest
+function StepRow({ step, view, now, hallById, assignFor, changedIds, hallName, changes, openRoute, compact, travel, stay }: Shared & { step: Step; compact?: boolean }) {
+  const { ride } = view.guest
   const past = ms(valid(step.end) ? step.end : step.at) <= ms(now)
   const live = step.kind === 'event' && ms(step.at) <= ms(now) && !past
   const cls = `${s.stepRow} ${step.kind === 'event' ? s.stepEvent : s.stepTravel} ${past ? s.stepPast : ''} ${live ? s.stepLive : ''}`
@@ -864,7 +994,7 @@ function StepRow({ step, view, now, hallById, assignFor, changedIds, hallName, c
                   <Armchair size={14} aria-hidden="true" /> {seatState(e, a)}
                 </Detail>
               </dl>
-              {!past && (
+              {!past && !e.venuePending && (
                 <div className={s.actions}>
                   <button type="button" className={changedIds.has(e.id) ? s.primarySm : s.secondarySm} onClick={() => openRoute(e.id)}>
                     <Route size={16} aria-hidden="true" />
@@ -884,14 +1014,19 @@ function StepRow({ step, view, now, hallById, assignFor, changedIds, hallName, c
   let icon: ReactNode = null
   let title = ''
   let meta = ''
+  let flag: ReactNode = null
   if (step.kind === 'train') {
     icon = <TrainFront size={16} aria-hidden="true" />
     title = `Train ${ride?.train ? `${ride.train} ` : ''}arrives`
-    meta = [ride?.station, ride?.delay ? `${ride.delay} min delay reported` : ''].filter(Boolean).join(' · ')
+    meta = [ride?.station, travel.delay ? `due ${hm(travel.scheduled)}` : ''].filter(Boolean).join(' · ')
+    if (travel.delay) flag = <p className={s.lateTag}><Hourglass size={14} aria-hidden="true" /> {travel.delay} min late</p>
   } else if (step.kind === 'pickup') {
     icon = <CarTaxiFront size={16} aria-hidden="true" />
     title = `Cab pickup${ride?.point ? ` · ${ride.point}` : ''}`
-    meta = [ride?.driver, ride?.plate].filter(Boolean).join(' · ') || 'Driver details to follow'
+    meta = step.held
+      ? `${travel.heldReason}. ${hostName(view)} will confirm a new pickup.`
+      : [ride?.driver, ride?.plate].filter(Boolean).join(' · ') || 'Driver details to follow'
+    if (step.held) flag = <p className={s.lateTag}><CircleAlert size={14} aria-hidden="true" /> On hold · don’t go yet</p>
   } else if (step.kind === 'checkin') {
     icon = <BedDouble size={16} aria-hidden="true" />
     title = `Hotel check-in`
@@ -904,7 +1039,7 @@ function StepRow({ step, view, now, hallById, assignFor, changedIds, hallName, c
   return (
     <li className={cls}>
       <span className={s.dot} aria-hidden="true" />
-      <p className={s.stepTime}>
+      <p className={`${s.stepTime} ${step.held ? s.stepHeld : ''}`}>
         <time dateTime={step.at}>{hm(step.at)}</time>
       </p>
       <div className={s.stepBody}>
@@ -914,16 +1049,17 @@ function StepRow({ step, view, now, hallById, assignFor, changedIds, hallName, c
           {past && <span className={s.sr}> (done)</span>}
         </h3>
         {meta && <p className={s.stepMeta}>{meta}</p>}
+        {!past && flag}
       </div>
     </li>
   )
 }
 
-function DelayCard({ view, canAct, pending, offline, run }: Shared) {
+function DelayCard({ view, canAct, pending, offline, run, travel }: Shared) {
   const { guest } = view
   const [minutes, setMinutes] = useState<number | null>(null)
   const [sent, setSent] = useState<number | null>(null)
-  const current = guest.ride?.delay
+  const current = travel.delay
 
   return (
     <section className={s.card} aria-labelledby="delay-h">
@@ -931,7 +1067,10 @@ function DelayCard({ view, canAct, pending, offline, run }: Shared) {
         <Hourglass size={17} aria-hidden="true" /> Running late?
       </h2>
       {current ? (
-        <p className={s.cardText}>Your hosts know you’re running about <strong>{current} min</strong> late.</p>
+        <p className={s.cardText}>
+          Your hosts know you’re running about <strong>{current} min</strong> late
+          {travel.arrival ? <>, arriving around <strong>{hm(travel.arrival)}</strong></> : null}.
+        </p>
       ) : (
         <p className={s.cardText}>Pick roughly how late and we’ll let your hosts know. Nothing is rebooked automatically.</p>
       )}
@@ -964,8 +1103,8 @@ function DelayCard({ view, canAct, pending, offline, run }: Shared) {
   )
 }
 
-function StayCard({ view }: Shared) {
-  const stay = view.guest.stay!
+function StayCard({ view, stay: maybe }: Shared) {
+  const stay = maybe!
   return (
     <section className={s.card} aria-labelledby="stay-h">
       <h2 id="stay-h" className={s.cardTitle}>
@@ -1004,10 +1143,73 @@ function HelpCard({ view }: Shared) {
   )
 }
 
+function hostName(view: GuestView, mid = false) {
+  return view.host ? firstName(view.host) : mid ? 'your hosts' : 'Your hosts'
+}
+
+function TravelUpdates({ view, travel, compact }: Shared & { compact?: boolean }) {
+  const hostHref = view.contact ? contactHref(view.contact) : undefined
+  const open = travel.notices.some((n) => n.status === 'cancelled') || travel.cabHeld
+  const id = compact ? 'travel-s-h' : 'travel-h'
+  return (
+    <section className={`${s.travel} ${compact ? s.travelCompact : ''}`} aria-labelledby={id}>
+      <h2 id={id} className={s.travelHead} tabIndex={-1}>
+        <Route size={16} aria-hidden="true" /> Travel updates
+      </h2>
+      <ul className={s.travelList}>
+        {travel.notices.map((n) => {
+          const Icon = TRAVEL_ICON[n.kind]
+          const cancelled = n.status === 'cancelled'
+          return (
+            <li key={travelKey(n)} className={`${s.travelItem} ${cancelled ? s.travelCancelled : ''}`}>
+              <span className={s.travelIcon} aria-hidden="true">
+                <Icon size={18} />
+              </span>
+              <div className={s.travelBody}>
+                <p className={s.travelMeta}>
+                  <span className={cancelled ? s.statusCancelled : s.statusConfirmed}>
+                    {cancelled ? <CircleAlert size={13} aria-hidden="true" /> : <CircleCheck size={13} aria-hidden="true" />}
+                    {TRAVEL_LABEL[n.kind]} {cancelled ? 'cancelled' : 'confirmed'}
+                  </span>
+                  <time dateTime={n.at}>{hm(n.at)} IST</time>
+                </p>
+                {!cancelled && <h3 className={s.travelTitle}>{n.title.split(' · ').slice(1).join(' · ') || n.title}</h3>}
+                {n.detail && <p className={s.travelDetail}>{n.detail}</p>}
+                {n.reference && (
+                  <details className={s.reservation}>
+                    <summary>Simulated reservation</summary>
+                    <p>
+                      Booking reference <strong className={s.refCode}>{n.reference}</strong>. Your hosts keep the record of this booking.
+                    </p>
+                  </details>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {open && (
+        <p className={s.travelHelp}>
+          {travel.cabHeld
+            ? `Please don’t go to the pickup point until you hear from ${hostName(view, true)} with a new time. `
+            : `${hostName(view)} will arrange the next step and update this page. `}
+          {hostHref ? (
+            <>
+              Need it sooner? Call <a href={hostHref}>{view.contact}</a>.
+            </>
+          ) : view.contact ? (
+            <>Need it sooner? Contact {view.contact}.</>
+          ) : null}
+        </p>
+      )}
+    </section>
+  )
+}
+
 /* ───────────────────────── Schedule ───────────────────────── */
 
 function ScheduleView(p: Shared) {
-  const { steps, events, headRef, view } = p
+  const { steps, events, headRef, view, travel } = p
   const days: { key: string; label: string; items: Step[] }[] = []
   for (const x of steps) {
     const k = dayKey(x.at)
@@ -1021,6 +1223,7 @@ function ScheduleView(p: Shared) {
         <p className={s.eyebrow}>{events.length === 1 ? 'One celebration' : `${events.length} celebrations`} · {view.city}</p>
         <h1 ref={headRef} tabIndex={-1} className={s.h1}>Your schedule</h1>
       </header>
+      {travel.notices.length > 0 && <TravelUpdates {...p} compact />}
       {days.length === 0 && <p className={s.muted}>Your hosts haven’t added any events for you yet.</p>}
       {days.map((d) => (
         <section key={d.key} className={s.day} aria-labelledby={`day-${d.key}`}>
@@ -1032,9 +1235,12 @@ function ScheduleView(p: Shared) {
           </ol>
         </section>
       ))}
-      {view.guest.ride && !view.guest.ride.pickup && (
+      {view.guest.ride && (travel.cabCancelled || !view.guest.ride.pickup) && (
         <p className={s.notice2}>
-          <CarTaxiFront size={16} aria-hidden="true" /> Your cab isn’t assigned yet. Pickup details will appear here.
+          <CarTaxiFront size={16} aria-hidden="true" />{' '}
+          {travel.cabCancelled
+            ? `Your cab was cancelled. ${hostName(view)} will arrange another. The new pickup will appear here.`
+            : 'Your cab isn’t assigned yet. Pickup details will appear here.'}
         </p>
       )}
     </div>
@@ -1056,7 +1262,7 @@ function VenueView(
   const selected = events.find((e) => e.id === eventId) ?? upcoming ?? events[0]
   const eventHall = selected ? hallById.get(selected.hallId) : undefined
   const overrideHall = hallOverride ? hallById.get(hallOverride) : undefined
-  const hall = overrideHall ?? eventHall ?? view.halls[0]
+  const hall = selected?.venuePending ? undefined : overrideHall ?? eventHall ?? view.halls[0]
   const a = selected ? assignFor.get(selected.id) : undefined
   const showingEventHall = !overrideHall || overrideHall.id === eventHall?.id
   const onSeatHall = !!a && !!selected?.seated && !!hall && showingEventHall && a.hallId === hall.id
@@ -1097,14 +1303,14 @@ function VenueView(
               {selected.name}
               {eventHall ? ` · ${eventHall.name}` : ''}
             </p>
-            <p className={s.seatBig}>{seatState(selected, a)}</p>
+            <p className={s.seatBig}>{selected.venuePending ? 'Venue to be confirmed' : seatState(selected, a)}</p>
             <p className={s.seatMeta}>
               {eventHall?.entrance && (
                 <span>
                   <DoorOpen size={15} aria-hidden="true" /> Enter by {eventHall.entrance}
                 </span>
               )}
-              {view.guest.stepFree && (
+              {!selected.venuePending && view.guest.stepFree && (
                 <span>
                   <Accessibility size={15} aria-hidden="true" /> Step-free route
                 </span>
@@ -1140,7 +1346,7 @@ function VenueView(
           />
         </div>
       ) : (
-        <p className={s.muted}>The venue map isn’t available yet. Your hosts can guide you on arrival.</p>
+        <p className={s.muted}>{selected?.venuePending?'The previous reservation was cancelled. A new route will appear here when confirmed.':'The venue map isn’t available yet. Your hosts can guide you on arrival.'}</p>
       )}
 
       <p className={s.tiny}>

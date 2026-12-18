@@ -48,8 +48,8 @@ export function sampleWedding(): Wedding {
     if (riya) {
       guest.preference = { hallId: amber.id, table: 12, seat: 4 }
       guest.ride = {
-        train: 'Jaipur Express · DEMO-29', station: 'Jaipur Junction', arrival: at('15:20'), point: 'Gate 2',
-        pickup: at('15:35'), plate: 'DEMO-07', driver: 'Dev Singh', contact: '+91 00000 00007',
+        train: 'Jaipur Express', station: 'Jaipur Junction', arrival: at('15:20'), point: 'Gate 2',
+        pickup: at('15:35'), plate: 'RJ 14 KB 0707', driver: 'Dev Singh', contact: '+91 00000 00007',
       }
       guest.stay = { hotel: 'Haveli Kesar', address: 'Civil Lines, Jaipur', room: '204', checkIn: at('16:05'), departure: at('16:35') }
     }
@@ -84,7 +84,7 @@ export function createWedding(input: Record<string, unknown>): Wedding {
   const budget = integer(input.budget, 'the wedding budget in paise', 1)
   const committed = integer(input.committed ?? 0, 'the committed amount in paise', 0, budget)
   const halls = layouts()
-  const hall = recordById(halls, input.hallId || 'lawn', 'sample layout')
+  const hall = recordById(halls, input.hallId || 'lawn', 'floor layout')
   const start = timestamp(input.start, 'the first event')
   const event: WeddingEvent = {
     id: newId('event'), name: textField(input.eventName, 'a first event'), start,

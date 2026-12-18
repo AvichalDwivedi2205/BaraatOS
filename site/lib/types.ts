@@ -2,20 +2,40 @@
 export type RSVP = 'attending'|'declining'|'unsure'|'pending'
 export type Ride = { train?:string; station?:string; arrival?:string; pickup?:string; point?:string; driver?:string; plate?:string; contact?:string; delay?:number }
 export type Stay = { hotel:string; checkIn?:string; room?:string; departure?:string; address?:string }
-export type Guest = {id:string;name:string;rsvp:RSVP;eventIds:string[]; stepFree:boolean;warm?:boolean;family?:string; ride?:Ride;stay?:Stay; preference?:{hallId:string;table:number;seat:number};excludedSeats?:string[]}
+export type TravelKind = 'train'|'cab'|'hotel'
+export type TravelNotice = {kind:TravelKind;status:'cancelled'|'confirmed';at:string;title:string;detail:string;reference?:string}
+export type TravelOption = {
+  id:string;provider:string;cost:number;ride?:Ride;stay?:Stay;arrivalAtVenue?:string;departure?:string
+  title:string;detail:string;stepFree:boolean;reasons:string[]
+}
+export type TravelPlan = {
+  id:string;guestId:string;kind:TravelKind;eventId:string;revision:number;at:string;reason:string;limit:number
+  status:'pending'|'blocked'|'failed'|'committed'|'rejected'|'stale'
+  options:TravelOption[];attempts:{optionId:string;provider:string;status:'failed'|'confirmed';detail:string}[]
+  reference?:string;origin?:string
+}
+export type Guest = {travel?:TravelNotice[];id:string;name:string;rsvp:RSVP;eventIds:string[]; stepFree:boolean;warm?:boolean;family?:string; ride?:Ride;stay?:Stay; preference?:{hallId:string;table:number;seat:number};excludedSeats?:string[]}
 export type Hall = {id:string;name:string;indoor:boolean;capacity:number;cost:number;available:boolean;accessible:number;tables:number;entrance:string;slots?:{start:string;end:string;available:boolean}[]}
-export type WeddingEvent = {id:string;name:string;start:string;end:string;hallId:string;seated:boolean}
+export type WeddingEvent = {venuePending?:boolean;id:string;name:string;start:string;end:string;hallId:string;seated:boolean}
 export type Assignment = {guestId:string;eventId:string;hallId:string;seatId:string;table:number;seat:number;locked:boolean;revision:number}
 export type Audit = {recordedAt?:string;id:string;at:string;title:string;detail:string;evidence?:string[];eventId?:string;fromHallId?:string;toHallId?:string;reference?:string;revision:number}
 export type Option = {hallId:string;cost:number;reasons:string[];tradeoffs?:string[]}
 export type PlannerResult = {hallId:string|null;assignments:Assignment[];evidence:string[];warnings:string[];mode:string}
 export type Proposal = PlannerResult & {id:string;revision:number;at:string;deadline:string;eventId:string;indoor:boolean;limit:number;cost:number;affected:number;options:Option[];checks:string[];status:'pending'|'blocked'|'committed'|'rejected'|'stale'|'failed';suggestedLimit?:number;reason:string}
 export type Decision = {id:string;title:string;detail:string;at:string;guestId?:string}
-export type Wedding = {id:string;couple:string;city:string;date:string;endDate:string;venue:string;address:string;host:string;contact:string;demo:boolean;now:string;budget:number;committed:number;limit:number;revision:number;events:WeddingEvent[];guests:Guest[];halls:Hall[];assignments:Assignment[];history:Audit[];decisions:Decision[];proposals:Proposal[];reservations:{eventId:string;hallId:string;reference:string;at:string}[];receipts:Record<string,string>}
+export type Wedding = {
+  travelPlans?:TravelPlan[]
+  travelReceipts?:Record<string,{planId:string;signature:string;message:string}>
+  id:string;couple:string;city:string;date:string;endDate:string;venue:string;address:string;host:string;contact:string;demo:boolean;now:string;budget:number;committed:number;limit:number;revision:number;events:WeddingEvent[];guests:Guest[];halls:Hall[];assignments:Assignment[];history:Audit[];decisions:Decision[];proposals:Proposal[];reservations:{eventId:string;hallId:string;reference:string;at:string}[];receipts:Record<string,string>}
 export type GuestView = Pick<Wedding,'couple'|'city'|'date'|'endDate'|'venue'|'address'|'host'|'contact'|'demo'|'now'|'revision'|'events'|'assignments'> & {invitationKey:string; guest:Guest; halls:Hall[]; changes:{eventId:string;at:string;before:string;after:string}[]}
 export type Action =
  | {type:'sample'} | {type:'create';data:Record<string,unknown>}
  | {type:'plan';eventId:string;indoor:boolean;limit:number;hallId?:string;reason?:string;guided?:boolean}
+ | {type:'hallIncident';eventId:string;hallId:string}
+ | {type:'travelPlan';guestId:string;kind:TravelKind;limit:number;origin?:string}
+ | {type:'travelIncident';guestId:string;kind:TravelKind;limit:number;minutes?:number;origin?:string}
+ | {type:'travelApprove';planId:string;optionIds:string[];key:string;response?:'normal'|'first'|'all'}
+ | {type:'travelReject';planId:string}
  | {type:'command';text:string}
  | {type:'approve';proposalId:string;key:string} | {type:'reject';proposalId:string}
  | {type:'dismiss';decisionId:string}
