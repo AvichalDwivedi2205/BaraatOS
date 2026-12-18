@@ -1,0 +1,170 @@
+'use client'
+import {useState,useEffect} from 'react'
+import {ArrowRight,ChevronRight,Check,LockKeyhole,Plus,Search,Trash2} from 'lucide-react'
+import type {Act,Action,Guest,Hall,Wedding,RSVP,WeddingEvent,Assignment} from '@/lib/types'
+import {money,local,day,time,paise} from '@/lib/format'
+import {property} from '@/lib/geometry'
+import Navigation from './Navigation'
+import {Invite} from './Host'
+type Props={section:string;w:Wedding;act:Act;busy:boolean;initial:string;review:(id:string)=>void;close:()=>void}
+const val=(f:FormData,k:string)=>String(f.get(k)||'').trim()
+const opt=(s?:string)=>s||undefined
+const dt=(start:string)=>day(start)+' · '+time(start)
+const options=(w:Wedding)=>w.halls.map(h=><option key={h.id} value={h.id}>{h.name}</option>)
+const matches=(g:Guest,q:string)=>g.name.toLowerCase().includes(q.trim().toLowerCase())
+function Finder({q,find}:{q:string;find:(s:string)=>void}){
+  return <label className="search"><Search size={18}/><input type="search" aria-label="Search guests" placeholder="Search guests" value={q} onChange={e=>find(e.target.value)}/></label>
+}
+function QR({w}:{w:Wedding}){
+  const [id,pick]=useState('welcome'),[png,set]=useState('')
+  const map=property(w.halls)
+  useEffect(()=>{let live=true;import('qrcode').then(q=>q.default.toDataURL(id,{width:300,margin:3})).then(src=>{if(live)set(src)});return()=>{live=false}},[id])
+  return <details><summary>Landmark QR codes</summary>
+    <p className="hint">Place this sign at the selected landmark. The code contains only its public ID.</p>
+    <label>Landmark<select value={id} onChange={e=>pick(e.target.value)}>{map.landmarks.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    {png&&<a className="qr" href={png} download={'baraat-'+id+'.png'}><img width="160" height="160" src={png} alt={'QR code for '+id}/>Save QR code</a>}
+  </details>
+}
+export default function Manage({section,w,act,busy,initial,review,close}:Props){
+  const [item,select]=useState(initial),[q,find]=useState(''),[error,fail]=useState('')
+  const [eid,choose]=useState(w.events.find(e=>e.id==='reception')?.id||w.events[0].id)
+  const ev=w.events.find(e=>e.id===eid)!,hall=w.halls.find(h=>h.id===ev.hallId)!
+  const g=w.guests.find(x=>x.id===item)
+  const isSeat=section==='Seating',isRide=section==='Transport',isHall=section==='Halls',isEvent=section==='Schedule'
+  const guests=w.guests.filter(x=>matches(x,q)&&(!isSeat||x.eventIds.includes(eid))).sort((a,b)=>(isRide?Number(!!b.ride)-Number(!!a.ride):0)||a.name.localeCompare(b.name))
+  const save=async(a:Action)=>{
+    fail('')
+    try{const r=await act(a);if(r.proposalId)review(r.proposalId);else select('')}
+    catch(e){fail((e as Error).message)}
+  }
+  function plan(hallId?:string){void save({type:'plan',eventId:eid,indoor:false,hallId,limit:w.limit,guided:true,reason:isSeat?'Generate seating proposal':'Sandbox hall request'})}
+  const back=()=>{select('');fail('')}
+  return <div className="records" key={item}>
+    {item&&<button className="link-btn" onClick={back}>← All {section.toLowerCase()}</button>}
+    {(!item&&(isHall||isSeat))&&<div className="fields">
+      <label>Event<select value={eid} onChange={e=>choose(e.target.value)}>{w.events.map(x=><option value={x.id} key={x.id}>{x.name} · {time(x.start)}</option>)}</select></label>
+      {isSeat?<><p className="hint">{hall.name} · {ev.seated?w.assignments.filter(a=>a.eventId===eid).length+' assigned':'Open seating'}</p>
+        {ev.seated&&<button className="btn" disabled={busy} onClick={()=>plan(ev.hallId)}>Generate seating proposal <ArrowRight size={17}/></button>}</>:
+        <><button className="btn secondary" disabled={busy} onClick={()=>plan()}>Compare all venues <ArrowRight size={16}/></button><QR w={w}/></>}
+    </div>}
+    {!item?<div className="list">
+      {(!isHall&&!isEvent)&&<Finder q={q} find={find}/>}
+      {!(isSeat||isRide)&&<button className="row add" onClick={()=>select('new')}><Plus/>Add {isEvent?'event':isHall?'hall':'guest'}</button>}
+      {isHall?w.halls.map(h=><button className="row" key={h.id} onClick={()=>select(h.id)}><div>{h.name}{h.id===ev.hallId?' · Current':''}
+        <small>{h.indoor?'Indoor':'Outdoor'} · {h.capacity} places · {money(h.cost)}</small><small>{!h.available?'Unavailable':h.slots?.length?h.slots.map(s=>time(s.start)+'–'+time(s.end)+(s.available?'':' unavailable')).join(', '):'Available all day'}</small></div><ChevronRight/></button>):
+       isEvent?[...w.events].sort((a,b)=>a.start.localeCompare(b.start)).map(e=><button className="row" key={e.id} onClick={()=>select(e.id)}><div>{e.name}<small>{dt(e.start)}–{time(e.end)} · {w.halls.find(h=>h.id===e.hallId)?.name}</small></div><ChevronRight/></button>):
+       guests.length?guests.map(x=>{
+         const a=w.assignments.find(a=>a.eventId===eid&&a.guestId===x.id)
+         return <button key={x.id} className="row" onClick={()=>select(x.id)}><div>{x.name}<small>{isSeat?(a?'Table '+a.table+' · Seat '+a.seat+(a.locked?' · Locked':''):ev.seated?'Unassigned':'Open seating'):isRide?(x.ride?.pickup?time(x.ride.pickup)+' · '+x.ride.point+' · '+x.ride.plate:'No ride assigned'):[x.rsvp,x.family,x.stepFree?'Step-free':''].filter(Boolean).join(' · ')}</small></div><ChevronRight/></button>
+       }):<p className="hint">{q?'No matching guests.':isSeat?'Invite a guest to this event to start seating.':'No guests yet. Add someone in Guests.'}</p>}
+    </div>:isSeat&&g?<Chair w={w} g={g} ev={ev} hall={hall} save={save} busy={busy}/>:
+      isHall?<HallEdit w={w} h={w.halls.find(h=>h.id===item)} ev={ev} save={save} busy={busy} plan={plan}/>:
+      isEvent?<EventEdit w={w} ev={w.events.find(e=>e.id===item)} save={save} busy={busy}/>:
+      <>{g&&!isRide&&<Invite id={g.id} w={w} act={act} busy={busy}/>}<GuestEdit w={w} g={g} ride={isRide} save={save} busy={busy}/></>}
+    {error&&<p role="alert" className="error">{error}</p>}
+  </div>
+}
+type Editor={w:Wedding;busy:boolean;save:(a:Action)=>void}
+function GuestEdit({w,g,ride,save,busy}:Editor&{g?:Guest;ride:boolean}){
+  const [pref,choose]=useState(g?.preference?.hallId||'')
+  const r=g?.ride,s=g?.stay
+  return <form className="fields" onSubmit={e=>{
+    e.preventDefault();const f=new FormData(e.currentTarget),v=(k:string)=>val(f,k)
+    const trip={train:v('train'),station:v('station'),arrival:v('arrival'),point:v('point'),pickup:v('pickup'),plate:v('plate'),driver:v('driver'),contact:v('contact')}
+    const guest:Guest={id:g?.id||'',name:v('name'),family:v('family'),rsvp:v('rsvp') as RSVP,eventIds:f.getAll('events').map(String),stepFree:f.has('stepFree'),warm:f.has('warm'),excludedSeats:g?.excludedSeats,
+    ride:Object.values(trip).some(Boolean)?{...trip,delay:r?.delay}:undefined,stay:v('hotel')?{hotel:v('hotel'),checkIn:v('checkIn'),departure:v('departure'),room:v('room'),address:v('address')}:undefined,
+    preference:pref?{hallId:pref,table:Number(v('table')),seat:Number(v('seat'))}:undefined}
+    save({type:'guest',guest})
+  }}>
+    <h3>{g?.name||'New guest'}</h3>
+    <div className="pair"><label>Name<input name="name" required defaultValue={g?.name}/></label><label>Family group<input name="family" defaultValue={g?.family}/></label></div>
+    <label>RSVP<select name="rsvp" defaultValue={g?.rsvp||'pending'}><option value="pending">Awaiting reply</option><option value="attending">Attending</option><option value="unsure">Unsure</option><option value="declining">Declining</option></select></label>
+    <fieldset><legend>Invited events</legend>{w.events.map(x=><label key={x.id} className="tick"><input type="checkbox" name="events" value={x.id} defaultChecked={g?g.eventIds.includes(x.id):true}/>{x.name}</label>)}</fieldset>
+    <details open={ride}><summary>Pickup and driver</summary><div className="fields">
+      <div className="pair"><label>Train<input name="train" defaultValue={r?.train}/></label><label>Station<input name="station" defaultValue={r?.station}/></label></div>
+      <label>Arrival · IST<input name="arrival" type="datetime-local" defaultValue={local(r?.arrival)}/></label>
+      <label>Pickup · IST<input name="pickup" type="datetime-local" defaultValue={local(r?.pickup)}/></label>
+      <div className="pair"><label>Pickup point<input name="point" defaultValue={r?.point}/></label><label>Vehicle plate<input name="plate" defaultValue={r?.plate}/></label></div>
+      <div className="pair"><label>Driver<input name="driver" defaultValue={r?.driver}/></label><label>Driver phone<input name="contact" type="tel" defaultValue={r?.contact}/></label></div>
+      {!!r?.delay&&<p>Reported delay · {r.delay} min</p>}
+    </div></details>
+    <details><summary>Hotel stay</summary><div className="fields">
+      <div className="pair"><label>Hotel<input name="hotel" defaultValue={s?.hotel}/></label><label>Released room<input name="room" defaultValue={s?.room}/></label></div>
+      <label>Address<input name="address" defaultValue={s?.address}/></label>
+      <label>Check-in · IST<input type="datetime-local" name="checkIn" defaultValue={local(s?.checkIn)}/></label>
+      <label>Departure · IST<input type="datetime-local" name="departure" defaultValue={local(s?.departure)}/></label>
+    </div></details>
+    <details><summary>Seating preferences</summary><div className="fields">
+      <label className="tick"><input type="checkbox" name="stepFree" defaultChecked={g?.stepFree}/>Step-free access required</label>
+      <label className="tick"><input type="checkbox" name="warm" defaultChecked={g?.warm}/>Prefer warmer seating</label>
+      <label>Preferred hall<select value={pref} onChange={e=>choose(e.target.value)}><option value="">No preference</option>{options(w)}</select></label>
+      {pref&&<div className="pair"><label>Table<input type="number" name="table" min={1} max={w.halls.find(h=>h.id===pref)?.tables} required defaultValue={g?.preference?.table||1}/></label><label>Seat<input type="number" name="seat" min={1} max={8} required defaultValue={g?.preference?.seat||1}/></label></div>}
+    </div></details>
+    <button className="btn save" disabled={busy}>{ride?'Save transport':'Save guest'}</button>
+  </form>
+}
+function Chair({w,g,ev,hall,save,busy}:Editor&{g:Guest;ev:WeddingEvent;hall:Hall}){
+  const a=w.assignments.find(x=>x.eventId===ev.id&&x.guestId===g.id)
+  const [table,t]=useState(a?.table||1),[seat,s]=useState(a?.seat||1),[locked,lock]=useState(!!a?.locked)
+  const other=w.assignments.find(x=>x.eventId===ev.id&&x.table===table&&x.seat===seat&&x.guestId!==g.id)
+  const swap=w.guests.find(x=>x.id===other?.guestId)
+  const current:Assignment={table,seat,guestId:g.id,locked,hallId:hall.id,eventId:ev.id,revision:w.revision,seatId:[ev.id,hall.id,table,seat].join(':')}
+  return <div className="fields">
+    <h3>{g.name}</h3><p className="hint">{ev.name} · {hall.name} · {g.rsvp}</p>
+    {!ev.seated?<p>Open seating for this event.</p>:<>
+      <div className="pair"><label>Table<select disabled={a?.locked} value={table} onChange={e=>t(+e.target.value)}>{Array.from({length:hall.tables},(_,i)=><option key={i}>{i+1}</option>)}</select></label><label>Seat<select disabled={a?.locked} value={seat} onChange={e=>s(+e.target.value)}>{Array.from({length:8},(_,i)=><option key={i}>{i+1}</option>)}</select></label></div>
+      {swap&&<p className="warning">{a?'Swap with '+swap.name+'? They will move to Table '+a.table+', Seat '+a.seat+'.':swap.name+' is seated here. Choose a free seat.'}</p>}
+      <label className="tick"><input type="checkbox" checked={locked} onChange={e=>lock(e.target.checked)}/>Lock this physical seat</label>
+      <button className="btn" disabled={busy||!!(swap&&!a)} onClick={()=>save({type:'seat',eventId:ev.id,guestId:g.id,table,seat,locked,swapGuestId:swap?.id})}>{a?.locked&&!locked?'Release lock':swap?'Confirm seat swap':'Save assignment'}</button>
+      <Navigation hall={hall} assignment={current} mode="preview" stepFree={g.stepFree} halls={w.halls}/>
+    </>}
+  </div>
+}
+function EventEdit({w,ev,save,busy}:Editor&{ev?:WeddingEvent}){
+  return <form className="fields" onSubmit={e=>{
+    e.preventDefault();const f=new FormData(e.currentTarget)
+    save({type:'event',event:{id:ev?.id||'',name:val(f,'name'),start:val(f,'start'),end:val(f,'end'),seated:f.has('seated'),hallId:ev?.hallId||val(f,'hallId')}})
+  }}>
+    <label>Event name<input required name="name" defaultValue={ev?.name}/></label>
+    <label>Start · IST<input type="datetime-local" required name="start" defaultValue={ev?local(ev.start):w.date+'T17:00'}/></label>
+    <label>End · IST<input type="datetime-local" required name="end" defaultValue={ev?local(ev.end):w.date+'T18:00'}/></label>
+    <label>Hall<select disabled={!!ev} name="hallId" defaultValue={ev?.hallId}>{options(w)}</select></label>
+    {ev&&<p className="hint">To change a confirmed location, request a reservation in Halls.</p>}
+    <label className="tick"><input name="seated" type="checkbox" defaultChecked={ev?.seated??true}/>Assigned seating</label>
+    <button className="btn" disabled={busy}>Save event</button>
+  </form>
+}
+function HallEdit({w,h,ev,save,busy,plan}:Editor&{h?:Hall;ev:WeddingEvent;plan:(id:string)=>void}){
+  const [slots,edit]=useState(h?.slots||[])
+  const booked=w.reservations.find(x=>x.eventId===ev.id&&x.hallId===h?.id)
+  return <div className="fields">
+    {h&&<>
+    <h3>{h.name}</h3>
+    <p className="hint">{ev.name} · {dt(ev.start)} IST<br/>{h.indoor?'Indoor':'Outdoor'} · {h.capacity} places · {h.accessible} step-free</p>
+    {booked&&<p className="warning">Confirmed in sandbox · {booked.reference}</p>}
+    {!booked&&<button className="btn" disabled={busy} onClick={()=>plan(h.id)}>Request sandbox reservation</button>}
+    <Navigation hall={h} halls={w.halls} mode="preview"/>
+    </>}
+    <form className="fields" onSubmit={e=>{
+      e.preventDefault();const f=new FormData(e.currentTarget)
+      save({type:'hall',hall:{id:h?.id||'',name:val(f,'name'),tables:+val(f,'tables'),capacity:+val(f,'capacity'),accessible:+val(f,'accessible'),cost:paise(f.get('cost')),indoor:f.has('indoor'),available:f.has('available'),entrance:val(f,'entrance'),slots:slots.length?slots:undefined}})
+    }}>
+      <label>Hall name<input required name="name" defaultValue={h?.name}/></label>
+      <div className="pair"><label>Tables of eight<input name="tables" type="number" min={1} max={20} required defaultValue={h?.tables||16}/></label>
+      <label>Usable capacity<input name="capacity" type="number" required min={1} max={160} defaultValue={h?.capacity||128}/></label></div>
+      <div className="pair"><label>Step-free places<input name="accessible" type="number" min={0} required defaultValue={h?.accessible??8}/></label>
+      <label>Quote (₹)<input name="cost" type="number" min={0} required step=".01" defaultValue={h?h.cost/100:0}/></label></div>
+      <label>Entrance<select name="entrance" defaultValue={h?.entrance}><option>West entrance</option><option>East entrance</option></select></label>
+      <div className="inline"><label className="tick"><input type="checkbox" name="indoor" defaultChecked={h?.indoor??true}/>Indoor</label>
+      <label className="tick"><input type="checkbox" name="available" defaultChecked={h?.available??true}/>Available</label></div>
+      <h3>Time slots</h3>
+      {slots.length===0&&<p className="hint">All day, subject to availability.</p>}
+      {slots.map((slot,i)=><fieldset key={i} className="fields">
+        {(['start','end'] as const).map(k=><label key={k}>{k==='start'?'From':'Until'} · IST<input type="datetime-local" required value={local(slot[k])} onChange={e=>{if(e.target.value)edit(slots.map((p,j)=>i===j?{...p,[k]:new Date(e.target.value+'+05:30').toISOString()}:p))}}/></label>)}
+        <div className="inline"><label className="tick"><input type="checkbox" checked={slot.available} onChange={e=>edit(slots.map((x,j)=>j===i?{...x,available:e.target.checked}:x))}/>Slot available</label>
+        <button type="button" className="icon-btn" aria-label="Remove slot" onClick={()=>edit(slots.filter((_,j)=>i!==j))}><Trash2 size={17}/></button></div>
+      </fieldset>)}
+      <button type="button" className="btn secondary" onClick={()=>edit([...slots,{start:ev.start,end:ev.end,available:true}])}>Add slot</button>
+      <button className="btn save" disabled={busy}>Save hall</button>
+    </form></div>
+}
