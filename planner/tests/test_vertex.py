@@ -68,7 +68,9 @@ async def test_strands_gemini_offline(transport):
         await vertex.check([[0, 0, 1, 0, 0, 0, 0, 4]], [])
 
 
-def test_http_live_boundary_and_minimization(client, payload, monkeypatch, transport):
+def test_http_live_boundary_and_minimization(
+    client, payload, monkeypatch, transport, riya_ride
+):
     monkeypatch.setenv("BARAATOS_VERTEX", "1")
     assert client.post("/plan", json=payload).status_code == 503
     key = "x" * 30
@@ -83,7 +85,15 @@ def test_http_live_boundary_and_minimization(client, payload, monkeypatch, trans
     outgoing = json.dumps(transport)
     assert all(
         value not in outgoing
-        for value in ("Riya", "Shah", "Avichal", "Jaipur", "DEMO-07", "amber", "guest-")
+        for value in (
+            "Riya",
+            "Shah",
+            "Avichal",
+            "Jaipur",
+            riya_ride["plate"],
+            "amber",
+            "guest-",
+        )
     )
 
 

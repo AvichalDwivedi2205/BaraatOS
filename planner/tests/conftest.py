@@ -25,6 +25,12 @@ def payload(fixture_json):
 
 
 @pytest.fixture
+def riya_ride(payload):
+    guests = payload["wedding"]["guests"]
+    return next(g["ride"] for g in guests if g["id"] == "riya")
+
+
+@pytest.fixture
 def sample(fixture_json):
     return Request.model_validate_json(fixture_json)
 

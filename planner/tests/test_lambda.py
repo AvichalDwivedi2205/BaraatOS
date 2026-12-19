@@ -18,7 +18,7 @@ CONTEXT = SimpleNamespace(
 )
 
 
-def test_local_handler_uses_no_model(monkeypatch, payload):
+def test_local_handler_uses_no_model(monkeypatch, payload, riya_ride):
     monkeypatch.setenv("BARAATOS_VERTEX", "1")
     monkeypatch.delenv("BARAATOS_RUNTIME", raising=False)
     data = project(payload)
@@ -29,7 +29,7 @@ def test_local_handler_uses_no_model(monkeypatch, payload):
         for value in (
             b"Riya Shah",
             b"Kesar",
-            b"DEMO-07",
+            riya_ride["plate"].encode(),
             b"Avichal",
             b"contact",
             b"history",

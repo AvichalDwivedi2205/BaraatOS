@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from threading import Barrier
 
 import pytest
@@ -78,7 +79,6 @@ async def test_lock_blocks_adjustment(payload):
         "no_ramp",
         "disconnected",
         "closed",
-        "vehicle",
         "late",
         "slot",
         "budget",
@@ -101,8 +101,6 @@ async def test_admission_fails_closed(payload, problem):
         ]
     elif problem == "closed":
         w["halls"][1]["available"] = False
-    elif problem == "vehicle":
-        w["guests"][0]["ride"] = {"pickup": "2026-12-20T10:15:00Z", "plate": "deMo 07"}
     elif problem == "late":
         w["guests"][0]["ride"] = {"pickup": "2026-12-20T13:20:00Z"}
     elif problem == "slot":
@@ -123,6 +121,23 @@ async def test_admission_fails_closed(payload, problem):
         w["events"].append({**w["events"][1], "id": "other", "hallId": "amber"})
     p = await plan(Request.model_validate(payload))
     assert p.status == "blocked" and p.suggestedLimit is None and not p.assignments
+
+
+@pytest.mark.parametrize("minutes", [10, 29, 30])
+async def test_vehicle_pickup_window(payload, riya_ride, minutes):
+    pickup = datetime.fromisoformat(riya_ride["pickup"])
+    other = next(g for g in payload["wedding"]["guests"] if g["id"] != "riya")
+    other["ride"] = {
+        "pickup": (pickup + timedelta(minutes=minutes)).isoformat(),
+        "plate": riya_ride["plate"].lower().replace(" ", "-"),
+    }
+    result = await plan(Request.model_validate(payload))
+    if minutes < 30:
+        assert result.status == "blocked" and result.suggestedLimit is None
+        assert not result.assignments
+        assert any("overlapping pickups" in warning for warning in result.warnings)
+    else:
+        assert result.status == "feasible" and len(result.assignments) == 120
 
 
 async def test_preference_is_soft_and_stable(payload):
