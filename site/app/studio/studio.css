@@ -729,3 +729,366 @@
 .D.host .ctx .art {
   display: none;
 }
+@media (min-width: 941px) and (max-width: 1210px) {
+  :root[data-v='D'] {
+    --railW: 213px;
+  }
+  .rail {
+    padding: 0 10px;
+  }
+  .railTitle {
+    padding-left: 9px;
+  }
+  .D.shelled .masthead {
+    padding-inline: 20px;
+  }
+  .modeSwitch button {
+    padding-inline: 12px;
+  }
+  .dayPage {
+    width: calc(100% - 56px);
+  }
+  .weddingRow {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.73fr) minmax(0, 1.1fr) 34px;
+    gap: 12px;
+  }
+  .weddingInfo {
+    gap: 11px;
+  }
+  .weddingInfo .venueArt {
+    width: 72px;
+    height: 60px;
+  }
+  .weddingInfo strong {
+    font-size: 22px;
+  }
+  .issue {
+    font-size: 13px;
+  }
+  .shelled .wrap .two:not(.single) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 940px) {
+  :root[data-v='D'] {
+    --railW: min(300px, 85vw);
+  }
+  .D.shelled {
+    padding-left: 0;
+  }
+  .rail {
+    visibility: hidden;
+    transform: translateX(-102%);
+    --top: 68px;
+    z-index: 72;
+  }
+  .drawerOpen .rail {
+    visibility: visible;
+    transform: none;
+  }
+  .curtain {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #15251e47;
+    z-index: 71;
+    animation: appear 0.18s ease-out;
+  }
+  .railToggle {
+    display: flex;
+    margin-left: -5px;
+  }
+  .D.shelled .masthead {
+    padding-inline: 19px;
+  }
+  .dayPage {
+    width: calc(100% - 50px);
+  }
+  .weddingInfo {
+    gap: 11px;
+  }
+  .weddingInfo .venueArt {
+    width: 74px;
+    height: 59px;
+  }
+  .weddingRow {
+    grid-template-columns: 1.55fr 0.75fr 1fr 32px;
+    gap: 10px;
+  }
+  .weddingInfo strong {
+    font-size: 22px;
+  }
+  .issue,
+  .dayTime {
+    font-size: 13px;
+  }
+  .navLine {
+    min-height: 43px;
+  }
+  .guestShortcut .previewButton {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .pagePicker .pickButton {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 750px) {
+  .D.shelled .masthead {
+    --top: 111px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 61px 50px;
+    padding-inline: 16px;
+    gap: 0;
+  }
+  .masthead nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .D.shelled {
+    --top: 111px;
+  }
+  .page-home .mobileMark,
+  .page-weddings .mobileMark,
+  .page-create .mobileMark {
+    display: block;
+  }
+  .pagePicker .pickButton {
+    margin-left: 0;
+    padding-inline: 2px;
+  }
+  .barLeft {
+    gap: 7px;
+  }
+  .dayPage {
+    width: calc(100% - 36px);
+    margin-top: 29px;
+  }
+  .boardHead {
+    margin-bottom: 16px;
+  }
+  .boardHead h1 {
+    font-size: 34px;
+  }
+  .boardHead .mainAction {
+    font-size: 13px;
+    min-height: 38px;
+    padding: 8px 14px;
+    gap: 5px;
+  }
+  .weddingDay {
+    margin-top: 23px;
+  }
+  .weddingRow {
+    grid-template-columns: 1.55fr 1fr 34px;
+    gap: 10px 8px;
+    padding: 15px 0;
+  }
+  .weddingInfo {
+    grid-column: 1/3;
+    gap: 13px;
+  }
+  .weddingInfo strong {
+    font-size: 25px;
+  }
+  .weddingInfo .venueArt {
+    width: 78px;
+    height: 54px;
+    border-radius: 9px;
+  }
+  .weddingRow .talkButton {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .weddingRow .issue,
+  .weddingRow .dayTime,
+  .inOrder {
+    grid-row: 2;
+    min-height: 38px !important;
+    padding: 3px 0;
+    font-size: 14px;
+  }
+  .weddingRow .issue,
+  .inOrder {
+    grid-column: 2/4;
+  }
+  .dayTime {
+    padding-left: 2px !important;
+  }
+  .dayTime > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .weddingRow small {
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  .weddingDay h2 {
+    font-size: 14px;
+  }
+  .weddingDay h2 small {
+    font-size: 12px;
+  }
+  .toolRow {
+    gap: 10px;
+    padding-block: 13px;
+  }
+  .toolName {
+    font-size: 14px;
+  }
+  .toolName small {
+    font-size: 12px;
+  }
+  .toolRow .venueArt {
+    width: 40px;
+    height: 40px;
+  }
+  .toolRow .toolFact {
+    font-size: 12px;
+    max-width: 26%;
+    text-align: right;
+  }
+  .hallsView .venueArt {
+    width: 68px;
+    height: 56px;
+  }
+  .hallsView .toolName,
+  .settingsView .toolName,
+  .seatsView .toolName {
+    font-size: 20px;
+  }
+  .askControls {
+    gap: 4px;
+  }
+  .askControls .chatPicker .pickButton {
+    max-width: calc(100vw - 248px);
+    padding: 5px 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .chatPicker .pickButton .venueArt {
+    width: 18px;
+    height: 18px;
+  }
+  .chatPicker .pickButton svg:first-child {
+    display: none;
+  }
+  .askControls .topicButton {
+    font-size: 12px;
+    padding: 4px 5px;
+    gap: 4px;
+  }
+  .askControls .topicsPop {
+    left: auto;
+    right: -48px;
+  }
+  .askControls .chatPicker .weddingList {
+    left: -38px;
+  }
+  .askControls .weddingList {
+    max-height: min(52dvh, 388px);
+  }
+  .decisionIdentity {
+    margin-bottom: 13px;
+  }
+  .pagePicker .weddingList {
+    left: -43px;
+  }
+  .dayTabs button {
+    font-size: 13px;
+  }
+  .railEnd .weddingList {
+    width: min(247px, 76vw);
+  }
+}
+@media (max-width: 374px) {
+  .askControls .chatPicker .pickButton {
+    max-width: calc(100vw - 204px);
+  }
+  .askControls .topicButton {
+    padding: 4px;
+  }
+  .askControls .topicButton span {
+    max-width: 50px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .barLeft {
+    gap: 2px;
+  }
+  .previewButton {
+    padding-left: 0;
+  }
+  .pagePicker .pickButton .venueArt {
+    display: none;
+  }
+  .boardHead h1 {
+    font-size: 30px;
+  }
+  .boardHead .mainAction {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .weddingDay h2 small {
+    font-size: 11px;
+  }
+  .askControls .topicsPop {
+    right: -31px;
+  }
+}
+@media (max-height: 560px) {
+  .D.shelled .masthead {
+    display: grid;
+    position: relative;
+  }
+  .askControls .weddingList {
+    max-height: 41dvh;
+  }
+  .D .threadTitle {
+    top: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 750px) {
+  .weddingRow {
+    grid-template-columns: 1fr 1.15fr 35px;
+    gap: 9px 8px;
+    padding: 13px 0;
+  }
+  .weddingRow .issue {
+    font-size: 13px;
+  }
+  .weddingRow .issue,
+  .weddingRow .dayTime,
+  .weddingRow .inOrder {
+    padding: 0;
+  }
+  .weddingInfo .venueArt {
+    height: 48px;
+    width: 68px;
+  }
+  .dayPage {
+    margin-top: 20px;
+    padding-bottom: 35px;
+  }
+  .weddingDay {
+    margin-top: 19px;
+  }
+  .weddingRow small {
+    font-size: 12px;
+  }
+  .weddingRow .issue b {
+    font-size: 11px;
+  }
+}
