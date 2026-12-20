@@ -1,0 +1,388 @@
+:root[data-v='D'] {
+  --paper: #fafbf8;
+  --ink: #192d27;
+  --brand: #195841;
+  --button: #195841;
+  --soft: #edf1eb;
+  --rule: #d9e0d9;
+  --tint: #e9f1e9;
+  --shade: #606c64;
+  --on: white;
+  --surface: #fff;
+  --weight: 440;
+  --display: News, Georgia, serif;
+  --round: 14px;
+  --wrap: 1100px;
+  --top: 86px;
+  --reading: 684px;
+  scroll-padding-bottom: 0;
+}
+.D.host main {
+  padding-bottom: 0;
+}
+.D.host main > .wrap {
+  padding-bottom: 64px;
+}
+.D.host .two.single {
+  display: block;
+  max-width: 820px;
+  margin-inline: auto;
+}
+.D.host .wrap:has(.single) {
+  max-width: 820px;
+}
+.D.host .toast {
+  top: calc(var(--top) + 2px);
+  bottom: auto;
+  box-shadow: 0 3px 16px #03220a10;
+  padding: 12px 16px;
+  font-size: 14px;
+  justify-content: space-between;
+}
+.D .masthead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  height: var(--top);
+  padding: 0 clamp(22px, 3.2vw, 64px);
+}
+.identityGroup,
+.askControls,
+.modeSwitch,
+.lineActions,
+.decisionTop,
+.due,
+.caseNav,
+.decisionBottom,
+.threadTitle,
+.pairFact,
+.subnav {
+  display: flex;
+  align-items: center;
+}
+.identityGroup {
+  gap: 20px;
+}
+.attach,
+.caseNav {
+  position: relative;
+}
+.chatLogo {
+  display: block;
+  font: 550 28px/1 var(--display);
+  letter-spacing: -1.3px;
+  padding-top: 0.16em;
+}
+.chatLogo span {
+  color: var(--brand);
+  font-weight: 410;
+}
+.simpleIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--shade);
+}
+.toolsIcon {
+  color: var(--ink);
+  margin-left: -8px;
+}
+.simpleIcon:hover,
+.simpleIcon[aria-expanded='true'],
+.topicButton:hover,
+.topicButton[aria-expanded='true'],
+.caseName:hover,
+.profileToggle:hover,
+.floater button:hover {
+  background-color: var(--soft);
+  color: var(--ink);
+}
+.modeSwitch {
+  gap: 6px;
+}
+.modeSwitch button {
+  font-size: 14px;
+  min-height: 38px;
+  border-radius: 50px;
+  padding: 0 17px;
+  gap: 7px;
+  color: var(--shade);
+  font-weight: 490;
+  letter-spacing: -0.015em;
+}
+.modeSwitch button:hover {
+  color: var(--brand);
+  background: #f4f5f1;
+}
+.modeSwitch [aria-current='page'] {
+  color: var(--brand);
+  background: #e7efe7;
+  font-weight: 615;
+}
+.num {
+  font: 650 12px/20px var(--sans);
+  color: #8f431f;
+  background: #fae8d8;
+  min-width: 20px;
+  border-radius: 18px;
+  text-align: center;
+  padding: 0 5px;
+}
+.profile {
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+  margin-right: -10px;
+}
+.profileToggle {
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 10px 5px 5px;
+  margin-right: 0;
+  border-radius: 30px;
+  font-size: 14px;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.profileToggle > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profileToggle img,
+.initialAvatar {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 36%;
+  background: var(--tint);
+  flex-shrink: 0;
+}
+.initialAvatar {
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+}
+.profileToggle svg {
+  color: var(--shade);
+}
+.floater {
+  position: absolute;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  top: calc(100% + 8px);
+  left: 0;
+  padding: 7px;
+  background: white;
+  border: 1px solid #1b3e251c;
+  border-radius: 18px;
+  box-shadow:
+    0 12px 42px #173f2512,
+    0 3px 9px #17291709;
+  width: min(244px, 84vw);
+  max-height: calc(100dvh - var(--top) - 10px);
+  overflow: auto;
+  animation: arrive 0.15s ease-out;
+}
+.floater h4,
+.floater p {
+  font: 530 13px/1.45 var(--sans);
+  margin: 8px 12px;
+  color: var(--shade);
+}
+.floater p {
+  margin-top: 0;
+  font-weight: 400;
+}
+.profileMenu h4 {
+  margin-bottom: 2px;
+  font-weight: 650;
+  font-size: 15px;
+  color: var(--ink);
+}
+.profileMenu,
+.casePicker {
+  left: auto;
+  right: 0;
+}
+.floater hr {
+  margin: 6px 5px;
+  border: 0;
+  border-top: 1px solid #e7ebe5;
+}
+.floater button {
+  width: 100%;
+  min-height: 41px;
+  font-size: 14px;
+  line-height: 1.35;
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 480;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 11px;
+}
+.floater button svg {
+  color: var(--shade);
+}
+.floater button span {
+  flex: 1;
+}
+.floater button span + svg {
+  color: var(--brand);
+}
+.quietWidth {
+  width: min(var(--reading), 100% - 48px);
+  margin-inline: auto;
+}
+.chatScene {
+  min-height: calc(100dvh - var(--top));
+  display: flex;
+}
+.newRoom,
+.emptyQueue {
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0 max(15dvh, 92px);
+}
+.welcomeGroup {
+  text-align: center;
+  animation: arrive 0.36s ease-out;
+}
+.birds {
+  display: block;
+  width: 202px;
+  height: auto;
+  aspect-ratio: 800/356;
+  margin: 0 auto 23px;
+}
+.welcomeGroup h1 {
+  font-size: clamp(38px, 4.2vw, 54px);
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.043em;
+}
+.welcomeGroup em {
+  color: var(--brand);
+  font-weight: 400;
+}
+.emptyQueue .plainAction {
+  margin: 18px auto;
+}
+.composerDock {
+  position: relative;
+  z-index: 6;
+}
+.newRoom .composerDock {
+  margin-top: 30px;
+}
+.askBox {
+  background: #fff;
+  border-radius: 23px;
+  padding: 18px 15px 14px;
+  border: 1px solid #d9ded7;
+  box-shadow:
+    0 6px 23px #193c2d07,
+    0 2px 4px #3a432708;
+  transition:
+    box-shadow 0.18s,
+    border-color 0.18s;
+}
+.askBox:focus-within {
+  border-color: #8ea99b;
+  box-shadow:
+    0 5px 30px #204b360c,
+    0 1px 2px #183e2907;
+}
+.askBox textarea {
+  width: 100%;
+  display: block;
+  resize: none;
+  outline: none;
+  background: none;
+  border: none;
+  padding: 0 7px;
+  font-size: 17px;
+  line-height: 1.55;
+  min-height: 42px;
+  color: var(--ink);
+  scroll-margin-bottom: 70px;
+  font-weight: 400;
+}
+.askBox textarea::placeholder {
+  color: #747e78;
+  opacity: 1;
+}
+.askControls {
+  gap: 6px;
+  margin-top: 13px;
+}
+.addButton {
+  border: 1px solid #e3e7df;
+  width: 35px;
+  height: 35px;
+  color: #37453d;
+}
+.topicButton {
+  font-size: 14px;
+  min-height: 36px;
+  letter-spacing: -0.01em;
+  font-weight: 510;
+  color: var(--shade);
+  padding: 5px 10px;
+  border-radius: 10px;
+  gap: 6px;
+}
+.goButton {
+  height: 40px;
+  width: 40px;
+  background: var(--button);
+  border-radius: 50%;
+  color: white;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.goButton:disabled {
+  opacity: 0.87;
+}
+.goButton:not(:disabled):hover,
+.mainAction:hover {
+  background: #103f30;
+}
+.actionPop,
+.topicsPop {
+  top: auto;
+  bottom: calc(100% + 9px);
+  max-height: min(48dvh, 360px);
+}
+.actionPop {
+  width: min(290px, 82vw);
+}
+.topicsPop {
+  width: min(228px, 70vw);
+}
+.working .roomWrap {
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(32px, 8dvh, 92px);
+}
+.working .composerDock {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 16px 0 max(26px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--paper) 17px);
+}
+.working .askBox textarea {
+  min-height: 35px;
+}
+.working .askControls {
+  margin-top: 8px;
+}
