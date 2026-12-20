@@ -37,6 +37,7 @@ export const photos = sqliteTable('album_photos', {
   created: integer('created').notNull(),
   status: text('status').notNull(),
   storage: text('storage').notNull(),
+  instant: integer('instant').notNull().default(0),
   cover: integer('cover').notNull().default(0),
 }, t => [primaryKey({columns: [t.wedding,t.id]})])
 
@@ -61,4 +62,9 @@ export const albumCouple = sqliteTable('album_couple', {
   wedding: text('wedding').primaryKey().references(() => weddings.id, {onDelete: 'cascade'}),
   bride: text('bride').notNull(),
   groom: text('groom').notNull(),
+})
+
+export const albumSharing = sqliteTable('album_sharing', {
+  wedding: text('wedding').primaryKey().references(() => weddings.id, {onDelete: 'cascade'}),
+  instant: integer('instant').notNull().default(0),
 })

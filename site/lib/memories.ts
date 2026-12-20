@@ -12,6 +12,7 @@ export type Photo = PhotoDetails & {
   sample?: number
 }
 export type Album = {
+  instant?: boolean
   photos: Photo[]
   events: { id: string; name: string; start: string }[]
   couple: string

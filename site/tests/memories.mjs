@@ -155,6 +155,53 @@ try {
   await request(riya, url, { type: 'approve', id }, 403)
   await request(riya, url, { type: 'tag', id, on: true }, 403)
   await request(host, admin + '&preview=riya', { type: 'approve', id }, 403)
+  assert.equal((await request(host, admin)).instant, false)
+  const instant = { type: 'sharing', instant: true }
+  await request(mate, reader, instant, 403)
+  await request(other, admin, instant, 403)
+  const directUpload = () =>
+    riya.request.post(url, {
+      data: file,
+      headers: {
+        'content-type': 'image/jpeg',
+        'x-baraat': '1',
+        'x-photo-sharing': 'instant',
+        'x-photo': encodeURIComponent(
+          JSON.stringify({ event: 'reception', caption: 'Under the stars', bride: false, groom: false }),
+        ),
+      },
+    })
+  const file = await readFile('public/studio/memories/5.jpg')
+  assert.equal((await directUpload()).status(), 409)
+  const switchSharing = a.getByRole('checkbox', { name: /Instant sharing/ })
+  await btn(b, 'Add photos').click()
+  await switchSharing.click()
+  await a.getByText(/New photos go directly/).waitFor()
+  assert.equal((await request(host, admin)).instant, true)
+  assert.equal((await request(outsider, otherUrl)).instant, false)
+  await asset(mate, reader, 404)
+  await b.bringToFront()
+  const refresh = b.waitForResponse(
+    (r) => r.url().includes('/api/guest/memories?') && !r.url().includes('&id='),
+  )
+  await b.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  assert.equal((await (await refresh).json()).instant, true)
+  await btn(form, 'Send for approval').waitFor()
+  await close(b)
+  await btn(b, 'Add photos').click()
+  await btn(form, 'Share photos').waitFor()
+  await close(b)
+  const direct = await directUpload()
+  assert.equal(direct.status(), 201)
+  const shared = await direct.json()
+  assert.equal(shared.status, 'published')
+  assert((await request(mate, reader)).photos.some((p) => p.id === shared.id))
+  assert.equal((await outsider.request.get(otherUrl + '&id=' + shared.id)).status(), 404)
+  await switchSharing.click()
+  await a.getByText(/Review new guest photos/).waitFor()
+  assert.equal((await directUpload()).status(), 409)
+  await request(riya, url, { type: 'delete', id: shared.id })
+  console.log('PASS instant sharing restricted to host, wedding, new uploads and invited guests')
   await a.reload()
   await btn(a, /photo needs your approval/).click()
   await photo(a).click()

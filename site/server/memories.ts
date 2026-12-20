@@ -35,6 +35,7 @@ const displayName = z
   .max(60)
   .regex(/^[\p{L}\p{M} .’'-]*$/u)
 const action = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('sharing'), instant: z.boolean() }).strict(),
   z.object({ type: z.literal('couple'), bride: displayName, groom: displayName }).strict(),
   z.object({ type: z.enum(['approve', 'cover', 'delete']), id: z.string() }).strict(),
   z.object({ type: z.enum(['like', 'tag']), id: z.string(), on: z.boolean() }).strict(),
@@ -58,6 +59,13 @@ const prepare = (sql: string, ...params: unknown[]) =>
   db()
     .prepare(sql)
     .bind(...params)
+// A guest must opt in at upload time and the host must still allow it at publication.
+// Changes to the album policy never publish an existing private submission.
+const instantForWedding = 'EXISTS (SELECT 1 FROM album_sharing WHERE wedding=? AND instant=1)'
+const publishPhoto = `UPDATE album_photos SET status=CASE
+  WHEN owner LIKE 'h:%' OR (instant=1 AND ${instantForWedding}) THEN 'published'
+  ELSE 'pending' END WHERE wedding=? AND id=? AND status='processing' AND `
+
 const example = [
   ['Golden hour', 1, 1, 'ceremony'],
   ['Mira at the jharokha', 1, 0, 'ceremony'],
@@ -225,15 +233,19 @@ export async function memories(req: Request, scope: 'host' | 'guest') {
         const r = await store()?.send(p.id, 'thumb', 'GET')
         if (r) await r.body?.cancel()
         if (!r?.ok && Date.now() - p.created < 300000) continue
-        const status = r?.ok ? (p.owner.startsWith('h:') ? 'published' : 'pending') : 'failed'
-        const changed = await prepare(
-          "UPDATE album_photos SET status=? WHERE wedding=? AND id=? AND status='processing' AND " + guard,
-          status,
-          w.id,
-          p.id,
-          ...bind(),
-        ).run()
-        if (changed.meta.changes) p.status = status
+        const changed = r?.ok
+          ? await prepare(publishPhoto + guard + ' RETURNING status', w.id, w.id, p.id, ...bind()).first<
+              Entry['status']
+            >('status')
+          : await prepare(
+              "UPDATE album_photos SET status='failed' WHERE wedding=? AND id=? AND status='processing' AND " +
+                guard +
+                ' RETURNING status',
+              w.id,
+              p.id,
+              ...bind(),
+            ).first<Entry['status']>('status')
+        if (changed) p.status = changed
       }
       const marks = (await prepare('SELECT * FROM album_marks WHERE wedding=?', w.id).all<Mark>()).results
       const guests = new Map(w.guests.map((g) => ['g:' + g.id, g]))
@@ -268,6 +280,9 @@ export async function memories(req: Request, scope: 'host' | 'guest') {
         NonNullable<Album['roles']>
       >()
       const album: Album = {
+        instant: !!(await prepare('SELECT ' + instantForWedding + ' AS enabled', w.id).first<number>(
+          'enabled',
+        )),
         photos,
         events: events.map(({ id, name, start }) => ({ id, name, start })),
         couple: w.couple,
@@ -291,10 +306,12 @@ export async function memories(req: Request, scope: 'host' | 'guest') {
       if (!bytes || bytes[0] !== 255 || bytes[1] !== 216) return error('Choose a smaller, valid photograph.')
       const s3 = store(),
         id = s3?.slot || crypto.randomUUID()
+      const instant = Number(!host && req.headers.get('x-photo-sharing') === 'instant')
       const limit = host ? 120 : 20
       const inserted = await prepare(
-        `INSERT OR IGNORE INTO album_photos (wedding,id,owner,event,caption,bride,groom,created,status,storage)
-    SELECT ?,?,?,?,?,?,?,?,'processing',? WHERE ${guard}
+        `INSERT OR IGNORE INTO album_photos (wedding,id,owner,event,caption,bride,groom,created,status,storage,instant)
+    SELECT ?,?,?,?,?,?,?,?,'processing',?,? WHERE ${guard}
+    AND (?=0 OR ${instantForWedding})
     AND (SELECT COUNT(*) FROM album_photos WHERE wedding=? AND storage!='sample')<120
     AND (SELECT COUNT(*) FROM album_photos WHERE wedding=? AND owner=? AND storage!='sample')<?`,
         w.id,
@@ -306,14 +323,17 @@ export async function memories(req: Request, scope: 'host' | 'guest') {
         +metadata.groom,
         Date.now(),
         s3 ? 's3' : 'local',
+        instant,
         ...bind(),
+        instant,
+        w.id,
         w.id,
         w.id,
         actor,
         limit,
       ).run()
       if (!inserted.meta.changes)
-        return error('The upload limit was reached or the invitation changed. Refresh the album.', 409)
+        return error('Upload limit reached or sharing settings changed. Refresh the album.', 409)
       const remove = () =>
         prepare("DELETE FROM album_photos WHERE wedding=? AND id=? AND status='processing'", w.id, id).run()
       if (s3) {
@@ -333,24 +353,20 @@ export async function memories(req: Request, scope: 'host' | 'guest') {
         await remove()
         return error('The photo could not be read. Choose a different photo.')
       }
-      const status = host ? 'published' : 'pending'
+      let status: string
       try {
         const results = await db().batch([
           ...(['thumb', 'full'] as const).map((k) =>
             prepare('INSERT INTO album_images VALUES(?,?,?,?)', w.id, id, k, images[k].buffer),
           ),
-          prepare(
-            "UPDATE album_photos SET status=? WHERE wedding=? AND id=? AND status='processing' AND " + guard,
-            status,
-            w.id,
-            id,
-            ...bind(),
-          ),
+          prepare(publishPhoto + guard + ' RETURNING status', w.id, w.id, id, ...bind()),
         ])
-        if (!results[2].meta.changes) {
+        const published = results[2].results[0] as { status: string } | undefined
+        if (!published) {
           await remove()
           return denied()
         }
+        status = published.status
       } catch {
         await remove()
         return error('Could not save this photo. Try a smaller image.', 503)
@@ -363,6 +379,18 @@ export async function memories(req: Request, scope: 'host' | 'guest') {
       input = action.parse(JSON.parse(new TextDecoder().decode((await body(req, 4096)) || new Uint8Array())))
     } catch {
       return error('Invalid album request.')
+    }
+    if (input.type === 'sharing') {
+      if (!host) return denied()
+      const saved = await prepare(
+        'INSERT INTO album_sharing(wedding,instant) SELECT ?,? WHERE ' +
+          guard +
+          ' ON CONFLICT(wedding) DO UPDATE SET instant=excluded.instant',
+        w.id,
+        +input.instant,
+        ...bind(),
+      ).run()
+      return saved.meta.changes ? json({ ok: true }) : denied()
     }
     if (input.type === 'couple') {
       if (!host) return denied()

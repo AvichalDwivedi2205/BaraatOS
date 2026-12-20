@@ -836,3 +836,16 @@
     padding-bottom: 16px;
   }
 }
+
+.sharing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: #55685d;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.sharing strong { display: block; color: #163f34; font-size: 15px; }
+.sharing input { accent-color: #175341; width: 18px; height: 18px; flex-shrink: 0; }

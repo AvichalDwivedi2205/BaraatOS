@@ -135,6 +135,7 @@ export default function Memories({ wedding, invitationKey, preview, guestId, off
     [person, pickPerson] = useState('')
   const [focus, open] = useState(''),
     [composer, compose] = useState(''),
+    [directAtOpen, setDirectAtOpen] = useState(false),
     [confirm, ask] = useState(false)
   const [draft, edit] = useState<PhotoDetails>(blank),
     [files, select] = useState<File[]>([])
@@ -239,7 +240,10 @@ export default function Memories({ wedding, invitationKey, preview, guestId, off
     open(photos[(current + d + photos.length) % photos.length].id)
     fail('')
   }
+  // A refresh must not silently widen the audience of a draft opened for review.
+  const instant = directAtOpen && album.instant === true && !host
   const launch = (p?: Photo) => {
+    setDirectAtOpen(album.instant === true)
     fail('')
     say('')
     ask(false)
@@ -307,6 +311,7 @@ export default function Memories({ wedding, invitationKey, preview, guestId, off
             method: 'POST',
             headers: {
               'content-type': 'image/jpeg',
+              ...(instant ? { 'x-photo-sharing': 'instant' } : {}),
               'x-photo': encodeURIComponent(JSON.stringify(draft)),
               'x-baraat': '1',
             },
@@ -323,9 +328,11 @@ export default function Memories({ wedding, invitationKey, preview, guestId, off
         sort('newest')
         if (!host) show('mine')
         say(
-          host
-            ? 'Upload received. Photos appear once processed.'
-            : 'Your upload is private until the organizer approves it.',
+          instant
+            ? 'Photos are shared with guests at this event once processed.'
+            : host
+              ? 'Upload received. Photos appear once processed.'
+              : 'Your upload is private until the organizer approves it.',
         )
       } finally {
         await load()
@@ -430,6 +437,25 @@ export default function Memories({ wedding, invitationKey, preview, guestId, off
           </div>
         )}
       </div>
+      {host && (
+        <label className={s.sharing}>
+          <input
+            type="checkbox"
+            checked={!!album.instant}
+            disabled={!!busy}
+            onChange={(e) => {
+              const instant = e.currentTarget.checked
+              void change('Saving…', () => post({ type: 'sharing', instant }))
+            }}
+          />
+          <span>
+            <strong>Instant sharing</strong>
+            {album.instant
+              ? 'New photos go directly to guests invited to the event.'
+              : 'Review new guest photos before sharing them.'}
+          </span>
+        </label>
+      )}
       {host && pending.length > 0 && (
         <button
           className={s.review}
@@ -725,14 +751,20 @@ export default function Memories({ wedding, invitationKey, preview, guestId, off
             </fieldset>
             <p>
               <LockKeyhole size={13} />{' '}
-              {host
+              {host || instant
                 ? 'Visible to guests invited to this event.'
                 : 'Only guests invited to this event can see approved photos.'}{' '}
               Share with permission. Location data is removed.
             </p>
             {message}
             <button disabled={!!busy || (composer === 'add' && !files.length)} className={s.primary}>
-              {composer === 'add' ? (host ? 'Publish photos' : 'Send for approval') : 'Save details'}
+              {composer === 'add'
+                ? host
+                  ? 'Publish photos'
+                  : instant
+                    ? 'Share photos'
+                    : 'Send for approval'
+                : 'Save details'}
             </button>
           </form>
         </Dialog>
