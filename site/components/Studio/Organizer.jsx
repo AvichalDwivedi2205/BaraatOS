@@ -38,6 +38,454 @@ export const rsvpText = {
   pending: 'Awaiting reply',
   unsure: 'Not sure yet',
 }
+export function Organizer() {
+  const {
+    page,
+    w,
+    go,
+    showRooms,
+    setWho,
+    from,
+    g,
+    ev,
+    item,
+    act,
+    run,
+    p,
+    tr,
+    active,
+    busy,
+    offline,
+    hall,
+    event,
+    cash,
+  } = useDesk()
+  const selected = by(w.halls, item) || hall(ev.hallId)
+  const editEvent = by(w.events, item) || ev
+  const done = () => go('home')
+  const save = (a) =>
+    run(a, { guest: 'people', event: 'schedule', seat: 'seats', hall: 'halls', hallIncident: 'home' }[a.type])
+  const plan = (hallId) =>
+    run({
+      type: 'plan',
+      eventId: ev.id,
+      hallId,
+      indoor: false,
+      limit: w.limit,
+      guided: true,
+      reason: 'Venue & seating review',
+    })
+  const side = null
+  const two = (contents, right = side, cls = '') => (
+    <div className={'two ' + (right ? '' : 'single ') + cls}>
+      <div>{contents}</div>
+      {right}
+    </div>
+  )
+  const frame = (child, title = guides[page], back = 'home', sub, action) => (
+    <>
+      <Title title={title} back={back} action={action} sub={sub} />
+      {child}
+    </>
+  )
+  const pad = (children, title, back, sub, action) =>
+    frame(two(<Panel>{children}</Panel>), title, back, sub, action)
+  let body
+  switch (page) {
+    case 'create':
+    case 'settings':
+      body = pad(
+        <>
+          {page === 'settings' && (
+            <Summary
+              items={[
+                ['Budget', money(w.budget)],
+                ['Committed', money(w.committed)],
+                ['Available', money(cash)],
+                ['Per change', money(w.limit)],
+              ]}
+            />
+          )}
+          <WeddingForm w={page === 'settings' ? w : undefined} act={act} done={done} busy={busy} />
+          {page === 'settings' && <Organizers />}
+        </>,
+        undefined,
+        page === 'settings' ? 'home' : 'weddings',
+        null,
+        page === 'settings' ? (
+          <Btn secondary to="weddings">
+            Switch wedding
+          </Btn>
+        ) : null,
+      )
+      break
+    case 'more':
+      body = frame(
+        <div className="groups">
+          <Panel title="Plan">
+            <MenuList keys={['home', 'schedule', 'plan', 'review', 'ask']} />
+          </Panel>
+          <Panel title="Guests">
+            <MenuList keys={['people', 'transport', 'travel', 'pass', 'today']} />
+          </Panel>
+          <Panel title="Venue">
+            <MenuList keys={['halls', 'seats', 'qr', 'history']} />
+          </Panel>
+          <Panel title="Workspace">
+            <MenuList keys={['weddings', 'settings', 'clock', 'index']} />
+          </Panel>
+        </div>,
+      )
+      break
+    case 'clock':
+      body = pad(
+        <>
+          <p>
+            {w.demo
+              ? 'Simulate a disruption. No money moves and no one is contacted.'
+              : 'The rehearsal clock is available on sample weddings.'}
+          </p>
+          {w.demo && (
+            <>
+              <Line
+                icon={<CloudRain />}
+                main="Rain forecast"
+                detail="Compare indoor reception venues"
+                onClick={() => run(indoorPlan(w, 'Rain forecast'), 'pending')}
+              />
+              <Line
+                icon={<CloudSnow />}
+                main="Cold wave"
+                detail="Compare indoor reception venues"
+                onClick={() => run(indoorPlan(w, 'Cold wave forecast'), 'pending')}
+              />
+              {by(w.guests, disruption.guestId)?.ride?.pickup &&
+                by(w.guests, disruption.guestId)?.ride?.arrival && (
+                  <Line
+                    icon={<TrainFront />}
+                    main="Train 45 minutes late"
+                    detail={
+                      'Cancel ' +
+                      by(w.guests, disruption.guestId).name.split(' ')[0] +
+                      '’s cab and compare replacements'
+                    }
+                    onClick={() => run(disruption, 'pending')}
+                  />
+                )}
+              <form
+                className="fields space"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  run({ type: 'clock', now: e.currentTarget.elements.stamp.value }, 'home')
+                }}
+              >
+                <label>
+                  Local time · IST
+                  <input type="datetime-local" name="stamp" defaultValue={local(w.now)} required />
+                </label>
+                <button className="btn secondary">Set time</button>
+              </form>
+            </>
+          )}
+          <Line
+            icon={<RotateCcw />}
+            main="Sample scenarios"
+            detail="Explore or reset sample weddings"
+            onClick={() => go('sample')}
+          />
+        </>,
+      )
+      break
+    case 'plan':
+      body = pad(
+        <form
+          className="fields"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const f = new FormData(e.currentTarget)
+            run({
+              type: 'plan',
+              eventId: f.get('event'),
+              limit: Math.round(+f.get('cap') * 100),
+              indoor: f.has('inside'),
+              reason: 'Compare venues',
+            })
+          }}
+        >
+          <label>
+            Event
+            <select name="event" defaultValue={p?.eventId || ev.id}>
+              {w.events.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name} · {clockText(e.start)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Maximum extra spend (₹)
+            <input type="number" required min="0" name="cap" defaultValue={(p?.limit ?? w.limit) / 100} />
+          </label>
+          <label className="tick">
+            <input type="checkbox" name="inside" defaultChecked={p?.indoor ?? true} />
+            Indoor halls only
+          </label>
+          <p>We’ll check the space, timings and guest needs. Nothing changes until you approve.</p>
+          <button className="btn">Compare venues</button>
+        </form>,
+      )
+      break
+    case 'review':
+      body = p ? (
+        <Review />
+      ) : (
+        pad(
+          <>
+            <p>There’s no current venue proposal. Compare available halls to start a fresh review.</p>
+            <Btn to="plan" />
+          </>,
+        )
+      )
+      break
+    case 'receipt':
+    case 'history':
+      body = <HistoryPage />
+      break
+    case 'schedule':
+      body = frame(
+        two(
+          <Panel title={day(w.date)} action={<Clock />}>
+            {[...w.events]
+              .sort((a, b) => a.start.localeCompare(b.start))
+              .map((e) => (
+                <Line
+                  key={e.id}
+                  icon={<time>{clockText(e.start)}</time>}
+                  main={e.name}
+                  detail={
+                    (e.venuePending ? 'Venue pending' : hallName(hall(e.hallId))) +
+                    ' · Ends ' +
+                    clockText(e.end)
+                  }
+                  end={e.seated ? 'Assigned seats' : 'Open seating'}
+                  onClick={() => {
+                    event(e.id)
+                    go('event', e.id)
+                  }}
+                />
+              ))}
+            <div className="inline space">
+              <Btn to="plan" secondary>
+                Plan a venue change
+              </Btn>
+            </div>
+          </Panel>,
+        ),
+        undefined,
+        undefined,
+        w.venue + ' · Times in IST',
+        <Btn to="event" id="new">
+          <Plus size={18} />
+          Add event
+        </Btn>,
+      )
+      break
+    case 'event':
+      body = pad(
+        <EventEdit w={w} ev={item === 'new' ? undefined : editEvent} save={save} busy={busy} />,
+        item === 'new' ? 'Add event' : editEvent.name,
+        'schedule',
+      )
+      break
+    case 'people':
+      body = frame(
+        <>
+          <GuestViews />
+          {showRooms ? <RoomRegister /> : <Directory />}
+        </>,
+        undefined,
+        'home',
+        w.guests.length +
+          ' invited · ' +
+          w.guests.filter((x) => x.rsvp === 'attending').length +
+          ' attending',
+        showRooms ? (
+          <AssignRoom />
+        ) : (
+          <Btn to="edit" id="new">
+            <UserPlus size={18} />
+            Add guest
+          </Btn>
+        ),
+      )
+      break
+    case 'lodging':
+      body = g
+        ? frame(
+            two(
+              <Panel>
+                <StayEditor g={g} />
+              </Panel>,
+              <GuestAside g={g} hideStay />,
+            ),
+            g.name,
+            'people',
+            'Hotel stay',
+          )
+        : pad(<Btn to="people">Add a guest first</Btn>)
+      break
+    case 'transport':
+    case 'edit': {
+      const guest = item === 'new' ? undefined : g
+      body = frame(
+        two(
+          <Panel>
+            <GuestEdit w={w} g={guest} ride={page === 'transport'} save={save} busy={busy} />
+          </Panel>,
+          guest ? <GuestAside g={guest} /> : side,
+        ),
+        !guest ? 'Add guest' : page === 'edit' ? guest.name : 'Pickup & stay',
+        'people',
+        guest?.family ? guest.family + ' family' : null,
+        guest ? (
+          <Btn to="pass" id={guest.id} secondary>
+            <Mail size={17} />
+            Invitation
+          </Btn>
+        ) : null,
+      )
+      break
+    }
+    case 'pass':
+      body = g ? (
+        <InviteAccess key={g.id}>
+          <GuestAside g={g} />
+        </InviteAccess>
+      ) : (
+        pad(<Btn to="people">Add a guest first</Btn>)
+      )
+      break
+    case 'travel':
+      body = (
+        <Travel
+          initialKind={
+            from === 'pending' && active?.kind === 'trip' && active.g.id === item ? active.p.kind : undefined
+          }
+          w={w}
+          initial={item || tr?.guestId || g?.id}
+          compare={from === 'pending'}
+          onGuest={setWho}
+          act={act}
+          busy={busy}
+          offline={offline}
+          close={done}
+          editGuest={(id, hotel) => go(hotel ? 'lodging' : 'transport', id)}
+          simulate={() => go('clock')}
+        />
+      )
+      break
+    case 'halls':
+      body = frame(
+        two(
+          <Panel>
+            <EventTabs />
+            {w.halls.map((h) => (
+              <Line
+                main={h.name + (h.id === ev.hallId ? (ev.venuePending ? ' · Cancelled' : ' · Current') : '')}
+                key={h.id}
+                detail={
+                  (floorName(h.floor) || (h.indoor ? 'Indoor' : 'Outdoor')) +
+                  ' · ' +
+                  h.capacity +
+                  ' places · ' +
+                  h.accessible +
+                  ' step-free'
+                }
+                end={money(h.cost)}
+                onClick={() => go('hall', h.id)}
+              />
+            ))}
+            <div className="inline space">
+              <Btn click={() => plan()}>Compare all</Btn>
+              <Btn secondary to="qr">
+                <QrCode size={17} />
+                Landmark signs
+              </Btn>
+            </div>
+          </Panel>,
+          <Panel cls="venuePreview">
+            <VenueArt x={w} cls="venueDetail" />
+            <h2>{w.venue}</h2>
+            <p>{w.address}</p>
+            <Btn secondary to="seats">
+              See seating
+            </Btn>
+          </Panel>,
+        ),
+        'Venues',
+        'home',
+        'Quotes for ' + ev.name.toLowerCase(),
+        <Btn to="hall" id="new">
+          <Plus size={18} />
+          Add hall
+        </Btn>,
+      )
+      break
+    case 'hall':
+      body = pad(
+        <HallEdit
+          w={w}
+          h={item === 'new' ? undefined : selected}
+          ev={ev}
+          save={save}
+          busy={busy}
+          plan={plan}
+        />,
+        item === 'new' ? 'Add hall' : selected.name,
+        'halls',
+      )
+      break
+    case 'qr':
+      body = pad(<QR w={w} />, 'Landmark signs', 'halls')
+      break
+    case 'seats':
+      body = frame(
+        <>
+          <EventTabs />
+          {ev.seated ? (
+            <Directory key={ev.id} seat />
+          ) : (
+            <Panel>
+              <p>
+                Open seating at {hallName(hall(ev.hallId))}. Choose assigned seating in the event details to
+                place guests at tables.
+              </p>
+            </Panel>
+          )}
+        </>,
+        undefined,
+        'home',
+        hallName(hall(ev.hallId)) +
+          ' · ' +
+          w.assignments.filter((a) => a.eventId === ev.id).length +
+          ' assigned',
+        ev.seated ? (
+          <Btn click={() => plan(ev.hallId)}>Propose seating</Btn>
+        ) : (
+          <Btn to="event" id={ev.id}>
+            Edit open seating
+          </Btn>
+        ),
+      )
+      break
+    case 'chair':
+      body = g
+        ? pad(<Chair w={w} g={g} ev={ev} hall={hall(ev.hallId)} save={save} busy={busy} />, g.name, 'seats')
+        : pad(<Btn to="people" />)
+      break
+  }
+  return <div className="wrap inner">{body}</div>
+}
 export function ContextCard() {
   const { w, go, cash, r } = useDesk()
   return (
