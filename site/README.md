@@ -32,6 +32,20 @@ Live mode uses a redacted question and optionally a previous question. Free text
 
 Try **Travel & stays** for other guests and train or hotel quotes. In the separate **Two decisions** scenario, choose **Try alternatives if declined** and set **Booking details → Provider response → First choice declines**. A backup is attempted only when explicitly allowed and still feasible. Use **Guests → Rooms** for stays and **Budget → Organizers** for assignment controls on a selected wedding. The organizer menu can copy a user ID. Only the owner can change assignments.
 
+## Rehearse the seating changes
+
+After the ride approval in step 5, open [Reception relationships](http://127.0.0.1:5249/organizer?wedding=mira&screen=seats&event=reception&view=rules). Try each request in **Ask for a seating change** and select **Preview**.
+
+1. Keep the Bose and Kapur families at least 8 m apart.
+2. Seat Diya Mehta next to caregiver Neha Mehta.
+3. Bring the Shah family close to the stage.
+
+Select a rule to highlight the tables. Edit with the pencil and preview again. Separation is measured between table centres. A 100 m minimum blocks approval in this room. Change it to 8 m and the closest tables are 12.5 m apart. Same-table groups, separation and caregiver adjacency are mandatory. Near-stage and nearby requests are preferences. The organizer can inspect trade-offs before approving. Requests are scoped to one event and only structured rules are saved.
+
+Choose **Approve seating**. Reopen **Pending** and review Amber Hall on the new plan before approving the move. In this variant Riya gets Table 2, Seat 5. Select **My seat** on her invitation. Tap the chairs or use arrow keys to inspect the immediate neighbours. Only people who opted in for this event are named. Each guest controls **Show my name to my table**. The published seating, invitation and name-sharing checks run on the server.
+
+Use `npm run test:monsoon` against a built Studio rehearsal for the organizer, two guests and an unrelated organizer. It uses local Chrome and isolated fictional identities. Set STUDIO_PORT when using a different launcher port. The [alert runbook](../planner/aws/disruptions/README.md) covers local replay and the verified AWS transport.
+
 ## Scope and checks
 
 The app uses D1, versioned writes, guest session cookies and the AWS Strands TypeScript SDK. It independently verifies planning outcomes and rechecks outstanding decisions after changes. Real reservation providers, train status, weather, outbound messaging and payments are simulated. Directions use modeled venue layouts and public landmarks. Test actual venues and accessibility before operational use.

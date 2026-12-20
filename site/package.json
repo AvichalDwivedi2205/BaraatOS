@@ -16,6 +16,7 @@
     "test:access": "node --test tests/access.mjs",
     "test:flow": "node tests/studio-flow.mjs",
     "test:studio": "node tests/studio-launch.mjs && node tests/studio-flow.mjs && node tests/studio-travel.mjs",
+    "test:monsoon": "node tests/monsoon.mjs",
     "test:latency": "node tests/trial-studio.mjs",
     "studio": "node scripts/studio-local.mjs",
     "check": "tsc --noEmit",
