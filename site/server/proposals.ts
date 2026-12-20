@@ -41,7 +41,7 @@ function validateResult(w: Wedding, external: Expanded) {
     list(external.evidence) && external.evidence.length > 0 && list(external.warnings) && Array.isArray(external.assignments) &&
     (external.revision === undefined || external.revision === w.revision) &&
     (external.hallId || !external.assignments.length) &&
-    (external.status === undefined || (external.hallId ? external.status === 'feasible' : ['blocked', 'timeout'].includes(external.status))),
+    (external.status === undefined || (external.hallId ? external.status === 'feasible' : ['blocked', 'timeout', 'unavailable'].includes(external.status))),
     'The planner returned an incomplete or outdated result. Retry or use guided planning.')
 }
 
@@ -121,12 +121,13 @@ export function propose(w: Wedding, action: Request, external?: Expanded) {
     warnings.unshift('The solver timed out. Retry before ruling out a venue.')
     suggestedLimit = undefined
   }
+  if (external?.status === 'unavailable') suggestedLimit = undefined
   const pickups = attendeesNow.filter(g => g.ride?.pickup).length
   const p: Proposal = {
-    id: newId('proposal'), eventId: event.id, at: at(w), revision: w.revision, reason, indoor, limit,
+    id: newId('proposal'), request: {hallId: action.hallId, guided: !!action.guided}, eventId: event.id, at: at(w), revision: w.revision, reason, indoor, limit,
     deadline: shift(event.start, -60), affected: attendeesNow.length, hallId: best?.hall.id || null,
     assignments: best?.assignments ?? [], options, cost: best?.cost || 0, checks,
-    status: best ? 'pending' : external?.status === 'timeout' ? 'failed' : 'blocked', mode: external?.mode || 'Demo planner', warnings,
+    status: best ? 'pending' : external?.status === 'timeout' || external?.status === 'unavailable' ? 'failed' : 'blocked', mode: external?.mode || 'Demo planner', warnings,
     suggestedLimit: best ? undefined : suggestedLimit,
     evidence: external?.evidence || [
       `Inventory · ${options.length} halls checked against revision ${w.revision}`,
