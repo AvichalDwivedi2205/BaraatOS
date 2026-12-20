@@ -1,9 +1,17 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import './globals.css'
 export const metadata: Metadata = {
-  title:'BaraatOS · The wedding desk',description:'One wedding plan, from the first pickup to the last seat.',
-  referrer:'no-referrer', robots:{index:false,follow:false}, icons:{icon:'/favicon.svg'}
+  title: 'BaraatOS · Wedding studio',
+  description: 'One wedding plan, from the first pickup to the last seat.',
+  referrer: 'no-referrer',
+  robots: { index: false, follow: false },
+  icons: { icon: '/favicon.svg' },
 }
-export default function Layout({children}:{children:React.ReactNode}){
-  return <html lang="en-IN"><body>{children}</body></html>
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en-IN" data-v="D">
+      <body>{children}</body>
+    </html>
+  )
 }

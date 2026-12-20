@@ -9,18 +9,22 @@ export function usePlan(role:'host'|'guest'){
   const [offline,setOffline]=useState(false),[busy,setBusy]=useState(false),[lastSync,sync]=useState('')
   const [error,fail]=useState(''),[message,notify]=useState(''),[loaded,ready]=useState(false)
   const latest=useRef<Data>({version:0}),request=useRef(0),working=useRef(false),started=useRef(false)
+  const invitation=useRef('')
+  const exchangeKey=useRef<string|null>(null)
+  const lastRead=useRef(0)
   const read=useCallback(async(path:string,post?:unknown)=>{
     const res=await fetch(url+path,{cache:'no-store',...(post?{method:'POST',headers:{'Content-Type':'application/json','X-Baraat':'1'},body:JSON.stringify(post)}:{})})
     if(!res.ok){
       const payload=await res.json().catch(()=>({})) as {error?:string}
       throw new RequestError(payload.error||'Unable to sync. Please try again.',res.status)
     }
+    if(res.headers.has('X-Invitation-Key'))exchangeKey.current=res.headers.get('X-Invitation-Key')
     return await res.json() as Data
   },[url])
   const accept=useCallback((d:Data)=>{
     if(!d.unchanged){
       const next={...d,list:d.list||latest.current.list}
-      latest.current=next;setData(next)
+      latest.current=next;lastRead.current=Date.now();setData(next)
     }
     fail('');ready(true);setOffline(false)
     sync(new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}))
@@ -31,13 +35,23 @@ export function usePlan(role:'host'|'guest'){
     const prev=latest.current
     const query=new URLSearchParams()
     if(role==='host'&&(id||prev.wedding))query.set('id',id||prev.wedding!.id)
-    if(!id&&!force&&prev.version)query.set('since',String(prev.version))
+    // Live itineraries advance even when the booking version stays unchanged.
+    const clockDue=prev.view&&!prev.view.demo&&Date.now()-lastRead.current>=60000
+    if(!id&&!force&&!clockDue&&prev.version)query.set('since',String(prev.version))
     try{
+      if(invitation.current){
+        await read('',{token:invitation.current})
+        invitation.current=''
+      }
+      const key=prev.view?.invitationKey||exchangeKey.current
+      if(role==='guest'&&key)query.set('invitationKey',key)
       const d=await read('?'+query)
       if(ticket===request.current)accept(d)
     }catch(e){
       if(ticket!==request.current)return
-      if(e instanceof RequestError&&e.code===401){fail(e.message);setData({version:0});latest.current={version:0};return}
+      if(e instanceof RequestError&&e.code===401){
+        invitation.current='';setOffline(false);fail(e.message);setData({version:0});latest.current={version:0};return
+      }
       setOffline(true)
       if(!prev.version)fail(e instanceof RequestError?e.message:'Could not connect. Check your connection and try again.')
     }
@@ -45,11 +59,10 @@ export function usePlan(role:'host'|'guest'){
   useEffect(()=>{
     if(started.current)return
     started.current=true
-    const token=role==='guest'?location.hash.slice(1):''
-    if(token)history.replaceState(null,'',location.pathname)
-    const session=token?read('',{token}):Promise.resolve()
-    void session.then(()=>refresh(),()=>fail('This invitation is unavailable or has expired. Ask your host for a new link.'))
-  },[read,refresh,role])
+    invitation.current=role==='guest'&&location.hash!=='#main'?location.hash.slice(1):''
+    if(invitation.current)history.replaceState(null,'',location.pathname)
+    void refresh()
+  },[refresh,role])
   useEffect(()=>{
     if(!loaded||error)return
     const poll=()=>{if(document.visibilityState==='visible'&&latest.current.version)void refresh()}
@@ -65,7 +78,7 @@ export function usePlan(role:'host'|'guest'){
     working.current=true;setBusy(true);++request.current
     const prev=latest.current
     try{
-      const d=await read('',{action,wedding:prev.wedding?.id,version:prev.version})
+      const d=await read('',{action,wedding:prev.wedding?.id,version:prev.version,invitationKey:prev.view?.invitationKey})
       accept(d)
       if(d.result?.message&&action.type!=='command')notify(d.result.message)
       return d.result||{}
@@ -73,7 +86,7 @@ export function usePlan(role:'host'|'guest'){
       const msg=e instanceof RequestError?e.message:'Connection lost. Check the latest plan before retrying.'
       if(!(e instanceof RequestError))setOffline(true)
       if(e instanceof RequestError&&e.code===409){working.current=false;await refresh(undefined,true)}
-      if(e instanceof RequestError&&e.code===401)fail(msg)
+      if(e instanceof RequestError&&e.code===401){setOffline(false);fail(msg);setData({version:0});latest.current={version:0}}
       notify(msg);throw new Error(msg)
     }finally{working.current=false;setBusy(false)}
   },[accept,read,refresh])
