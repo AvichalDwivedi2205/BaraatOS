@@ -1,5 +1,25 @@
 # BaraatOS verification
 
+## Public demo on 20 December 2026
+
+The [public app](https://baraatos-jaipur.avichaldwivedi2005.chatgpt.site/) runs on ChatGPT Sites. Version 5 used the same site files as [8071ae1](https://github.com/AvichalDwivedi2205/BaraatOS/commit/8071ae1e7f7e656cfdccda912717f51bc3d49dc3). The Worker uses TypeScript Strands graphs and D1. The public demo uses simulated travel and weather events, built-in question handling and D1 photo storage. The optional model service and temporary AWS cloud resources were offline during these checks.
+
+Fresh Chrome sessions opened both homepage buttons without credentials. In two tabs of the same browser, the organizer approved Pink City Rides for ₹300 and had ₹38,000 left. Riya’s invitation updated, and her Hinglish question returned Gate 2 at 4:20 pm. A different browser could not read the first visitor’s weddings or photos.
+
+| Check | Result |
+| --- | --- |
+| [Demo access and album](site/tests/demo.mjs) | Four weddings, two pending proposals for Mira and Arjun and no initial charge. A guest shared a sample JPEG, the organizer retrieved and deleted it, and revoking the invitation ended guest access. |
+| [Rain scenario](site/tests/monsoon.mjs) | Rejected an impossible seating rule. After two approvals, all 120 guests had distinct seats in Amber Hall, four retained step-free seats and the other weddings were unchanged. Riya could see only her own table. Withdrawing consent hid the neighbour’s name. |
+| Local release checks | Production build, type check, all 94 unit tests and the album and rain browser suites passed. Lint reported nine image and three full-page navigation warnings, with no errors. |
+
+To repeat the hosted checks, install the [site dependencies](site/README.md#start-a-rehearsal) and Chrome. From `site`, run the following commands. They create temporary demo sessions with fictional data.
+
+```sh
+export BARAATOS_DEMO_URL=https://baraatos-jaipur.avichaldwivedi2005.chatgpt.site
+node tests/demo.mjs
+npm run test:monsoon
+```
+
 ## 20 December 2026
 
 The Worker and Strands graphs ran locally. The [Sydney relay](planner/aws/disruptions/README.md) used live AWS APIs and simulated alerts. The [three-event test](evidence/monsoon/alerts.json) left two Pending decisions, three other wedding versions unchanged and the full balance untouched. In a second test [SQS delivered the same message twice](evidence/monsoon/redelivery.json). The [app](evidence/monsoon/pending.png) and CloudWatch show incident cbbbfccf. Only the first delivery created a decision. All temporary resources were removed.

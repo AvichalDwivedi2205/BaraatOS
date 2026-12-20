@@ -1,0 +1,262 @@
+1
+00:00:00,520 --> 00:00:02,500
+It's three o'clock in Jaipur.
+
+2
+00:00:02,520 --> 00:00:05,510
+Avichal's looking after
+four weddings today.
+
+3
+00:00:05,530 --> 00:00:07,830
+He opens BaraatOS and asks,
+
+4
+00:00:07,850 --> 00:00:09,510
+“What needs my attention?”
+
+5
+00:00:10,810 --> 00:00:13,490
+Three decisions across three weddings.
+
+6
+00:00:13,510 --> 00:00:17,134
+He opens Pending and picks Mira and Arjun.
+
+7
+00:00:17,260 --> 00:00:19,682
+Riya Shah's taking the Jaipur Express.
+
+8
+00:00:19,702 --> 00:00:20,861
+Her cab's booked.
+
+9
+00:00:20,881 --> 00:00:22,771
+She's in Room 204.
+
+10
+00:00:24,180 --> 00:00:27,440
+Ceremony at five. Dinner at seven.
+
+11
+00:00:27,460 --> 00:00:29,760
+120 guests.
+
+12
+00:00:30,730 --> 00:00:34,744
+Then Riya's train runs 45 minutes late.
+
+13
+00:00:34,764 --> 00:00:36,001
+She'll miss her pickup,
+
+14
+00:00:36,021 --> 00:00:38,270
+so her cab's been cancelled.
+
+15
+00:00:38,290 --> 00:00:40,761
+She's now due at 4:05.
+
+16
+00:00:42,420 --> 00:00:46,111
+That gives her 55 minutes
+to reach the ceremony.
+
+17
+00:00:46,131 --> 00:00:48,338
+And rain's forecast for seven,
+
+18
+00:00:48,358 --> 00:00:50,632
+just as dinner starts on the lawn.
+
+19
+00:00:51,450 --> 00:00:56,032
+Mira and Arjun have ₹38,300 left.
+
+20
+00:00:56,052 --> 00:00:59,736
+Moving dinner into Amber
+Hall costs ₹38,000.
+
+21
+00:00:59,756 --> 00:01:02,683
+That leaves just ₹300 for Riya's cab.
+
+22
+00:01:04,430 --> 00:01:06,650
+Which cab gets Riya there by five
+
+23
+00:01:06,670 --> 00:01:09,210
+and still leaves enough for Amber Hall?
+
+24
+00:01:11,020 --> 00:01:13,214
+BaraatOS uses Strands Agents
+
+25
+00:01:13,234 --> 00:01:15,971
+to check timing and cost in parallel.
+
+26
+00:01:15,991 --> 00:01:18,330
+The cheapest cab arrives late.
+
+27
+00:01:18,390 --> 00:01:22,850
+Pink City Rides gets her
+there by 4:50 for ₹300.
+
+28
+00:01:22,870 --> 00:01:25,090
+Amber Hall's still within budget.
+
+29
+00:01:26,840 --> 00:01:28,757
+Ten minutes to spare.
+
+30
+00:01:28,777 --> 00:01:30,441
+Avichal approves the ride,
+
+31
+00:01:30,461 --> 00:01:33,449
+and Riya's private invitation updates.
+
+32
+00:01:34,180 --> 00:01:37,262
+Riya asks, “When will my cab arrive?”
+
+33
+00:01:37,282 --> 00:01:40,282
+AI through Strands
+selects the pickup tool.
+
+34
+00:01:40,302 --> 00:01:42,650
+BaraatOS checks her booking.
+
+35
+00:01:42,670 --> 00:01:44,842
+Gate 2, 4:20.
+
+36
+00:01:45,350 --> 00:01:49,415
+Avichal asks for 8 metres
+between two families.
+
+37
+00:01:49,435 --> 00:01:52,372
+The preview gives them 12.5 metres.
+
+38
+00:01:52,392 --> 00:01:55,247
+Diya sits beside her caregiver, Neha.
+
+39
+00:01:55,267 --> 00:01:57,674
+Riya's family gets the front row.
+
+40
+00:01:59,310 --> 00:02:02,835
+They only have the
+ceremony hall until 6:45.
+
+41
+00:02:02,855 --> 00:02:05,213
+Strands checks five venues.
+
+42
+00:02:05,233 --> 00:02:07,090
+Amber Hall seats everyone,
+
+43
+00:02:07,110 --> 00:02:08,383
+keeps those seating rules
+
+44
+00:02:08,403 --> 00:02:11,188
+and meets all four step-free requests.
+
+45
+00:02:11,930 --> 00:02:13,987
+Avichal approves the move.
+
+46
+00:02:14,007 --> 00:02:15,731
+Riya taps My Seat.
+
+47
+00:02:15,751 --> 00:02:17,684
+Table 2, Seat 5.
+
+48
+00:02:17,704 --> 00:02:19,054
+Ayan's on her left.
+
+49
+00:02:19,074 --> 00:02:20,467
+Leena's on her right.
+
+50
+00:02:20,487 --> 00:02:21,942
+Both opted in.
+
+51
+00:02:23,080 --> 00:02:26,893
+At the reception, Riya
+shares a photo in Memories.
+
+52
+00:02:26,913 --> 00:02:29,810
+Guests can instantly find
+it in their private album
+
+53
+00:02:29,830 --> 00:02:31,874
+by name or event.
+
+54
+00:02:32,360 --> 00:02:34,293
+In our AWS test,
+
+55
+00:02:34,313 --> 00:02:36,997
+Amazon S3 stored the photo privately.
+
+56
+00:02:37,017 --> 00:02:39,820
+Lambda created a metadata-free thumbnail.
+
+57
+00:02:39,880 --> 00:02:42,527
+EventBridge routed simulated train delays,
+
+58
+00:02:42,547 --> 00:02:45,494
+cab cancellations and
+rain alerts to Lambda.
+
+59
+00:02:45,514 --> 00:02:49,099
+Lambda checked them and
+queued them in Amazon SQS.
+
+60
+00:02:49,119 --> 00:02:51,260
+CloudWatch logged each outcome.
+
+61
+00:02:51,320 --> 00:02:54,040
+Two deliveries. One decision.
+
+62
+00:02:54,100 --> 00:02:56,480
+Riya nearly missed the wedding.
+
+63
+00:02:56,500 --> 00:02:58,560
+She caught the first dance.

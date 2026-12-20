@@ -1,6 +1,16 @@
 # BaraatOS
 
+[**Open the live demo**](https://baraatos-jaipur.avichaldwivedi2005.chatgpt.site/) · [Film captions](evidence/monsoon/BaraatOS.en.srt) · [AWS test results](VERIFICATION.md)
+
 A wedding organizer can look after several weddings in the same workspace. Ask **What needs my attention?** to see pending decisions across the assigned weddings, then open one couple’s plans. Each guest has a private invitation with their itinerary, room, ride and route to their seat.
+
+## Try it without signing in
+
+1. Choose **Try as organizer**, then open **Pending** for **Mira & Arjun**. Riya’s train is 45 minutes late, her cab is cancelled and rain threatens the outdoor reception.
+2. Ask “Which cab gets Riya there by five and still leaves enough for Amber Hall?” Compare the options before approving the ₹300 pickup.
+3. In a second tab of the same browser, reopen the [homepage](https://baraatos-jaipur.avichaldwivedi2005.chatgpt.site/) and choose **Open Riya’s invitation**. Ask “Meri cab kab aayegi?” or open **Memories** to try instant photo sharing. Use sample data only.
+
+Each browser gets a separate six-hour demo. The public app runs on ChatGPT Sites with D1 storage. It uses AWS Strands Agents graphs for travel and venue checks and answers questions with built-in tools. The optional Python model service is disabled. The demo simulates disruptions, bookings and payments. The AWS cloud tests below ran separately in Sydney and their resources have been removed.
 
 ## When plans change
 
@@ -31,7 +41,7 @@ npm run studio
 
 Open [All weddings](http://127.0.0.1:5249/organizer?screen=weddings&wedding=all). The local launcher applies the migrations, uses an isolated demo identity and seeds four fictional weddings on the first run. Keep the local identity adapter on loopback. On a configured Mac, [Open BaraatOS.command](Open%20BaraatOS.command) also starts the app and can enable the optional Google Cloud service.
 
-## Try the two-window demo
+## Try the local two-window demo
 
 Open **Mira & Arjun** and create a private link for Riya Shah. Open it in a separate private window. Choose **Train 45 minutes late** in the organizer’s rehearsal controls, then ask which cab can reach the ceremony by five and still leave enough for Amber Hall.
 
