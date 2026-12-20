@@ -30,6 +30,8 @@ import Travel from './Travel'
 import { guides, useDesk, indoorPlan, disruption, VenueArt } from './context'
 import { Clock, Label, Title, Panel, Line, Btn, Couple, MenuList, Summary, SeatMap } from './Elements'
 import { AssignRoom, GuestViews, RoomRegister, StayEditor } from './Lodging'
+import { Relationships, RuleSummary, ruleTally, tallyText } from './Relationships'
+import { savedRules } from './seatRules'
 import { Organizers, InviteAccess } from './Access'
 
 export const rsvpText = {
@@ -44,6 +46,7 @@ export function Organizer() {
     w,
     go,
     showRooms,
+    showRules,
     setWho,
     from,
     g,
@@ -453,7 +456,10 @@ export function Organizer() {
         <>
           <EventTabs />
           {ev.seated ? (
-            <Directory key={ev.id} seat />
+            <>
+              <SeatViews />
+              {showRules ? <Relationships key={w.id + ':' + ev.id} /> : <Directory key={ev.id} seat />}
+            </>
           ) : (
             <Panel>
               <p>
@@ -470,7 +476,9 @@ export function Organizer() {
           w.assignments.filter((a) => a.eventId === ev.id).length +
           ' assigned',
         ev.seated ? (
-          <Btn click={() => plan(ev.hallId)}>Propose seating</Btn>
+          showRules ? null : (
+            <Btn click={() => plan(ev.hallId)}>Propose seating</Btn>
+          )
         ) : (
           <Btn to="event" id={ev.id}>
             Edit open seating
@@ -507,6 +515,20 @@ export function ContextCard() {
       <Line main="Wedding settings" icon={<Settings2 size={18} />} onClick={() => go('settings')} />
       {r && <Line main="Guest view" icon={<Eye size={18} />} onClick={() => go('today', r.id)} />}
     </Panel>
+  )
+}
+export function SeatViews() {
+  const { w, ev, showRules, setShowRules } = useDesk()
+  const count = savedRules(w, ev.id).length
+  return (
+    <div role="group" aria-label="Seating view" className="guestViews">
+      <button aria-pressed={!showRules} onClick={() => setShowRules(false)}>
+        Guests &amp; tables
+      </button>
+      <button aria-pressed={showRules} onClick={() => setShowRules(true)}>
+        Relationships{count ? ' · ' + count : ''}
+      </button>
+    </div>
   )
 }
 export function EventTabs({ guest = false }) {
@@ -732,6 +754,7 @@ export function Review() {
         Number(b.guestId === r?.id) - Number(a.guestId === r?.id) || a.table - b.table || a.seat - b.seat,
     )
   const approve = () => run({ type: 'approve', proposalId: p.id, key: crypto.randomUUID() }, 'receipt')
+  const tally = next ? ruleTally(w, e.id, next, p.assignments) : null
   const approver = (
     <Panel cls="reviewAside">
       <Label>
@@ -848,6 +871,7 @@ export function Review() {
                   ['Time unchanged', clockText(e.start) + ' – ' + clockText(e.end)],
                   ['Capacity', p.affected + ' of ' + next.capacity + ' seats'],
                   ['Step-free places', next.accessible],
+                  ...(tally ? [['Seating rules', tallyText(tally)]] : []),
                   ['Unchanged', 'Other events, rides & stays'],
                 ]}
               />
@@ -868,6 +892,7 @@ export function Review() {
           {next && tab === 'Seats' && (
             <>
               <SeatMap hall={next} assignments={p.assignments} onTable={pick} selected={t} />
+              <RuleSummary w={w} eventId={e.id} hall={next} assignments={p.assignments} />
               <label>
                 Proposed seats
                 <input

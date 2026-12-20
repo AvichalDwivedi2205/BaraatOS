@@ -16,6 +16,27 @@ import { by, clockText, displayTimes, isHandled } from '@/lib/studioQueue'
 import { useDesk, indoorPlan, disruption, firstGuest, VenueArt } from './context'
 import { Line } from './Elements'
 import { RideComparison } from './Travel'
+import { ruleTally, tallyText } from './Relationships'
+
+// A confirmation in the page flow, so it never covers the couple's name or the
+// next decision. Booking references and amounts wrap as whole parts.
+export function ConfirmationNotice({ text, onDismiss }) {
+  return (
+    <div className="decisionNotice" role="status" aria-live="polite">
+      <span>
+        {text.split(' · ').map((part, i) => (
+          <span key={i}>
+            {i > 0 && ' · '}
+            <span className="noticePart">{part}</span>
+          </span>
+        ))}
+      </span>
+      <button aria-label="Dismiss confirmation" onClick={onDismiss}>
+        <X size={17} />
+      </button>
+    </div>
+  )
+}
 
 export function CaseNav() {
   const { tickets, active, handleTicket, menu, setMenu, all } = useDesk()
@@ -71,6 +92,7 @@ export function Decision({ t, onSample }) {
   const [open, expand] = useState(false),
     [option, pick] = useState(0)
   const p = t.p
+  const alert = w.disruptions?.find((d) => d.proposalId === p?.id)
   const impact = p?.impact
   const outcome = (id) => impact?.options.find((o) => o.optionId === id)
   const selected = t.options?.[option]
@@ -79,6 +101,7 @@ export function Decision({ t, onSample }) {
     : t.options.find((o) => o.id === impact.recommendedId)
   const venue = t.kind === 'venue',
     trip = t.kind === 'trip'
+  const rules = venue && t.to && p ? ruleTally(w, p.eventId, t.to, p.assignments) : null
   const completion = async (action, words) => {
     try {
       const receipt = await doIt(action)
@@ -94,14 +117,7 @@ export function Decision({ t, onSample }) {
         : go(t.d?.id.startsWith('travel-') || t.d?.id.startsWith('delay-') ? 'travel' : 'edit', t.d?.guestId)
   return (
     <div className="decisionText" inert={busy}>
-      {confirmation && (
-        <div className="decisionNotice" role="status" aria-live="polite">
-          <span>{confirmation}</span>
-          <button aria-label="Dismiss confirmation" onClick={dismissConfirmation}>
-            <X size={17} />
-          </button>
-        </div>
-      )}
+      {confirmation && <ConfirmationNotice text={confirmation} onDismiss={dismissConfirmation} />}
       <div className="decisionIdentity">
         <VenueArt x={w} />
         <span>
@@ -124,6 +140,12 @@ export function Decision({ t, onSample }) {
       </div>
       <h1>{t.title}</h1>
       <p>{impact && !opt ? displayTimes(p.reason) : t.text}</p>
+      {alert && (
+        <small className="decisionSource">
+          Simulated {{ 'train.delay': 'train delay', 'cab.cancelled': 'cab cancellation', 'rain.alert': 'rain alert' }[alert.kind]}
+          {' · Incident ' + alert.incidentId.slice(0, 8)}
+        </small>
+      )}
       {impact && !open && <RideComparison impact={impact} />}
       {!open && (
         <div className="lineActions">
@@ -199,6 +221,12 @@ export function Decision({ t, onSample }) {
                 <span>Remaining budget</span>
                 <strong>{money(cash - p.cost)}</strong>
               </div>
+              {rules && (
+                <div className="pairFact">
+                  <span>Seating rules</span>
+                  <strong>{tallyText(rules)}</strong>
+                </div>
+              )}
               <p>
                 {t.from.id !== t.to.id ? 'Releases ' + t.from.name + '. ' : ''}Updates {p.affected} guests’
                 seats. Other events and rides stay unchanged.

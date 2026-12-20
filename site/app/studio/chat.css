@@ -902,6 +902,22 @@
   background: var(--paper);
   z-index: 3;
 }
+/* The couple's name and any confirmation stay together and never overlap. */
+.D .threadHead {
+  position: sticky;
+  top: var(--top);
+  z-index: 3;
+  background: var(--paper);
+}
+.D .threadHead .threadTitle {
+  position: static;
+}
+.D .threadHead .decisionNotice {
+  margin: 10px 0 0;
+}
+.D .threadHead:has(.decisionNotice) {
+  padding-bottom: 10px;
+}
 .D .threadTitle .simpleIcon {
   color: var(--brand);
 }
@@ -959,4 +975,11 @@
 }
 .D .guestWrap .timeline .past {
   padding: 0;
+}
+
+.decisionSource {
+  display: block;
+  color: var(--shade);
+  font-size: 13px;
+  margin: 10px 0;
 }

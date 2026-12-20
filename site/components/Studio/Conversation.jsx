@@ -27,7 +27,7 @@ import { RideAnswer, ScheduleAnswer } from '../AnswerCards'
 import styles from '../Assistant/assistant.module.css'
 import { guides, useDesk, VenueArt, birds } from './context'
 import { PickerList, WeddingPicker } from './Sidebar'
-import { Decision } from './Pending'
+import { ConfirmationNotice, Decision } from './Pending'
 
 export const topics = {
   Wedding: ['How can I help,', 'Ask about the wedding…', MessagesSquare, 'What needs my attention?'],
@@ -140,6 +140,8 @@ function Thread() {
     all,
     list,
     enter,
+    confirmation,
+    dismissConfirmation,
   } = useDesk()
   const exampleGuest =
     w.guests.find((g) => g.ride?.pickup) || w.guests.find((g) => g.travel?.length) || w.guests[0]
@@ -343,19 +345,22 @@ function Thread() {
           <>
             {t && <Decision key={t.id} t={t} onSample={send} />}
             {!t && (
-              <div className="threadTitle">
-                <span>
-                  {all ? 'All weddings' : w.couple}
-                  {topic === 'Wedding' ? '' : ' · ' + topic}
-                </span>
-                <button
-                  className="simpleIcon"
-                  title="New chat"
-                  aria-label="New chat"
-                  onClick={() => shortcut('new')}
-                >
-                  <SquarePen size={18} />
-                </button>
+              <div className="threadHead">
+                <div className="threadTitle">
+                  <span>
+                    {all ? 'All weddings' : w.couple}
+                    {topic === 'Wedding' ? '' : ' · ' + topic}
+                  </span>
+                  <button
+                    className="simpleIcon"
+                    title="New chat"
+                    aria-label="New chat"
+                    onClick={() => shortcut('new')}
+                  >
+                    <SquarePen size={18} />
+                  </button>
+                </div>
+                {confirmation && <ConfirmationNotice text={confirmation} onDismiss={dismissConfirmation} />}
               </div>
             )}
             <div className={'messages ' + styles.thread} role="log" aria-label="Conversation">

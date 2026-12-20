@@ -64,6 +64,7 @@ export function Desk({ workspace, mutate, busy, offline }) {
 
   const [returnToRooms, rememberRooms] = useState(false)
   const [showRooms, setShowRooms] = useState(() => params.get('view') === 'rooms')
+  const [showRules, setShowRules] = useState(() => params.get('view') === 'rules')
   const [topic, setTopic] = useState(
     Object.hasOwn(topics, params.get('topic')) ? params.get('topic') : 'Wedding',
   )
@@ -263,12 +264,13 @@ export function Desk({ workspace, mutate, busy, offline }) {
       notice(e.message)
     }
   }
-  async function doIt(action) {
+  // Quiet callers show the failure next to the control that caused it.
+  async function doIt(action, quiet = false) {
     try {
       if (action.type === 'create') await persist()
       return await mutate(w.id, action)
     } catch (e) {
-      notice(e.message)
+      if (!quiet) notice(e.message)
       throw e
     }
   }
@@ -347,10 +349,11 @@ export function Desk({ workspace, mutate, busy, offline }) {
       const duplicate = w.code && list.some((x) => x.id !== w.id && x.code === w.code)
       u.searchParams.set('wedding', all ? 'all' : duplicate ? w.id : weddingKey(w))
       if (showRooms && page === 'people') u.searchParams.set('view', 'rooms')
+      else if (showRules && page === 'seats') u.searchParams.set('view', 'rules')
       else u.searchParams.delete('view')
       if (u.href !== location.href) history.replaceState(history.state, '', u)
     } catch {}
-  }, [page, variant, scope, w, list, showRooms, all, guestSide, g, item, ev, topic, active])
+  }, [page, variant, scope, w, list, showRooms, showRules, all, guestSide, g, item, ev, topic, active])
   useLayoutEffect(() => {
     document.querySelector('main')?.focus({ preventScroll: true })
   }, [page])
@@ -365,12 +368,16 @@ export function Desk({ workspace, mutate, busy, offline }) {
     editor ? versions[w.id] : '',
     page === 'review' ? proposal?.id : '',
   ].join(':')
-  const confirmation = page === 'pending' && active ? msg : ''
+  // Pending decisions and chat threads show confirmations in the page, below the couple's name.
+  const inline = page === 'pending' ? !!active : page === 'home' && !!roomsHere[topic]?.messages?.length
+  const confirmation = inline ? msg : ''
   const data = {
     confirmation,
     dismissConfirmation: () => tell(''),
     showRooms,
     setShowRooms,
+    showRules,
+    setShowRules,
     list,
     scope,
     all,
