@@ -107,6 +107,373 @@ function serviceLines(g: Guest | undefined, kind: TravelKind): string[] {
     : []
 }
 
+/* ───────────────────── one guest, one service ───────────────────── */
+
+function Desk({
+  w,
+  guest,
+  kind,
+  act,
+  busy,
+  offline,
+  compare,
+  edit,
+  simulate,
+}: {
+  compare: boolean
+  edit: () => void
+  simulate: () => void
+  w: Wedding
+  guest: Guest
+  kind: TravelKind
+  act: Act
+  busy: boolean
+  offline: boolean
+}) {
+  const uid = useId()
+  const plan = plansFor(w, guest.id).find(
+    (p) =>
+      p.kind === kind && (p.status !== 'committed' || guest.travel?.some((n) => n.reference === p.reference)),
+  )
+  const service = hasService(guest, kind)
+  const notice = [...(guest.travel ?? [])]
+    .filter((n) => n.kind === kind)
+    .sort((a, b) => b.at.localeCompare(a.at))[0]
+  const lines = serviceLines(guest, kind)
+  const cabReady = kind !== 'cab' || !!(guest.ride?.station && guest.ride?.arrival && guest.ride?.point)
+
+  const [cap, setCap] = useState(() => String(plan ? plan.limit / 100 : DEFAULT_CAP[kind]))
+  const [origin, setOrigin] = useState(() => plan?.origin ?? (w.demo && w.city === 'Jaipur' ? 'Durgapura' : ''))
+  const [editing, setEditing] = useState(false)
+  const [formError, setFormError] = useState('')
+  const [report, setReport] = useState<null | 'cancel' | 'late'>(null)
+  const [pending, setPending] = useState<Pending>(null)
+  const [note, setNote] = useState('')
+  const inFlight = useRef(false)
+  const capInput = useRef<HTMLInputElement>(null)
+  const feedback = useRef<HTMLDivElement>(null)
+  const locked = busy || offline || pending !== null
+
+  const run: Run = async (kindOf, action, failure, after) => {
+    if (inFlight.current) return 'skip'
+    inFlight.current = true
+    setPending(kindOf)
+    setNote('')
+    try {
+      await act(action)
+      after?.()
+      if (kindOf === 'approve' || kindOf === 'report')
+        requestAnimationFrame(() => {
+          const message = feedback.current?.querySelector<HTMLElement>(
+            '[role="status"], [aria-label="Attempts"]',
+          )
+          message?.scrollIntoView({ block: 'center' })
+        })
+      return 'ok'
+    } catch (e) {
+      const d = message(e)
+      setNote(d ? `${failure} ${d}` : failure)
+      return 'error'
+    } finally {
+      inFlight.current = false
+      setPending(null)
+    }
+  }
+
+  function readForm() {
+    const limit = toPaise(cap)
+    if (limit === null) {
+      setFormError('Enter the cap in rupees, for example ' + DEFAULT_CAP[kind] + '.')
+      capInput.current?.focus()
+      return null
+    }
+    if (kind === 'train' && !origin.trim()) {
+      setFormError('Enter where the guest is travelling from.')
+      return null
+    }
+    setFormError('')
+    return { limit, origin: kind === 'train' ? origin.trim() : undefined }
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const f = readForm()
+    if (!f) return
+    void run(
+      'plan',
+      {
+        type: 'travelPlan',
+        guestId: guest.id,
+        kind,
+        limit: f.limit,
+        ...(f.origin ? { origin: f.origin } : {}),
+      },
+      'No options were found. Nothing was booked.',
+      () => setEditing(false),
+    )
+  }
+
+  function confirmReport() {
+    const limit = toPaise(cap) ?? DEFAULT_CAP[kind] * 100
+    const o = kind === 'train' && origin.trim() ? { origin: origin.trim() } : {}
+    void run(
+      'report',
+      {
+        type: 'travelIncident',
+        guestId: guest.id,
+        kind,
+        limit,
+        ...(report === 'late' ? { minutes: 45 } : {}),
+        ...o,
+      },
+      'The report did not go through. Nothing changed.',
+      () => setReport(null),
+    )
+  }
+
+  const replan = (p: TravelPlan) =>
+    run(
+      'plan',
+      {
+        type: 'travelPlan',
+        guestId: guest.id,
+        kind,
+        limit: p.limit,
+        ...(p.origin ? { origin: p.origin } : {}),
+      },
+      'No options were found. Nothing was booked.',
+    )
+
+  const showForm = !plan || editing
+
+  return (
+    <div ref={feedback}>
+      {/* current trip, read-only */}
+      {(showForm || plan?.status === 'committed' || plan?.status === 'rejected') && (
+        <section className={s.section} aria-labelledby={uid + 'trip'}>
+          <h3 id={uid + 'trip'} className={s.sectionTitle}>
+            {kind === 'hotel' ? 'Hotel stay' : kind === 'cab' ? 'Pickup' : 'Train journey'}
+          </h3>
+          {lines.length ? (
+            <div className={s.trip}>
+              {lines.map((l, i) => (
+                <p key={i} className={i ? s.tripSub : s.tripMain}>
+                  {l}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <p className={s.muted}>
+              No {NOUN[kind]} booked for {first(guest.name)}.
+            </p>
+          )}
+          {notice && (
+            <p role="status" className={notice.status === 'cancelled' ? s.noticeWarn : s.noticeDone}>
+              {notice.status === 'cancelled' ? (
+                <TriangleAlert size={15} aria-hidden="true" />
+              ) : (
+                <Check size={15} aria-hidden="true" />
+              )}
+              <span>
+                {notice.title} · {time(notice.at)}
+                {notice.reference && (
+                  <>
+                    {' '}
+                    · Ref <strong style={{ whiteSpace: 'nowrap' }}>{notice.reference}</strong>
+                  </>
+                )}
+              </span>
+            </p>
+          )}
+          {!report && (
+            <div className={s.inlineActions}>
+              <button type="button" className={s.quiet} onClick={edit}>
+                {kind === 'hotel' ? (service ? 'Edit stay' : 'Assign a room') : 'Edit trip'}
+              </button>
+              {service && (
+                <>
+                  <button
+                    type="button"
+                    className={s.quiet}
+                    disabled={locked}
+                    onClick={() => setReport('cancel')}
+                  >
+                    Report cancellation
+                  </button>
+                  {w.demo && kind === 'cab' && (
+                    <button
+                      type="button"
+                      className={s.quiet}
+                      disabled={locked}
+                      onClick={() => setReport('late')}
+                    >
+                      Train delay &amp; cab cancellation
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          {report && (
+            <div
+              className={s.confirm}
+              role="group"
+              aria-label={report === 'late' ? 'Report both' : 'Confirm cancellation'}
+            >
+              <p>
+                {report === 'late'
+                  ? `${first(guest.name)}’s train is 45 minutes late and the cab has cancelled. Remove the pickup now and check for alternatives?`
+                  : `Remove ${first(guest.name)}’s ${NOUN[kind]} from the trip now and check for a replacement?`}
+              </p>
+              <div className={s.formActions}>
+                <button type="button" className={s.primary} disabled={locked} onClick={confirmReport}>
+                  {pending === 'report' ? (
+                    <>
+                      <Spinner /> Reporting…
+                    </>
+                  ) : report === 'late' ? (
+                    'Report both'
+                  ) : (
+                    'Confirm cancellation'
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className={s.secondary}
+                  disabled={pending === 'report'}
+                  onClick={() => setReport(null)}
+                >
+                  Keep booking
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {offline && (
+        <p className={s.noticeWarn} role="status">
+          <WifiOff size={15} aria-hidden="true" />
+          <span>Offline · Booking is paused until you reconnect.</span>
+        </p>
+      )}
+
+      {showForm && !report && (
+        <form className={s.form} onSubmit={submit} noValidate>
+          <div className={s.formRow}>
+            <div className={s.field}>
+              <label className={s.label} htmlFor={uid + 'cap'}>
+                Spending cap (₹)
+              </label>
+              <input
+                id={uid + 'cap'}
+                ref={capInput}
+                className={s.input}
+                inputMode="decimal"
+                autoComplete="off"
+                value={cap}
+                aria-invalid={formError && formError.startsWith('Enter the cap') ? true : undefined}
+                onChange={(e) => setCap(e.target.value)}
+              />
+            </div>
+            {kind === 'train' && (
+              <div className={s.field}>
+                <label className={s.label} htmlFor={uid + 'origin'}>
+                  Travelling from
+                </label>
+                <input
+                  id={uid + 'origin'}
+                  className={s.input}
+                  required
+                  maxLength={60}
+                  autoComplete="off"
+                  value={origin}
+                  aria-invalid={formError && !origin.trim() ? true : undefined}
+                  onChange={(e) => setOrigin(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+          {!cabReady && (
+            <p className={s.hint}>
+              A cab needs a station arrival and pickup point. Add missing trip details in Transport.
+            </p>
+          )}
+          {kind === 'train' && (
+            <p className={s.hint}>
+              Arrives at {guest.ride?.station || w.city + ' Junction'}
+              {guest.ride?.pickup ? '. The onward pickup is kept when it still fits.' : '.'}
+            </p>
+          )}
+          {formError && (
+            <p className={s.formError} role="alert">
+              {formError}
+            </p>
+          )}
+          <div className={s.formActions}>
+            <button type="submit" className={s.primary} disabled={locked || !cabReady}>
+              {pending === 'plan' ? (
+                <>
+                  <Spinner /> Finding options…
+                </>
+              ) : (
+                <>{service ? 'Find a replacement' : 'Find a booking'}</>
+              )}
+            </button>
+            {plan && (
+              <button
+                type="button"
+                className={s.secondary}
+                disabled={pending === 'plan'}
+                onClick={() => {
+                  setEditing(false)
+                  setFormError('')
+                }}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {plan && !editing && !report && (
+        <PlanView
+          key={plan.id + ':' + plan.revision}
+          w={w}
+          plan={plan}
+          guest={guest}
+          locked={locked}
+          edit={edit}
+          simulate={simulate}
+          compare={compare}
+          pending={pending}
+          run={run}
+          note={note}
+          onReplan={() => void replan(plan)}
+          onAdjust={() => {
+            setCap(String(plan.limit / 100))
+            setEditing(true)
+          }}
+          onReject={() =>
+            void run(
+              'reject',
+              { type: 'travelReject', planId: plan.id },
+              'The plan was not rejected. Nothing changed.',
+            )
+          }
+        />
+      )}
+
+      {note && (!plan || editing || report) && (
+        <p className={s.error} role="alert">
+          {note}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /* ───────────────────────── plan ───────────────────────── */
 
 type PlanProps = {
