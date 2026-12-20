@@ -1,76 +1,318 @@
 'use client'
-import {useState,useEffect} from 'react'
-import {ArrowRight,ChevronRight,Plus,Search,Trash2} from 'lucide-react'
-import type {Act,Action,Guest,Hall,Wedding,RSVP,WeddingEvent,Assignment} from '@/lib/types'
-import {money,local,day,time,paise} from '@/lib/format'
-import {property} from '@/lib/geometry'
+import { useState, useEffect } from 'react'
+import { ArrowRight, ChevronRight, Plus, Search, Trash2 } from 'lucide-react'
+import type { Act, Action, Guest, Hall, Wedding, RSVP, WeddingEvent, Assignment } from '@/lib/types'
+import { money, local, day, time, paise } from '@/lib/format'
+import { property } from '@/lib/geometry'
 import Navigation from './Navigation'
-import {Invite} from './Host'
-type Props={section:string;w:Wedding;act:Act;busy:boolean;initial:string;review:(id:string)=>void;travel:(id:string)=>void}
-const val=(f:FormData,k:string)=>String(f.get(k)||'').trim()
-const dt=(start:string)=>day(start)+' · '+time(start)
-const options=(w:Wedding)=>w.halls.map(h=><option key={h.id} value={h.id}>{h.name}</option>)
-const matches=(g:Guest,q:string)=>g.name.toLowerCase().includes(q.trim().toLowerCase())
-function Finder({q,find}:{q:string;find:(s:string)=>void}){
-  return <label className="search"><Search size={18}/><input type="search" aria-label="Search guests" placeholder="Search guests" value={q} onChange={e=>find(e.target.value)}/></label>
+import { Invite } from './Host'
+type Props = {
+  section: string
+  w: Wedding
+  act: Act
+  busy: boolean
+  initial: string
+  review: (id: string) => void
+  travel: (id: string) => void
 }
-function QR({w}:{w:Wedding}){
-  const [id,pick]=useState('welcome'),[png,set]=useState('')
-  const map=property(w.halls)
-  useEffect(()=>{let live=true;import('qrcode').then(q=>q.default.toDataURL(id,{width:300,margin:3})).then(src=>{if(live)set(src)});return()=>{live=false}},[id])
-  return <details><summary>Landmark QR codes</summary>
-    <p className="hint">Place this sign at the selected landmark. The code contains only its public ID.</p>
-    <label>Landmark<select value={id} onChange={e=>pick(e.target.value)}>{map.landmarks.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-    {png&&<a className="qr" href={png} download={'baraat-'+id+'.png'}><img width="160" height="160" src={png} alt={'QR code for '+id}/>Save QR code</a>}
-  </details>
+const val = (f: FormData, k: string) => String(f.get(k) || '').trim()
+const dt = (start: string) => day(start) + ' · ' + time(start)
+const options = (w: Wedding) =>
+  w.halls.map((h) => (
+    <option key={h.id} value={h.id}>
+      {h.name}
+    </option>
+  ))
+const matches = (g: Guest, q: string) => g.name.toLowerCase().includes(q.trim().toLowerCase())
+function Finder({ q, find }: { q: string; find: (s: string) => void }) {
+  return (
+    <label className="search">
+      <Search size={18} />
+      <input
+        type="search"
+        aria-label="Search guests"
+        placeholder="Search guests"
+        value={q}
+        onChange={(e) => find(e.target.value)}
+      />
+    </label>
+  )
 }
-export default function Manage({section,w,act,busy,initial,review,travel}:Props){
-  const [item,select]=useState(initial),[q,find]=useState(''),[error,fail]=useState('')
-  const [eid,choose]=useState(w.events.find(e=>e.id==='reception')?.id||w.events[0].id)
-  const ev=w.events.find(e=>e.id===eid)!,hall=w.halls.find(h=>h.id===ev.hallId)!
-  const g=w.guests.find(x=>x.id===item)
-  const isSeat=section==='Seating',isRide=section==='Transport',isHall=section==='Halls',isEvent=section==='Schedule'
-  const guests=w.guests.filter(x=>matches(x,q)&&(!isSeat||x.eventIds.includes(eid))).sort((a,b)=>(isRide?Number(!!b.ride)-Number(!!a.ride):0)||a.name.localeCompare(b.name))
-  const save=async(a:Action)=>{
+export function QR({ w }: { w: Wedding }) {
+  const [id, pick] = useState('welcome'),
+    [png, set] = useState('')
+  const map = property(w.halls)
+  useEffect(() => {
+    let live = true
+    import('qrcode')
+      .then((q) => q.default.toDataURL(id, { width: 300, margin: 3 }))
+      .then((src) => {
+        if (live) set(src)
+      })
+    return () => {
+      live = false
+    }
+  }, [id])
+  return (
+    <details open>
+      <summary>Landmark QR codes</summary>
+      <p className="hint">
+        Place this sign at the selected landmark. The code contains only its public ID.
+      </p>
+      <label>
+        Landmark
+        <select value={id} onChange={(e) => pick(e.target.value)}>
+          {map.landmarks.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {png && (
+        <a className="qr" href={png} download={'baraat-' + id + '.png'}>
+          <img width="160" height="160" src={png} alt={'QR code for ' + id} />
+          Save QR code
+        </a>
+      )}
+    </details>
+  )
+}
+export default function Manage({ section, w, act, busy, initial, review, travel }: Props) {
+  const [item, select] = useState(initial),
+    [q, find] = useState(''),
+    [error, fail] = useState('')
+  const [eid, choose] = useState(w.events.find((e) => e.id === 'reception')?.id || w.events[0].id)
+  const ev = w.events.find((e) => e.id === eid)!,
+    hall = w.halls.find((h) => h.id === ev.hallId)!
+  const g = w.guests.find((x) => x.id === item)
+  const isSeat = section === 'Seating',
+    isRide = section === 'Transport',
+    isHall = section === 'Halls',
+    isEvent = section === 'Schedule'
+  const guests = w.guests
+    .filter((x) => matches(x, q) && (!isSeat || x.eventIds.includes(eid)))
+    .sort((a, b) => (isRide ? Number(!!b.ride) - Number(!!a.ride) : 0) || a.name.localeCompare(b.name))
+  const save = async (a: Action) => {
     fail('')
-    try{const r=await act(a);if(r.proposalId)review(r.proposalId);else select('')}
-    catch(e){fail((e as Error).message)}
+    try {
+      const r = await act(a)
+      if (r.proposalId) review(r.proposalId)
+      else select('')
+    } catch (e) {
+      fail((e as Error).message)
+    }
   }
-  function plan(hallId?:string){void save({type:'plan',eventId:eid,indoor:false,hallId,limit:w.limit,guided:true,reason:isSeat?'Generate seating proposal':'Hall reservation request'})}
-  const back=()=>{select('');fail('')}
-  return <div className="records" key={item}>
-    {!item&&!isHall&&!isSeat&&<p className="record-summary">
-      {isEvent?w.events.length+' events · All times IST':isRide?w.guests.filter(x=>x.ride?.pickup).length+' pickups arranged · '+w.guests.length+' guests':w.guests.length+' guests · '+w.guests.filter(x=>x.rsvp==='attending').length+' attending'}
-    </p>}
-    {isRide&&!!w.guests.length&&<button className="btn secondary" onClick={()=>travel(g?.id||'')}>Travel bookings <ArrowRight size={17}/></button>}
-    {item&&<button className="link-btn" onClick={back}>← All {section.toLowerCase()}</button>}
-    {(!item&&(isHall||isSeat))&&<div className="fields">
-      <label>Event<select value={eid} onChange={e=>choose(e.target.value)}>{w.events.map(x=><option value={x.id} key={x.id}>{x.name} · {time(x.start)}</option>)}</select></label>
-      {isSeat?<><p className="hint">{hall.name} · {ev.seated?w.assignments.filter(a=>a.eventId===eid).length+' assigned':'Open seating'}</p>
-        {ev.seated&&<button className="btn" disabled={busy} onClick={()=>plan(ev.hallId)}>Generate seating proposal <ArrowRight size={17}/></button>}</>:
-        <><button className="btn secondary" disabled={busy} onClick={()=>plan()}>Compare all venues <ArrowRight size={16}/></button><QR w={w}/></>}
-    </div>}
-    {!item?<div className="list">
-      {(!isHall&&!isEvent)&&<Finder q={q} find={find}/>}
-      {!(isSeat||isRide)&&<button className="row add" onClick={()=>select('new')}><Plus/>Add {isEvent?'event':isHall?'hall':'guest'}</button>}
-      {isHall?w.halls.map(h=><button className="row" key={h.id} onClick={()=>select(h.id)}><div>{h.name}{h.id===ev.hallId?(ev.venuePending?' · Cancelled':' · Current'):''}
-        <small>{h.indoor?'Indoor':'Outdoor'} · {h.capacity} places · {h.accessible} step-free</small><small>{!h.available?'Unavailable':h.slots?.length?h.slots.map(s=>time(s.start)+'–'+time(s.end)+(s.available?'':' unavailable')).join(', '):'Available all day'}</small></div><span className="record-amount">{money(h.cost)}</span><ChevronRight/></button>):
-       isEvent?[...w.events].sort((a,b)=>a.start.localeCompare(b.start)).map(e=><button className="row" key={e.id} onClick={()=>select(e.id)}><time className="record-time" dateTime={e.start}>{time(e.start)}</time><div>{e.name}<small>{day(e.start)} · {e.venuePending?'Awaiting a hall':w.halls.find(h=>h.id===e.hallId)?.name}</small></div><ChevronRight/></button>):
-       guests.length?guests.map(x=>{
-         const a=w.assignments.find(a=>a.eventId===eid&&a.guestId===x.id)
-         return <button key={x.id} className="row" onClick={()=>select(x.id)}><div>{x.name}
-           {isRide?<small>{x.ride?.pickup?[time(x.ride.pickup),x.ride.point,x.ride.plate].filter(Boolean).join(' · '):'No ride assigned'}</small>:
-             (x.stepFree||x.warm||a?.locked)&&<small>{[x.stepFree&&'Step-free',x.warm&&'Warm seating',a?.locked&&'Locked'].filter(Boolean).join(' · ')}</small>}
-         </div>
-         {!isRide&&<span className="row-fact">{isSeat?(a?'Table '+a.table+' · Seat '+a.seat:ev.seated?'Unassigned':'Open seating'):({attending:'Attending',declining:'Declined',pending:'Awaiting reply',unsure:'Unsure'})[x.rsvp]}</span>}
-         <ChevronRight/></button>
-       }):<p className="hint">{q?'No matching guests.':isSeat?'Invite a guest to this event to start seating.':'No guests yet. Add someone in Guests.'}</p>}
-    </div>:isSeat&&g?<Chair w={w} g={g} ev={ev} hall={hall} save={save} busy={busy}/>:
-      isHall?<HallEdit w={w} h={w.halls.find(h=>h.id===item)} ev={ev} save={save} busy={busy} plan={plan}/>:
-      isEvent?<EventEdit w={w} ev={w.events.find(e=>e.id===item)} save={save} busy={busy}/>:
-      <>{g&&!isRide&&<Invite id={g.id} w={w} act={act} busy={busy}/>}<GuestEdit w={w} g={g} ride={isRide} save={save} busy={busy}/></>}
-    {error&&<p role="alert" className="error">{error}</p>}
-  </div>
+  function plan(hallId?: string) {
+    void save({
+      type: 'plan',
+      eventId: eid,
+      indoor: false,
+      hallId,
+      limit: w.limit,
+      guided: true,
+      reason: isSeat ? 'Generate seating proposal' : 'Hall reservation request',
+    })
+  }
+  const back = () => {
+    select('')
+    fail('')
+  }
+  return (
+    <div className="records" key={item}>
+      {!item && !isHall && !isSeat && (
+        <p className="record-summary">
+          {isEvent
+            ? w.events.length + ' events · All times IST'
+            : isRide
+              ? w.guests.filter((x) => x.ride?.pickup).length +
+                ' pickups arranged · ' +
+                w.guests.length +
+                ' guests'
+              : w.guests.length +
+                ' guests · ' +
+                w.guests.filter((x) => x.rsvp === 'attending').length +
+                ' attending'}
+        </p>
+      )}
+      {isRide && !!w.guests.length && (
+        <button className="btn secondary" onClick={() => travel(g?.id || '')}>
+          Travel bookings <ArrowRight size={17} />
+        </button>
+      )}
+      {item && (
+        <button className="link-btn" onClick={back}>
+          ← All {section.toLowerCase()}
+        </button>
+      )}
+      {!item && (isHall || isSeat) && (
+        <div className="fields">
+          <label>
+            Event
+            <select value={eid} onChange={(e) => choose(e.target.value)}>
+              {w.events.map((x) => (
+                <option value={x.id} key={x.id}>
+                  {x.name} · {time(x.start)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {isSeat ? (
+            <>
+              <p className="hint">
+                {hall.name} ·{' '}
+                {ev.seated
+                  ? w.assignments.filter((a) => a.eventId === eid).length + ' assigned'
+                  : 'Open seating'}
+              </p>
+              {ev.seated && (
+                <button className="btn" disabled={busy} onClick={() => plan(ev.hallId)}>
+                  Generate seating proposal <ArrowRight size={17} />
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <button className="btn secondary" disabled={busy} onClick={() => plan()}>
+                Compare all venues <ArrowRight size={16} />
+              </button>
+              <QR w={w} />
+            </>
+          )}
+        </div>
+      )}
+      {!item ? (
+        <div className="list">
+          {!isHall && !isEvent && <Finder q={q} find={find} />}
+          {!(isSeat || isRide) && (
+            <button className="row add" onClick={() => select('new')}>
+              <Plus />
+              Add {isEvent ? 'event' : isHall ? 'hall' : 'guest'}
+            </button>
+          )}
+          {isHall ? (
+            w.halls.map((h) => (
+              <button className="row" key={h.id} onClick={() => select(h.id)}>
+                <div>
+                  {h.name}
+                  {h.id === ev.hallId ? (ev.venuePending ? ' · Cancelled' : ' · Current') : ''}
+                  <small>
+                    {h.indoor ? 'Indoor' : 'Outdoor'} · {h.capacity} places · {h.accessible} step-free
+                  </small>
+                  <small>
+                    {!h.available
+                      ? 'Unavailable'
+                      : h.slots?.length
+                        ? h.slots
+                            .map(
+                              (s) =>
+                                time(s.start) + '–' + time(s.end) + (s.available ? '' : ' unavailable'),
+                            )
+                            .join(', ')
+                        : 'Available all day'}
+                  </small>
+                </div>
+                <span className="record-amount">{money(h.cost)}</span>
+                <ChevronRight />
+              </button>
+            ))
+          ) : isEvent ? (
+            [...w.events]
+              .sort((a, b) => a.start.localeCompare(b.start))
+              .map((e) => (
+                <button className="row" key={e.id} onClick={() => select(e.id)}>
+                  <time className="record-time" dateTime={e.start}>
+                    {time(e.start)}
+                  </time>
+                  <div>
+                    {e.name}
+                    <small>
+                      {day(e.start)} ·{' '}
+                      {e.venuePending ? 'Awaiting a hall' : w.halls.find((h) => h.id === e.hallId)?.name}
+                    </small>
+                  </div>
+                  <ChevronRight />
+                </button>
+              ))
+          ) : guests.length ? (
+            guests.map((x) => {
+              const a = w.assignments.find((a) => a.eventId === eid && a.guestId === x.id)
+              return (
+                <button key={x.id} className="row" onClick={() => select(x.id)}>
+                  <div>
+                    {x.name}
+                    {isRide ? (
+                      <small>
+                        {x.ride?.pickup
+                          ? [time(x.ride.pickup), x.ride.point, x.ride.plate].filter(Boolean).join(' · ')
+                          : 'No ride assigned'}
+                      </small>
+                    ) : (
+                      (x.stepFree || x.warm || a?.locked) && (
+                        <small>
+                          {[x.stepFree && 'Step-free', x.warm && 'Warm seating', a?.locked && 'Locked']
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </small>
+                      )
+                    )}
+                  </div>
+                  {!isRide && (
+                    <span className="row-fact">
+                      {isSeat
+                        ? a
+                          ? 'Table ' + a.table + ' · Seat ' + a.seat
+                          : ev.seated
+                            ? 'Unassigned'
+                            : 'Open seating'
+                        : {
+                            attending: 'Attending',
+                            declining: 'Declined',
+                            pending: 'Awaiting reply',
+                            unsure: 'Unsure',
+                          }[x.rsvp]}
+                    </span>
+                  )}
+                  <ChevronRight />
+                </button>
+              )
+            })
+          ) : (
+            <p className="hint">
+              {q
+                ? 'No matching guests.'
+                : isSeat
+                  ? 'Invite a guest to this event to start seating.'
+                  : 'No guests yet. Add someone in Guests.'}
+            </p>
+          )}
+        </div>
+      ) : isSeat && g ? (
+        <Chair w={w} g={g} ev={ev} hall={hall} save={save} busy={busy} />
+      ) : isHall ? (
+        <HallEdit
+          w={w}
+          h={w.halls.find((h) => h.id === item)}
+          ev={ev}
+          save={save}
+          busy={busy}
+          plan={plan}
+        />
+      ) : isEvent ? (
+        <EventEdit w={w} ev={w.events.find((e) => e.id === item)} save={save} busy={busy} />
+      ) : (
+        <>
+          {g && !isRide && <Invite id={g.id} w={w} act={act} busy={busy} />}
+          <GuestEdit w={w} g={g} ride={isRide} save={save} busy={busy} />
+        </>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
 }
 type Editor={w:Wedding;busy:boolean;save:(a:Action)=>void}
 function GuestEdit({w,g,ride,save,busy}:Editor&{g?:Guest;ride:boolean}){
