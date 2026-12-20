@@ -1,0 +1,168 @@
+.studioLoading {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+  padding: 24px;
+}
+.studioLoading h1 {
+  font-size: clamp(32px, 4vw, 48px);
+}
+.organizerIdentity {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.organizerIdentity .txt {
+  width: fit-content;
+}
+.studioSync {
+  position: fixed;
+  z-index: 70;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  font-size: 14px;
+  padding: 10px 18px;
+  box-shadow: 0 5px 24px #122d231a;
+}
+.studioBusy {
+  height: 3px;
+  background: var(--brand);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studioBusy {
+    animation: studioSaving 0.85s ease-in-out infinite alternate;
+  }
+  @keyframes studioSaving {
+    from {
+      opacity: 0.2;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.activeRehearsal,
+.studioMembers {
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 12px;
+  padding-top: 24px;
+  margin-top: 24px;
+}
+.activeRehearsal {
+  border-block: 1px solid var(--rule);
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  gap: 6px;
+}
+.activeRehearsal p,
+.studioMembers p {
+  color: var(--shade);
+}
+.activeRehearsal .plainAction {
+  width: fit-content;
+}
+.memberLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  border-block: 1px solid var(--rule);
+  flex-wrap: wrap;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chatSpin {
+    animation: chatSpin 1s linear infinite;
+  }
+  @keyframes chatSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+.startStudio {
+  padding-block: clamp(20px, 5dvh, 56px);
+}
+.startStudio .welcome {
+  min-height: min(760px, 84dvh);
+}
+.startStudio h1 {
+  font-size: clamp(38px, 5.6vw, 74px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.startStudio .welcomeCopy,
+.startStudio .welcomeCopy > div {
+  min-width: 0;
+  width: 100%;
+}
+.startStudio .welcomeCopy {
+  align-self: stretch;
+}
+.startStudio .welcomeCopy p {
+  color: var(--shade);
+  line-height: 1.5;
+}
+.startStudio .fields {
+  font-size: 15px;
+}
+.startStudio .inline {
+  flex-wrap: wrap;
+}
+@media (min-width: 761px) {
+  .startStudio .welcome > img {
+    height: min(760px, 84dvh);
+    position: sticky;
+    top: 6dvh;
+  }
+}
+@media (max-width: 760px) {
+  .startStudio .welcome {
+    min-height: 0;
+  }
+}
+.portfolioBudget {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 24px;
+  gap: 20px;
+  border-block: 1px solid var(--rule);
+  margin: 24px 0 32px;
+}
+.portfolioBudget dt {
+  color: var(--shade);
+}
+.portfolioBudget dd {
+  font: 490 clamp(24px, 2.4vw, 36px)/1.3 var(--display);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.portfolioBudget div:last-child dd {
+  color: var(--brand);
+}
+@media (max-width: 640px) {
+  .portfolioBudget {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .portfolioBudget div {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+}
