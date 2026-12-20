@@ -1,5 +1,7 @@
 import Studio from '@/components/Studio'
-import { requireChatGPTUser } from '../chatgpt-auth'
+import { chatGPTSignInPath } from '../chatgpt-auth'
+import { organizer } from '@/server/demo'
+import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +14,6 @@ export default async function Organizer({
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === 'string') params.set(key, value)
   }
-  await requireChatGPTUser('/organizer' + (params.size ? '?' + params : ''))
+  if (!(await organizer())) redirect(chatGPTSignInPath('/organizer' + (params.size ? '?' + params : '')))
   return <Studio />
 }

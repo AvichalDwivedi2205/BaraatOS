@@ -1,17 +1,19 @@
-// Built local Worker only. Each run has a fresh organizer and two independent invitations.
+// Each run has a fresh organizer and two independent invitations. Only loopback uses test identities.
 import { chromium } from 'playwright'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const port = Number(process.env.STUDIO_PORT || 5249)
 assert(Number.isInteger(port) && port > 1024 && port < 65535)
-const baseURL = 'http://127.0.0.1:' + (port + 1)
+const remote = process.env.BARAATOS_DEMO_URL
+if (remote) assert.match(remote, /^https:\/\/[a-z0-9.-]+\.chatgpt\.site$/)
+const baseURL = remote || 'http://127.0.0.1:' + (port + 1)
 const browser = await chromium.launch({ channel: 'chrome' })
 const profile = () =>
   browser.newContext({
     baseURL,
     viewport: { width: 1340, height: 852 },
-    extraHTTPHeaders: {
+    extraHTTPHeaders: remote ? undefined : {
       'oai-authenticated-user-id': randomUUID(),
       'oai-authenticated-user-email': 'test@example.invalid',
     },
@@ -26,7 +28,7 @@ const a = await host.newPage(),
   b = await riya.newPage()
 const errors = []
 for (const page of [a, b]) {
-  page.setDefaultTimeout(9000)
+  page.setDefaultTimeout(remote ? 30000 : 9000)
   page.on('pageerror', (e) => errors.push(e.name))
 }
 async function request(ctx, path, data, status = 200) {
@@ -75,6 +77,13 @@ async function responsive(page, checkNotice = false) {
   await page.setViewportSize(previous)
 }
 try {
+  if (remote) {
+    for (const visitor of [host, stranger]) {
+      await request(visitor, '/api/host?portfolio=1', null, 401)
+      await request(visitor, '/api/demo', {}, 201)
+      assert.match((await request(visitor, '/api/host?portfolio=1')).user.id, /^demo:/)
+    }
+  }
   const { wedding: w } = await request(host, '/api/host', { action: { type: 'rehearse', scene: 'rain' } })
   const before = await portfolio()
   const others = (s) => s.list.filter((x) => x.id !== w.id)

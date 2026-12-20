@@ -8,6 +8,7 @@ export function Organizers() {
   const owner = owners.includes(w.id)
   const [id, setId] = useState('')
   const [remove, confirm] = useState('')
+  if (user.id.startsWith('demo:')) return <p>Organizer assignments are available in a signed-in workspace.</p>
   return (
     <section className="studioMembers">
       <h2>Organizers</h2>
@@ -69,7 +70,7 @@ export function Organizers() {
 }
 
 export function InviteAccess({ children }) {
-  const { g, run, busy, notice } = useDesk()
+  const { g, run, busy, notice, user } = useDesk()
   const [url, setUrl] = useState('')
   const [confirm, ask] = useState(false)
   const [revoked, setRevoked] = useState(false)
@@ -123,7 +124,10 @@ export function InviteAccess({ children }) {
             </div>
           )}
           <p className="hint space">
-            Links expire after seven days. Copy this link before leaving the page.
+            {user.id.startsWith('demo:')
+              ? 'This link expires with your demo.'
+              : 'Links expire after seven days.'}{' '}
+            Copy this link before leaving the page.
           </p>
           <div className="inline space">
             <Btn secondary to="invite" id={g.id}>

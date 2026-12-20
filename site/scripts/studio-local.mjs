@@ -36,6 +36,7 @@ for (const [name, file] of [
   ['studio_threads', '0001_studio'],
   ['album_photos', '0002_memories'],
   ['album_sharing', '0003_album_sharing'],
+  ['demo_passes', '0004_demo_passes'],
 ]) {
   if (!tables.includes('"' + name + '"'))
     execFileSync(process.execPath, [

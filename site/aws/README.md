@@ -1,6 +1,6 @@
 # Memories on AWS
 
-The app runs locally with four D1 migrations and no AWS account. The optional AWS configuration serves one wedding per processor and Studio credential scope. Private image bytes live in S3. Studio keeps captions, event membership, moderation, names and likes in D1. Filtering and sorting run on the authorized subset in the browser. The photo path works independently of booking approvals, the alert queue and the assistant.
+The app runs locally with five D1 migrations and no AWS account. The optional AWS configuration serves one wedding per processor and Studio credential scope. Private image bytes live in S3. Studio keeps captions, event membership, moderation, names and likes in D1. Filtering and sorting run on the authorized subset in the browser. The photo path works independently of booking approvals, the alert queue and the assistant.
 
 ## What ran
 

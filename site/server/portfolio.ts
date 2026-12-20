@@ -61,7 +61,7 @@ export async function portfolio(db:D1Database,user:Identity,since?:string|null):
 export async function member(db:D1Database,row:Row,userId:string,remove:boolean){
   const id=textField(userId,'an organizer ID',256)
   flag(remove,'whether to remove this organizer')
-  requireThat(id!==row.owner&&!/\s/.test(id),'Choose a different organizer ID.')
+  requireThat(id!==row.owner&&!id.startsWith('demo:')&&!/\s/.test(id),'Choose a different organizer ID.')
   const match='SELECT id FROM weddings WHERE id=? AND owner=? AND version=?'
   const args=[row.id,row.owner,row.version]
   const current=await db.prepare(`SELECT EXISTS (SELECT 1 FROM wedding_members WHERE wedding=? AND user_id=?) AS assigned

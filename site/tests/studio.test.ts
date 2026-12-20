@@ -18,7 +18,10 @@ function binding(sqlite:DatabaseSync){
     return {
       bind(...params:SQLInputValue[]){
         return {
-          first:()=>statement.get(...params)??null,
+          first:(key?:string)=>{
+            const row=statement.get(...params)
+            return (key?row?.[key]:row)??null
+          },
           all:()=>({results:statement.all(...params)}),
           run:()=>({meta:statement.run(...params)}),
           execute(){return /^SELECT/.test(sql)?this.all():this.run()},
@@ -100,6 +103,9 @@ function migrate(file=':memory:'){
   old.demo=false
   sqlite.prepare('INSERT INTO weddings VALUES(?,?,?,?,?,?)').run(old.id,'first',old.couple,7,JSON.stringify(old),1)
   migration('0001_studio')
+  migration('0002_memories')
+  migration('0003_album_sharing')
+  migration('0004_demo_passes')
   env.DB=binding(sqlite)
   return {sqlite,old}
 }
@@ -305,4 +311,27 @@ test('chats and drafts survive reload, respect access changes and leave quotes u
   await host('first',grant(false),w.id,3)
   assert.deepEqual((await chat('second')).rooms,{})
   await chat('second',{...save,weddings:[w.id,'obsolete']},409)
+})
+
+test('demo access expires, cleanup is scoped, and real owners cannot assign demo principals',async t=>{
+  const {sqlite,old}=migrate()
+  t.after(()=>sqlite.close())
+  const {reserveDemo}=await import('../server/demo')
+  const db=env.DB as unknown as D1Database
+  const pass=await reserveDemo(db,true)
+  assert.ok(pass?.cookie.includes('; Secure'))
+  assert.ok(pass)
+  const cookie=pass.cookie.split(';')[0]
+  await call('','host',{action:{type:'rehearse',scene:'rain'}},200,cookie)
+  const {data}=await call<Portfolio>('','host?portfolio=1',undefined,200,cookie)
+  assert.equal(data.list.length,4)
+  assert.equal(data.list.some(w=>w.id===old.id),false)
+  assert.equal((await call<Portfolio>('first','host?portfolio=1',undefined,200,cookie)).data.list.length,1)
+  await host('first',{type:'member',userId:pass.owner,remove:false},old.id,7,422)
+  await call('','host?portfolio=1',undefined,401,'ba_demo='+pass.owner.slice(5))
+  sqlite.prepare('UPDATE demo_passes SET expires=0 WHERE owner=?').run(pass.owner)
+  await call('','host?portfolio=1',undefined,401,cookie)
+  await reserveDemo(db,true)
+  assert.equal((await authorizedWeddings(pass.owner)).length,0)
+  assert.equal((await authorizedWeddings('first'))[0].id,old.id)
 })

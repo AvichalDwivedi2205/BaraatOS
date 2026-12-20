@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { z } from 'zod'
-import { getChatGPTUser } from '@/app/chatgpt-auth'
+import { organizer } from './demo'
 import type { Album, Photo } from '../lib/memories'
 import { authorized, accessArgs, unpack, type Row } from './portfolio'
 import { invitationSession } from './store'
@@ -126,7 +126,7 @@ async function access(req: Request, scope: 'host' | 'guest') {
       bind: () => [row.id, row.version, session, Date.now()],
     }
   }
-  const user = await getChatGPTUser()
+  const user = await organizer(req)
   const id = params.get('wedding')
   if (!id || !user) return
   const row = await prepare(

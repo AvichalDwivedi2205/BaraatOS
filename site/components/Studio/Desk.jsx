@@ -30,6 +30,7 @@ export function Desk({ workspace, mutate, busy, offline }) {
       url.set('wedding', workspace.route.screen === 'weddings' ? 'all' : workspace.route.wedding)
       for (const key of ['view', 'guest', 'event', 'item', 'topic', 'focus']) url.delete(key)
     }
+    if (user.id.startsWith('demo:') && url.get('screen') === 'create') url.set('screen', 'weddings')
     const requested = url.get('wedding')
     if (requested && requested !== 'all' && !list.some((x) => x.id === requested || x.code === requested)) {
       // An old link must never target another wedding that happens to share the same guest ID.

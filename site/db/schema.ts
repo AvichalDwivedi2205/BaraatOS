@@ -68,3 +68,9 @@ export const albumSharing = sqliteTable('album_sharing', {
   wedding: text('wedding').primaryKey().references(() => weddings.id, {onDelete: 'cascade'}),
   instant: integer('instant').notNull().default(0),
 })
+
+// Only the digest of a temporary demo cookie is stored. No signed-in account owns these records.
+export const demoPasses = sqliteTable('demo_passes', {
+  owner: text('owner').primaryKey(),
+  expires: integer('expires').notNull(),
+}, t => [index('demo_expiry').on(t.expires)])

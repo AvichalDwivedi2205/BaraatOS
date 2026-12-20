@@ -24,17 +24,23 @@ export const fullDate = (d) =>
     timeZone: 'Asia/Kolkata',
   })
 export function DayBoard() {
-  const { list, go, enter, tickets } = useDesk()
+  const { list, go, enter, tickets, user } = useDesk()
   const [filter, set] = useState('all')
   const groups = [...new Set(list.map((w) => w.date))].sort()
   return (
     <div className="dayPage">
       <div className="boardHead">
         <h1>All weddings</h1>
-        <button className="mainAction" onClick={() => go('create')}>
-          <Plus size={18} />
-          New wedding
-        </button>
+        {user.id.startsWith('demo:') ? (
+          <button className="mainAction" onClick={() => location.assign('/')}>
+            Demo options
+          </button>
+        ) : (
+          <button className="mainAction" onClick={() => go('create')}>
+            <Plus size={18} />
+            New wedding
+          </button>
+        )}
       </div>
       <div className="dayTabs">
         {[

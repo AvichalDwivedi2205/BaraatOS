@@ -325,9 +325,11 @@ export function StudioHeader() {
           <div className="railGroup">
             <h3>
               Weddings
-              <button title="Add wedding" aria-label="Add wedding" onClick={() => go('create')}>
-                <Plus size={16} />
-              </button>
+              {!user.id.startsWith('demo:') && (
+                <button title="Add wedding" aria-label="Add wedding" onClick={() => go('create')}>
+                  <Plus size={16} />
+                </button>
+              )}
             </h3>
             {list.map((x) => (
               <button
@@ -364,7 +366,7 @@ export function StudioHeader() {
             <span>{user.name.charAt(0)}</span>
             <b>
               {user.name}
-              <small>Organizer</small>
+              <small>{user.id.startsWith('demo:') ? 'Organizer · Demo' : 'Organizer'}</small>
             </b>
             <ChevronsUpDown size={16} />
           </button>
@@ -374,24 +376,30 @@ export function StudioHeader() {
                 <CalendarHeart size={17} />
                 Manage weddings
               </button>
-              <button onClick={() => go('create')}>
-                <Plus size={17} />
-                New wedding
-              </button>
-              <button
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(user.id)
-                    notice('Organizer ID copied')
-                  } catch {
-                    window.prompt('Copy your organizer ID', user.id)
-                  }
-                  setMenu('')
-                }}
-              >
-                <Copy size={17} />
-                Copy my organizer ID
-              </button>
+              {user.id.startsWith('demo:') ? (
+                <button onClick={() => location.assign('/')}>Demo options</button>
+              ) : (
+                <>
+                  <button onClick={() => go('create')}>
+                    <Plus size={17} />
+                    New wedding
+                  </button>
+                  <button
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(user.id)
+                        notice('Organizer ID copied')
+                      } catch {
+                        window.prompt('Copy your organizer ID', user.id)
+                      }
+                      setMenu('')
+                    }}
+                  >
+                    <Copy size={17} />
+                    Copy my organizer ID
+                  </button>
+                </>
+              )}
               <button onClick={() => go('sample')}>
                 <RotateCcw size={17} />
                 Try a scenario

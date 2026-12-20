@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import type { Wedding, Action, ActionResult } from '@/lib/types'
 import { project, updateConsent } from '../lib/guest-view'
 import { createWedding, sampleWedding } from './engine'
-import { getChatGPTUser } from '@/app/chatgpt-auth'
+import { organizer, isTrial } from './demo'
 import { travelReplay } from './travel'
 import { runPlanner } from './service'
 import { answerGuest } from './concierge'
@@ -44,7 +44,7 @@ async function write(row:Row,w:Wedding,auth:{userId:string}|{session:string}){
 }
 
 async function host(req:Request,body?:Body){
-  const user=await getChatGPTUser()
+  const user=await organizer(req)
   if(!user)return err('Sign in to open your weddings.',401)
   const userId=user.userId, params=new URL(req.url).searchParams
   if(!body&&params.get('portfolio')==='1'){
@@ -52,6 +52,8 @@ async function host(req:Request,body?:Body){
     return json(await portfolio(db(),{id:userId,name:user.displayName},since))
   }
   const action=body?.action
+  if(isTrial(userId) && action && ['create','sample','member'].includes(action.type))
+    return err('Sign in to create weddings or manage organizers.',403)
   if(action?.type==='rehearse'){
     const samples=await rehearsal(action.scene,runPlanner)
     await resetExamples(db(),userId,samples)
@@ -102,7 +104,7 @@ async function host(req:Request,body?:Body){
     }
     const token=opaque()
     const r=await db().prepare('INSERT INTO invitations (id,wedding,guest,expires) SELECT ?,id,?,? FROM ('+match+')')
-      .bind(await digest(token),guest,Date.now()+7*86400000,...args).run()
+      .bind(await digest(token),guest,user.expires ?? Date.now()+7*86400000,...args).run()
     return r.meta.changes?respond({invitation:'/guest#'+token}):conflict()
   }
   const {result,changed}=action.type==='disruption'

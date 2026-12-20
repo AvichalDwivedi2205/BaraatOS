@@ -2,6 +2,14 @@
 
 The organizer starts with assigned weddings in Jaipur. **All weddings** combines deadlines and search results, while each wedding keeps its own plans, conversations, approvals and balance. Guests use a private invitation to see only their itinerary, ride, room, event changes and directions.
 
+## Open the hosted demo
+
+A signed-out visitor can start as the organizer or open Riya’s invitation from the homepage. Either option creates the same four sample weddings for that browser. Use **Demo options** to switch roles. The Mira and Arjun sample starts with instant photo sharing enabled. Use fictional data only.
+
+The six-hour demo pass is a random HTTP-only cookie. D1 stores its digest and expiry. Demo invitations expire with that pass. Starting a new demo cleans up expired workspaces in batches of twelve, with up to 200 active passes. Signed-in organizers always use their platform identity and can create their own weddings or assign other organizers. This deployment depends on the Sites identity gateway. Never put the local identity adapter on a public interface.
+
+Run `node tests/demo.mjs` against a running local Studio instance to check both visitor roles. To check a deployed Site, set `BARAATOS_DEMO_URL` to its HTTPS origin without a trailing slash and run `node tests/demo.mjs` and `npm run test:monsoon`. These checks use disposable demo sessions and synthetic data.
+
 ## Start a rehearsal
 
 On this Mac, double-click **Open BaraatOS.command** in the workspace root. If the local app is already running, use [All weddings](http://127.0.0.1:5249/organizer?screen=weddings&wedding=all). The launch script uses Google Cloud when a local Python environment and configured project are available.
@@ -71,6 +79,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_studio.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_memories.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0003_album_sharing.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0004_demo_passes.sql
 npm run dev -- --port 5249 --hostname 127.0.0.1
 ```
 

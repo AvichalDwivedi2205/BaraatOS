@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { z } from 'zod'
-import { getChatGPTUser } from '@/app/chatgpt-auth'
+import { organizer } from './demo'
 import { project } from '../lib/guest-view'
 import { accessArgs, authorized, unpack, type Row } from './portfolio'
 import { askOrganizer } from './organizer-chat'
@@ -91,7 +91,7 @@ function scoped(value: z.infer<typeof room>, ids: Set<string>) {
 
 export async function conversation(req: Request) {
   try {
-    const user = await getChatGPTUser()
+    const user = await organizer(req)
     if (!user) return invalid('Sign in to open your conversations.', 401)
     const uid = user.userId
     const read = env.DB!.prepare('SELECT * FROM weddings WHERE ' + authorized + ' ORDER BY rowid')
