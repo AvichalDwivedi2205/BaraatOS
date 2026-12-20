@@ -14,11 +14,14 @@
     "db:generate": "drizzle-kit generate",
     "test": "tsx --test server/*.test.ts tests/*.test.ts",
     "test:access": "node --test tests/access.mjs",
-    "test:flow": "node tests/flow.mjs",
+    "test:flow": "node tests/studio-flow.mjs",
+    "test:studio": "node tests/studio-launch.mjs && node tests/studio-flow.mjs && node tests/studio-travel.mjs",
+    "test:latency": "node tests/trial-studio.mjs",
+    "studio": "node scripts/studio-local.mjs",
     "check": "tsc --noEmit",
     "seed": "node scripts/sample.mjs",
     "reset": "node scripts/sample.mjs --reset",
-    "test:travel": "node tests/travel.mjs"
+    "test:travel": "node tests/studio-travel.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
