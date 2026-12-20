@@ -1092,3 +1092,334 @@
     font-size: 11px;
   }
 }
+.answerCases {
+  margin-top: 14px;
+  max-width: 580px;
+}
+.answerCases button {
+  width: 100%;
+  display: flex;
+  justify-content: start;
+  gap: 14px;
+  min-height: 66px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
+  font-weight: 555;
+}
+.answerCases button:hover {
+  color: var(--brand);
+}
+.answerCases button:hover small {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.answerCases button span:nth-child(2) {
+  text-align: left;
+  flex: 1;
+}
+.answerCases .venueArt {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.answerCases small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+}
+.answerCases time {
+  font-size: 13px;
+  white-space: nowrap;
+  font-weight: 490;
+  color: #865623;
+}
+.answerCases svg {
+  color: var(--shade);
+}
+.D.host .panel .venueDetail {
+  border-radius: 12px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.8;
+}
+@media (max-width: 700px) {
+  .answerCases button {
+    gap: 10px;
+  }
+  .answerCases .venueArt {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .answerCases small {
+    font-size: 13px;
+  }
+  .answerCases time {
+    font-size: 12px;
+  }
+  .D.host .page-home .barLeft {
+    gap: 7px;
+  }
+  .D.host .wrap .title:has(> .btn):not(:has(> .inline)) {
+    gap: 12px;
+  }
+  .D.host:is(.page-schedule, .page-halls, .page-people, .page-seats) .wrap .title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .D.host:is(.page-schedule, .page-halls, .page-people, .page-seats) .wrap .title .btn {
+    font-size: 13px;
+    min-height: 40px;
+    padding: 9px 13px;
+    margin-top: 14px;
+    justify-self: end;
+  }
+  .D.host:is(.page-schedule, .page-halls, .page-people, .page-seats) .wrap .title p {
+    font-size: 13px;
+  }
+  .D.page-schedule .panel .line .end {
+    display: none;
+  }
+}
+.topicIcon {
+  display: none;
+}
+@media (max-width: 374px) {
+  .askControls .topicIcon {
+    display: block;
+  }
+  .askControls .topicButton:has(.topicIcon) > span,
+  .askControls .topicButton:has(.topicIcon) > svg:last-child {
+    display: none;
+  }
+  .askControls .topicButton:has(.topicIcon) {
+    width: 34px;
+  }
+  .askControls .chatPicker .pickButton {
+    max-width: calc(100vw - 196px);
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .askControls .chatPicker .pickButton .venueArt {
+    display: none;
+  }
+  .askControls .topicsPop {
+    position: fixed;
+    bottom: 31dvh;
+    left: 9vw;
+    right: auto;
+    width: 82vw;
+  }
+  .working .askControls .topicsPop {
+    bottom: 105px;
+  }
+}
+
+/* Leave native keyboard selection intact and inset the indicator from the field edge. */
+.D :is(.searchline, .fields) select,
+.D.page-travel select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 13px 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2356655c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 16px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+@media (forced-colors: active) {
+  .D :is(.searchline, .fields) select,
+  .D.page-travel select {
+    appearance: auto;
+    background-image: none;
+    padding-inline: 10px;
+  }
+}
+.D .directory > .panel:first-child {
+  container-type: inline-size;
+}
+.D .searchline {
+  grid-template-columns: minmax(0, 1fr) 157px;
+  gap: 10px;
+}
+@container (max-width:317px) {
+  .D .searchline {
+    grid-template-columns: 1fr;
+  }
+}
+.D .guestViews {
+  display: flex;
+  gap: 23px;
+  margin: 0 0 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.D .guestViews button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: 15px;
+  padding: 10px 0 12px;
+  color: var(--shade);
+  font-weight: 500;
+}
+.D .guestViews button[aria-pressed='true'] {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 650;
+}
+.D .roomRegister {
+  max-width: 810px;
+}
+.D .roomRegister .finderField {
+  margin: 0 0 12px;
+  width: 100%;
+  max-width: 100%;
+}
+.D .hotelHeading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  align-items: baseline;
+  padding: 27px 0 6px;
+  color: var(--shade);
+  font-size: 14px;
+}
+.D .hotelHeading h2 {
+  font-size: 26px;
+  color: var(--ink);
+  margin: 0;
+}
+.D .roomRow,
+.D .stayKey {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+  text-align: left;
+  padding: 16px 2px;
+  font-size: 15px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+.D .stayKey {
+  padding: 17px 0;
+  margin: 0;
+}
+.D .roomRow svg,
+.D .stayKey svg {
+  color: var(--brand);
+  flex-shrink: 0;
+}
+.D .roomRow span:first-of-type,
+.D .stayKey span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+  font-weight: 600;
+}
+.D .roomRow small,
+.D .roomRow span + span,
+.D .stayKey small {
+  color: var(--shade);
+  font-weight: 450;
+  font-size: 14px;
+}
+.D .roomRow small,
+.D .stayKey small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.D .roomRow:hover,
+.D .stayKey:hover {
+  color: var(--brand);
+  background: var(--tint);
+}
+.D .stayKey strong {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 25px;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+.D .guestWrap .tripPop dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .D .roomRow,
+  .D .stayKey {
+    gap: 11px;
+  }
+  .D .roomRow span + span {
+    max-width: 94px;
+    text-align: right;
+    font-size: 13px;
+  }
+  .D .roomRow small,
+  .D .stayKey small {
+    font-size: 13px;
+  }
+  .D .guestViews {
+    margin-bottom: 16px;
+  }
+  .D .stayKey strong {
+    font-size: 23px;
+  }
+  .D .directory:not(.seating) .line small {
+    line-height: 1.45;
+  }
+}
+.D.page-travel .wrap.inner {
+  width: min(656px, 100% - 40px);
+  padding-top: clamp(20px, 4.5dvh, 56px);
+  margin-inline: auto;
+}
+.D.page-events .guestIntro {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  justify-content: start;
+}
+.D.page-events .eventBlock p {
+  max-width: 42ch;
+  text-wrap: pretty;
+}
+@media (max-width: 580px) {
+  .D.page-travel .wrap.inner {
+    padding-top: 18px;
+    width: calc(100% - 36px);
+  }
+  .D.page-events .guestIntro h1 {
+    font-size: 38px;
+  }
+}
+@media (max-height: 670px) and (max-width: 580px) {
+  .D.page-travel .wrap.inner {
+    padding-top: 9px;
+  }
+}
+.D .barLeft .pagePicker {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.D .barLeft .pickButton {
+  width: max-content;
+  max-width: 100%;
+}
+.D .roomRow span + span {
+  text-wrap: balance;
+}
+@media (max-width: 750px) and (max-height: 570px) {
+  .D.shelled .masthead {
+    display: grid;
+    grid-template-rows: 50px 44px;
+    height: 94px;
+  }
+}
