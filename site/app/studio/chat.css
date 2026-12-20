@@ -386,3 +386,255 @@
 .working .askControls {
   margin-top: 8px;
 }
+.threadTitle,
+.decisionTop,
+.pairFact,
+.decisionBottom {
+  justify-content: space-between;
+}
+.threadTitle,
+.decisionTop {
+  font-size: 14px;
+  color: var(--shade);
+  font-weight: 520;
+  gap: 12px;
+}
+.threadTitle {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.messages {
+  padding: 0 0 32px;
+}
+.messages > div:last-child {
+  scroll-margin-bottom: 200px;
+}
+.turn {
+  margin-top: 32px;
+  animation: arrive 0.2s ease-out;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+.question {
+  width: fit-content;
+  max-width: 88%;
+  padding: 11px 18px;
+  border-radius: 20px 20px 4px 20px;
+  background: #e9efe8;
+  margin: 0 0 23px auto;
+  white-space: pre-wrap;
+}
+.answer p,
+.entry p,
+.decisionText > p,
+.past > p {
+  white-space: pre-line;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.answer .plainAction {
+  margin-top: 4px;
+  gap: 3px;
+}
+.plainAction {
+  color: var(--brand);
+  font-weight: 590;
+  font-size: 14px;
+  min-height: 42px;
+}
+.plainAction:hover,
+.decisionBottom button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.due {
+  gap: 8px;
+  color: #815331;
+}
+.decisionText {
+  max-width: 100%;
+  animation: arrive 0.2s ease-out;
+}
+.decisionText h1,
+.past h1 {
+  font-size: clamp(36px, 4vw, 49px);
+  line-height: 1.08;
+  letter-spacing: -0.038em;
+  font-weight: 415;
+}
+.decisionText h1 {
+  margin: 25px 0 14px;
+  text-wrap: pretty;
+}
+.decisionText > p {
+  font-size: 18px;
+  max-width: 590px;
+  color: #45574e;
+}
+.lineActions {
+  margin-top: 24px;
+  gap: 8px 22px;
+  flex-wrap: wrap;
+}
+.mainAction {
+  min-height: 45px;
+  background: var(--button);
+  border-radius: 26px;
+  color: white;
+  font-size: 15px;
+  font-weight: 550;
+  padding: 10px 21px;
+}
+.caseNav {
+  margin-right: -9px;
+}
+.caseNav .simpleIcon {
+  width: 34px;
+  height: 34px;
+}
+.caseName {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  gap: 6px;
+}
+.casePicker {
+  width: min(310px, 89vw);
+}
+.casePicker button small {
+  white-space: nowrap;
+}
+.approveBox {
+  margin-top: 25px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.approveBox p {
+  font-size: 15px;
+  margin: 12px 0;
+}
+.pairFact {
+  padding: 8px 0;
+  gap: 12px;
+}
+.pairFact > span {
+  color: var(--shade);
+  font-size: 14px;
+}
+.pairFact strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+  gap: 6px;
+  font-weight: 560;
+}
+.tripOptions button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+.tripOptions button:hover {
+  border-color: var(--rule);
+}
+.tripOptions button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--brand);
+}
+.tripOptions strong {
+  font-weight: 600;
+}
+.tripOptions button span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.decisionBottom {
+  margin-top: 16px;
+  gap: 16px;
+}
+.decisionBottom button,
+.decisionBottom small {
+  font-size: 13px;
+  color: var(--shade);
+}
+.past {
+  padding: clamp(30px, 8dvh, 92px) 0 60px;
+}
+.past > h1 {
+  margin-bottom: 24px;
+}
+.past > p {
+  margin: 24px 0;
+  color: var(--shade);
+}
+.subnav {
+  gap: 26px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 12px;
+}
+.subnav button {
+  color: var(--shade);
+  font-size: 14px;
+  padding: 11px 0;
+  border-bottom: 2px solid transparent;
+}
+.subnav button[aria-pressed='true'] {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.entry {
+  border-top: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.entry summary {
+  color: var(--ink);
+  list-style: none;
+  font-size: 17px;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-weight: 540;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.entry summary small {
+  margin-top: 3px;
+  font-size: 14px;
+}
+.entry[open] > summary svg {
+  transform: rotate(180deg);
+}
+.entry p,
+.entry details,
+.entry div {
+  margin-top: 12px;
+}
+.entry b {
+  font-weight: 600;
+}
+.entry details summary {
+  font-size: 14px;
+  color: var(--brand);
+}
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+@keyframes arrive {
+  from {
+    transform: translateY(4px);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
