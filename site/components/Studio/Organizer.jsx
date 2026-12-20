@@ -27,6 +27,7 @@ import { by, clockText } from '@/lib/studioQueue'
 import { GuestEdit, Chair, HallEdit, EventEdit, QR } from '@/components/Manage'
 import { WeddingForm } from '@/components/WeddingForm'
 import Travel from './Travel'
+import Memories from '../Memories'
 import { guides, useDesk, indoorPlan, disruption, VenueArt } from './context'
 import { Clock, Label, Title, Panel, Line, Btn, Couple, MenuList, Summary, SeatMap } from './Elements'
 import { AssignRoom, GuestViews, RoomRegister, StayEditor } from './Lodging'
@@ -95,6 +96,8 @@ export function Organizer() {
     frame(two(<Panel>{children}</Panel>), title, back, sub, action)
   let body
   switch (page) {
+    case 'memories':
+      return <Memories key={w.id} wedding={w.id} offline={offline} />
     case 'create':
     case 'settings':
       body = pad(

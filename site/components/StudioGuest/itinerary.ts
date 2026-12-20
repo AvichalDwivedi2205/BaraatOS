@@ -2,7 +2,7 @@ import { time } from '@/lib/format'
 import { hallName, stayName } from '@/lib/locations'
 import type { GuestView, WeddingEvent } from '@/lib/types'
 
-export type GuestPage = 'today' | 'events' | 'venue' | 'invite' | 'rsvp' | 'delay' | 'access'
+export type GuestPage = 'memories' | 'today' | 'events' | 'venue' | 'invite' | 'rsvp' | 'delay' | 'access'
 export type Go = (page: GuestPage, eventId?: string) => void
 export type Detail = 'train' | 'car' | 'stay'
 export type Moment = { start: string; end?: string; title: string; desc?: string } & (

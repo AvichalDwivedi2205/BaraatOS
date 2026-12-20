@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { BedDouble, CalendarRange, ChevronRight, Eye, Mail, MapPin, Sparkles, Sun, WifiOff, X } from 'lucide-react'
+import { BedDouble, CalendarRange, ChevronRight, Eye, Images, Mail, MapPin, Sparkles, Sun, WifiOff, X } from 'lucide-react'
 import type { Act, Action, GuestView } from '@/lib/types'
 import { checkInText, roomName } from '@/lib/locations'
 import { itinerary, type Detail, type Go, type GuestPage } from './itinerary'
 import { Access, Contact, Modal, TripDetails, rsvpText } from './Parts'
 import { Delay, Reply } from './Forms'
+import Memories from '../Memories'
 import Invitation, { Lotus } from './Invitation'
 import { Schedule, Route } from './Route'
 import Today, { Agenda } from './Today'
@@ -29,6 +30,7 @@ const destinations = [
   ['today', 'Today', Sun],
   ['events', 'Schedule', CalendarRange],
   ['venue', 'My seat', MapPin],
+  ['memories', 'Memories', Images],
   ['invite', 'Invitation', Mail],
 ] as const
 
@@ -152,7 +154,9 @@ export default function GuestExperience({
   const agenda = <Agenda w={w} trip={trip} go={go} show={setDetail} />
   const shared = { w, trip, go, room, ask: preview && ask }
   const content =
-    page === 'invite' ? (
+    page === 'memories' ? (
+      <Memories key={w.invitationKey} invitationKey={w.invitationKey} preview={preview} guestId={g.id} offline={offline} />
+    ) : page === 'invite' ? (
       <Invitation w={w} go={go} />
     ) : page === 'rsvp' ? (
       <Reply key={g.rsvp} {...forms} />

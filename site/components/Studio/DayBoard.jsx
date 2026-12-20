@@ -145,6 +145,7 @@ export function CrossTool() {
     schedule = page === 'schedule',
     travel = page === 'travel',
     budget = page === 'settings',
+    memories = page === 'memories',
     seat = page === 'seats'
   if (guests && showRooms)
     return (
@@ -189,7 +190,7 @@ export function CrossTool() {
       hall = by(x.halls, e?.hallId || next?.hallId),
       count = x.assignments.filter((a) => a.eventId === next?.id).length,
       trip = waitingForHost(x).find((t) => t.g?.id === g?.id && t.kind === 'trip')
-    const name = guests || travel ? g.name : schedule ? e.name : budget || seat ? x.couple : x.venue
+    const name = guests || travel ? g.name : schedule ? e.name : budget || seat || memories ? x.couple : x.venue
     const info = guests
       ? [x.couple, roomName(g.stay)].filter(Boolean).join(' · ')
       : travel
@@ -200,7 +201,7 @@ export function CrossTool() {
             ? money(x.committed) + ' of ' + money(x.budget) + ' committed'
             : seat
               ? (next?.name || 'No upcoming event') + (hall ? ' · ' + hall.name : '')
-              : x.couple + ' · ' + x.address
+              : memories ? x.venue + ' · ' + x.city : x.couple + ' · ' + x.address
     const side = guests
       ? rsvpText[g.rsvp]
       : travel
@@ -217,7 +218,7 @@ export function CrossTool() {
               ? next?.seated
                 ? count + ' of ' + attending(x) + ' seated'
                 : 'Open seating'
-              : x.halls.length + ' spaces'
+              : memories ? 'Open album' : x.halls.length + ' spaces'
     const open = () =>
       trip && travel
         ? enter(x, 'pending', '', { focus: x.id + '@' + trip.key })

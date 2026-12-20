@@ -6,6 +6,7 @@ import {
   CalendarDays,
   MapPin,
   Armchair,
+  Images,
   CarFront,
   TrainFront,
   House,
@@ -39,6 +40,7 @@ export const guides = {
   travel: 'Travel',
   halls: 'Venues',
   seats: 'Seating',
+  memories: 'Memories',
   history: 'History',
   more: 'All tools',
   weddings: 'Weddings',
@@ -75,6 +77,7 @@ export const icons = {
   travel: CarFront,
   halls: Castle,
   seats: Armchair,
+  memories: Images,
   history: History,
   more: Menu,
   settings: Settings2,
@@ -110,7 +113,7 @@ export const disruption = {
   minutes: 45,
   limit: 50000,
 }
-export const toolsList = ['people', 'halls', 'schedule', 'travel', 'seats', 'settings']
+export const toolsList = ['people', 'halls', 'schedule', 'travel', 'seats', 'memories', 'settings']
 export const toolLabel = (k) => ({ settings: 'Budget', travel: 'Travel & stays' })[k] || guides[k]
 export const weddingKey = (x) => x.code || x.id
 export const firstGuest = (x) => x.guests.find((g) => g.id === 'riya') || x.guests[0]

@@ -22,7 +22,8 @@
     "check": "tsc --noEmit",
     "seed": "node scripts/sample.mjs",
     "reset": "node scripts/sample.mjs --reset",
-    "test:travel": "node tests/studio-travel.mjs"
+    "test:travel": "node tests/studio-travel.mjs",
+    "test:memories": "node tests/memories.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
