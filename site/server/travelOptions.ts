@@ -70,13 +70,13 @@ function hotels(w:Wedding,g:Guest,p:TravelPlan,event:WeddingEvent):TravelOption[
   const after=shift(ready,60)>event.start || g.travel?.some(n=>n.kind==='cab'||n.kind==='train'&&n.status==='cancelled')
   const checkIn=after?shift(last,30):ready
   return ([
-    ['Raj Garden Inn','201',1800,true],
-    ['Neem Courtyard','103',2200,true],
-    ['Kesar Residency','306',1550,false],
-  ] as const).map(([hotel,room,price,stepFree],i)=>{
+    ['Raj Garden Inn','201','2',1800,true],
+    ['Neem Courtyard','103','1',2200,true],
+    ['Kesar Residency','306','3',1550,false],
+  ] as const).map(([hotel,room,floor,price,stepFree],i)=>{
     const reasons:string[]=[]
     if(w.guests.some(x=>x.stay?.hotel===hotel && x.stay.room===room)) reasons.push('That room is already assigned.')
-    const stay={hotel,room,address:w.city,checkIn,departure:after?undefined:shift(event.start,-30)}
+    const stay={hotel,room,floor,address:w.city,checkIn,departure:after?undefined:shift(event.start,-30)}
     return {id:'hotel-'+i,provider:hotel,stay,stepFree,cost:price*100,reasons,
       title:hotel+' · Room '+room,detail:w.city+' · Check in '+(after?'after the celebrations at ':'at ')+time(checkIn)}
   })

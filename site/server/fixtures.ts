@@ -24,10 +24,19 @@ function layouts(): Hall[] {
 const firstNames = ['Aarav', 'Diya', 'Kavya', 'Varun', 'Neha', 'Aditi', 'Kabir', 'Rohan', 'Meera', 'Zoya', 'Vikram', 'Ajay', 'Leena', 'Tara', 'Ayan', 'Isha']
 const families = ['Mehta', 'Kohli', 'Rao', 'Khan', 'Bose', 'Mathur', 'Reddy', 'Sen', 'Sethi', 'Nair', 'Bajaj', 'Shah', 'Saxena', 'Kapur', 'Chawla']
 
+export function fillSampleFloors(halls:Hall[]){
+  const floors:Record<string,string>={lawn:'Ground',lotus:'1',amber:'2',pearl:'Ground',palace:'1'}
+  const defaults=layouts()
+  for(const h of halls){
+    if(defaults.some(x=>x.id===h.id&&x.name===h.name))h.floor??=floors[h.id]
+  }
+}
+
 export function sampleWedding(): Wedding {
   const day = '2026-12-20'
   const at = (time: string) => timestamp(day + 'T' + time, 'sample time')
   const [lawn, amber, pearl, palace, lotus] = layouts()
+  fillSampleFloors([lawn, amber, pearl, palace, lotus])
   const reception = { id: 'reception', name: 'Reception', start: at('19:00'), end: at('23:00'), hallId: lawn.id, seated: true }
   const ceremony = { id: 'ceremony', name: 'Marriage ceremony', start: at('17:00'), end: at('18:30'), hallId: lotus.id, seated: true }
   for (const h of [lawn, amber, pearl, palace]) {
@@ -51,7 +60,7 @@ export function sampleWedding(): Wedding {
         train: 'Jaipur Express', station: 'Jaipur Junction', arrival: at('15:20'), point: 'Gate 2',
         pickup: at('15:35'), plate: 'RJ 14 KB 0707', driver: 'Dev Singh', contact: '+91 00000 00007',
       }
-      guest.stay = { hotel: 'Haveli Kesar', address: 'Civil Lines, Jaipur', room: '204', checkIn: at('16:05'), departure: at('16:35') }
+      guest.stay = { hotel: 'Haveli Kesar', address: 'Civil Lines, Jaipur', room: '204', floor: '2', checkIn: at('16:05'), departure: at('16:35') }
     }
     return guest
   })
