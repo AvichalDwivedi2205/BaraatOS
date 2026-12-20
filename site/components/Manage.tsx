@@ -543,22 +543,202 @@ export function GuestEdit({ w, g, ride, save, busy }: Editor & { g?: Guest; ride
     </form>
   )
 }
-function Chair({w,g,ev,hall,save,busy}:Editor&{g:Guest;ev:WeddingEvent;hall:Hall}){
-  const a=w.assignments.find(x=>x.eventId===ev.id&&x.guestId===g.id)
-  const [table,t]=useState(a?.table||1),[seat,s]=useState(a?.seat||1),[locked,lock]=useState(!!a?.locked)
-  const other=w.assignments.find(x=>x.eventId===ev.id&&x.table===table&&x.seat===seat&&x.guestId!==g.id)
-  const swap=w.guests.find(x=>x.id===other?.guestId)
-  const current:Assignment={table,seat,guestId:g.id,locked,hallId:hall.id,eventId:ev.id,revision:w.revision,seatId:[ev.id,hall.id,table,seat].join(':')}
-  return <div className="fields">
-    <h3>{g.name}</h3><p className="hint">{ev.name} · {hall.name} · {g.rsvp}</p>
-    {!ev.seated?<p>Open seating for this event.</p>:<>
-      <div className="pair"><label>Table<select disabled={a?.locked} value={table} onChange={e=>t(+e.target.value)}>{Array.from({length:hall.tables},(_,i)=><option key={i}>{i+1}</option>)}</select></label><label>Seat<select disabled={a?.locked} value={seat} onChange={e=>s(+e.target.value)}>{Array.from({length:8},(_,i)=><option key={i}>{i+1}</option>)}</select></label></div>
-      {swap&&<p className="warning">{a?'Swap with '+swap.name+'? They will move to Table '+a.table+', Seat '+a.seat+'.':swap.name+' is seated here. Choose a free seat.'}</p>}
-      <label className="tick"><input type="checkbox" checked={locked} onChange={e=>lock(e.target.checked)}/>Lock this physical seat</label>
-      <button className="btn" disabled={busy||!!(swap&&!a)} onClick={()=>save({type:'seat',eventId:ev.id,guestId:g.id,table,seat,locked,swapGuestId:swap?.id})}>{a?.locked&&!locked?'Release lock':swap?'Confirm seat swap':'Save assignment'}</button>
-      <Navigation hall={hall} assignment={current} mode="preview" stepFree={g.stepFree} halls={w.halls}/>
-    </>}
-  </div>
+function ExcludedSeats({
+  w,
+  values,
+  change,
+}: {
+  w: Wedding
+  values: string[]
+  change: (values: string[]) => void
+}) {
+  const [eventId, setEvent] = useState(w.events[0].id)
+  const [hallId, setHall] = useState(w.events[0].hallId)
+  const [table, setTable] = useState(1)
+  const [seat, setSeat] = useState(1)
+  const hall = w.halls.find((x) => x.id === hallId)!
+  const id = [eventId, hallId, table, seat].join(':')
+  const capacity = Math.min(8, hall.capacity - (table - 1) * 8)
+  function chooseHall(value: string) {
+    setHall(value)
+    setTable(1)
+    setSeat(1)
+  }
+  return (
+    <details>
+      <summary>Excluded seats · {values.length}</summary>
+      <div className="fields space">
+        {values.map((value) => {
+          const [eid, hid, t, n] = value.split(':')
+          return (
+            <div key={value} className="memberLine">
+              <span>
+                {w.events.find((e) => e.id === eid)?.name} · {w.halls.find((h) => h.id === hid)?.name} · T
+                {t} / S{n}
+              </span>
+              <button
+                type="button"
+                className="txt"
+                onClick={() => change(values.filter((v) => v !== value))}
+              >
+                Remove
+              </button>
+            </div>
+          )
+        })}
+        <div className="pair">
+          <label>
+            Event
+            <select
+              value={eventId}
+              onChange={(e) => {
+                setEvent(e.target.value)
+                chooseHall(w.events.find((x) => x.id === e.target.value)!.hallId)
+              }}
+            >
+              {w.events.map((e) => (
+                <option value={e.id} key={e.id}>
+                  {e.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Hall
+            <select value={hallId} onChange={(e) => chooseHall(e.target.value)}>
+              {options(w)}
+            </select>
+          </label>
+        </div>
+        <div className="pair">
+          <label>
+            Table to exclude from
+            <select
+              value={table}
+              onChange={(e) => {
+                setTable(+e.target.value)
+                setSeat(1)
+              }}
+            >
+              {Array.from({ length: hall.tables }, (_, i) => (
+                <option key={i}>{i + 1}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Seat to exclude
+            <select value={seat} onChange={(e) => setSeat(+e.target.value)}>
+              {Array.from({ length: capacity }, (_, i) => (
+                <option key={i}>{i + 1}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <button
+          className="btn secondary"
+          type="button"
+          disabled={values.includes(id)}
+          onClick={() => change([...values, id])}
+        >
+          Exclude seat
+        </button>
+      </div>
+    </details>
+  )
+}
+
+export function Chair({ w, g, ev, hall, save, busy }: Editor & { g: Guest; ev: WeddingEvent; hall: Hall }) {
+  const a = w.assignments.find((x) => x.eventId === ev.id && x.guestId === g.id)
+  const [table, t] = useState(a?.table || 1),
+    [seat, s] = useState(a?.seat || 1),
+    [locked, lock] = useState(!!a?.locked)
+  const other = w.assignments.find(
+    (x) => x.eventId === ev.id && x.table === table && x.seat === seat && x.guestId !== g.id,
+  )
+  const swap = w.guests.find((x) => x.id === other?.guestId)
+  const current: Assignment = {
+    table,
+    seat,
+    guestId: g.id,
+    locked,
+    hallId: hall.id,
+    eventId: ev.id,
+    revision: w.revision,
+    seatId: [ev.id, hall.id, table, seat].join(':'),
+  }
+  return (
+    <div className="fields">
+      <h3>Seat assignment</h3>
+      <p className="hint">
+        {ev.name} · {hall.name} · {g.rsvp}
+      </p>
+      {!ev.seated ? (
+        <p>Open seating for this event.</p>
+      ) : (
+        <>
+          <div className="pair">
+            <label>
+              Table
+              <select disabled={a?.locked} value={table} onChange={(e) => t(+e.target.value)}>
+                {Array.from({ length: hall.tables }, (_, i) => (
+                  <option key={i}>{i + 1}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Seat
+              <select disabled={a?.locked} value={seat} onChange={(e) => s(+e.target.value)}>
+                {Array.from({ length: 8 }, (_, i) => (
+                  <option key={i}>{i + 1}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {swap && (
+            <p className="warning">
+              {a
+                ? 'Swap with ' +
+                  swap.name +
+                  '? They will move to Table ' +
+                  a.table +
+                  ', Seat ' +
+                  a.seat +
+                  '.'
+                : swap.name + ' is seated here. Choose a free seat.'}
+            </p>
+          )}
+          <label className="tick">
+            <input type="checkbox" checked={locked} onChange={(e) => lock(e.target.checked)} />
+            Lock this physical seat
+          </label>
+          <button
+            className="btn"
+            disabled={busy || !!(swap && !a)}
+            onClick={() =>
+              save({
+                type: 'seat',
+                eventId: ev.id,
+                guestId: g.id,
+                table,
+                seat,
+                locked,
+                swapGuestId: swap?.id,
+              })
+            }
+          >
+            {a?.locked && !locked ? 'Release lock' : swap ? 'Confirm seat swap' : 'Save assignment'}
+          </button>
+          <Navigation
+            hall={hall}
+            assignment={current}
+            mode="preview"
+            stepFree={g.stepFree}
+            halls={w.halls}
+          />
+        </>
+      )}
+    </div>
+  )
 }
 function EventEdit({w,ev,save,busy}:Editor&{ev?:WeddingEvent}){
   return <form className="fields" onSubmit={e=>{
