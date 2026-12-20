@@ -1,0 +1,392 @@
+:root[data-v='D'] {
+  --paper: #fdfdfb;
+  --soft: #eef1ec;
+  --shade: #616e66;
+  --ink: #1e2f28;
+  --railW: 247px;
+  --railBG: #f4f5f0;
+  --top: 78px;
+  --wrap: 1040px;
+}
+.D.shelled {
+  padding-left: var(--railW);
+  transition: padding-left 0.24s cubic-bezier(0.22, 0.75, 0.25, 1);
+}
+.D.shelled.folded {
+  padding-left: 0;
+}
+.rail {
+  position: fixed;
+  z-index: 45;
+  left: 0;
+  top: 0;
+  height: 100dvh;
+  width: var(--railW);
+  display: flex;
+  flex-direction: column;
+  background: var(--railBG);
+  border-right: 1px solid #e9ebe5;
+  padding: 0 13px;
+  color: #23352d;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 0.75, 0.25, 1),
+    visibility 0.24s;
+}
+.folded .rail {
+  transform: translateX(-101%);
+  visibility: hidden;
+}
+.railTitle,
+.railEnd,
+.railGroup h3,
+.navLine,
+.account,
+.rail h3,
+.pickButton,
+.barLeft,
+.decisionIdentity,
+.boardHead,
+.dayTabs,
+.weddingDay h2,
+.issue > span,
+.inOrder,
+.toolRow,
+.crossMeta,
+.finderField,
+.previewButton,
+.searchInside label {
+  display: flex;
+  align-items: center;
+}
+.railTitle,
+.rail h3,
+.boardHead,
+.crossMeta,
+.weddingDay h2 {
+  justify-content: space-between;
+}
+.railTitle {
+  padding: 0 1px 0 12px;
+  height: var(--top);
+  flex-shrink: 0;
+}
+.railTitle .chatLogo {
+  font-size: 28px;
+}
+.railTitle .simpleIcon:hover,
+.account:hover,
+.rail .navLine:hover,
+.rail h3 button:hover {
+  background: #e7ebe3;
+}
+.railScroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #dce2d8 transparent;
+  padding-bottom: 16px;
+}
+.navLine {
+  font-size: 14px;
+  letter-spacing: -0.005em;
+  font-weight: 470;
+  gap: 12px;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 12px;
+  min-height: 40px;
+  border-radius: 10px;
+  margin: 1px 0;
+}
+.navLine kbd {
+  margin-left: auto;
+  border: none;
+  color: #738075;
+  padding-right: 0;
+  font-weight: 480;
+}
+.navLine > svg {
+  width: 18px;
+  height: 18px;
+  color: #53625a;
+  stroke-width: 1.7;
+}
+.navLine span,
+.account b,
+.pickButton > span:not(.venueArt) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+.rail .navLine.chosen {
+  background: #e0e8de;
+  font-weight: 620;
+  color: var(--brand);
+}
+.rail .chosen > svg {
+  color: var(--brand);
+}
+.rail h3 {
+  font: 550 12px var(--sans);
+  color: #637067;
+  padding: 0 8px 0 12px;
+  letter-spacing: 0.012em;
+  margin: 21px 0 6px;
+  min-height: 22px;
+}
+.rail h3 button {
+  width: 23px;
+  height: 23px;
+  border-radius: 8px;
+}
+.quickWedding {
+  gap: 10px;
+  min-height: 42px;
+}
+.quickWedding > i,
+.issue i {
+  background: #be6831;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-left: auto;
+  flex: none;
+}
+.quickWedding > i {
+  margin-right: 4px;
+}
+.venueArt {
+  display: block;
+  flex: none;
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--tint);
+  container-type: size;
+}
+.venueArt i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: max(101cqw, 152cqh);
+  height: max(68cqw, 101cqh);
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  background-size: 202% 202%;
+  transition: transform 0.45s cubic-bezier(0.22, 0.7, 0.35, 1);
+}
+.weddingInfo:hover i,
+.toolRow:hover .venueArt i,
+.navLine:hover .venueArt i {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+.railEnd {
+  position: relative;
+  border-top: 1px solid #dfe4db;
+  padding: 10px 0 13px;
+  flex-shrink: 0;
+}
+.account {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 14px;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 12px;
+}
+.account > span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #195840;
+  color: white;
+  display: grid;
+  place-items: center;
+  font: 500 18px var(--display);
+  padding-top: 4px;
+}
+.account b {
+  font-weight: 580;
+  line-height: 1.3;
+}
+.account small {
+  font-size: 12px;
+}
+.account svg {
+  margin-left: auto;
+  color: var(--shade);
+}
+.railEnd .floater {
+  top: auto;
+  bottom: 100%;
+  left: 2px;
+}
+.D.shelled .masthead {
+  padding: 0 32px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 5px;
+}
+.barLeft {
+  gap: 8px;
+  min-width: 0;
+}
+.railToggle,
+.mobileMark {
+  display: none;
+}
+.folded .railToggle {
+  display: inline-flex;
+}
+.guestShortcut {
+  justify-self: end;
+}
+.guestShortcut .weddingList,
+.guestChoice .weddingList {
+  right: 0;
+  left: auto;
+}
+.previewButton,
+.pickButton {
+  min-height: 38px;
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+  padding: 5px 10px;
+  border-radius: 12px;
+  color: #415449;
+  font-weight: 520;
+}
+.previewButton {
+  margin-right: -8px;
+}
+.previewButton:hover,
+.pickButton:hover,
+.pickButton[aria-expanded='true'] {
+  background: var(--soft);
+  color: var(--ink);
+}
+.weddingPicker {
+  min-width: 0;
+}
+.pickButton {
+  max-width: 100%;
+}
+.pagePicker .pickButton {
+  margin-left: -8px;
+}
+.pickButton .venueArt {
+  width: 23px;
+  height: 23px;
+}
+.page-home .pagePicker {
+  display: none;
+}
+.page-home .barLeft {
+  min-height: 38px;
+}
+.weddingList {
+  width: min(276px, 84vw);
+  max-height: min(calc(100dvh - 92px), 460px);
+  text-align: left;
+}
+.weddingList .venueArt,
+.allGlyph,
+.searchHits .venueArt {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.weddingList button {
+  gap: 10px;
+  padding: 9px 10px;
+}
+.weddingList button > span:not(.venueArt) {
+  font-weight: 560;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.weddingList button .venueArt {
+  flex: none;
+}
+.weddingList small,
+.searchHits small {
+  font-size: 12px;
+  color: #65736a;
+  margin-top: 1px;
+}
+.weddingList .allGlyph {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  flex-shrink: 0;
+}
+.askControls .weddingList {
+  top: auto;
+  bottom: calc(100% + 11px);
+  max-height: min(48dvh, 380px);
+}
+.askControls .chatPicker {
+  order: 1;
+}
+.askControls .goButton {
+  order: 4;
+}
+.askControls .attach:not(:first-child):not(.chatPicker) {
+  order: 2;
+}
+.askControls .chatPicker .pickButton {
+  color: #385d4b;
+  background: #eff4ee;
+  padding: 5px 11px 5px 9px;
+  border-radius: 18px;
+  gap: 7px;
+  max-width: 224px;
+  font-size: 13.5px;
+}
+.askControls .chatPicker .pickButton:hover,
+.chatPicker .pickButton[aria-expanded='true'] {
+  background: #e8efe7;
+}
+.chatPicker .pickButton .venueArt {
+  width: 22px;
+  height: 22px;
+}
+.chatPicker .weddingList {
+  left: -5px;
+}
+.askControls {
+  gap: 9px;
+}
+.askControls .topicButton {
+  font-size: 13.5px;
+}
+.askControls .topicsPop {
+  left: -12px;
+}
+.newRoom .askBox {
+  border-color: #dce1da;
+  box-shadow:
+    0 5px 25px #28372509,
+    0 1px 4px #19231d08;
+}
+.threadTitle {
+  z-index: 1;
+}
+.clarify {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.clarify button {
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  background: var(--soft);
+}
