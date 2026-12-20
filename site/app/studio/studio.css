@@ -390,3 +390,342 @@
   border-radius: 18px;
   background: var(--soft);
 }
+.decisionNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  margin-bottom: 20px;
+  background: var(--brand);
+  color: white;
+  border-radius: 14px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  animation: arriveToast 0.18s ease-out;
+}
+.decisionNotice button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  color: inherit;
+}
+.decisionIdentity {
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: 590;
+}
+.decisionIdentity small {
+  font-weight: 420;
+  font-size: 13px;
+}
+.decisionIdentity .venueArt {
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+}
+.working.hasCase .roomWrap {
+  padding-top: clamp(18px, 4.6dvh, 65px);
+}
+.hasCase .decisionText h1 {
+  margin-top: 15px;
+}
+.casePicker .venueArt {
+  flex: none;
+}
+.dayPage {
+  width: min(1030px, 100% - 104px);
+  margin: clamp(22px, 5.2vh, 70px) auto 0;
+  padding-bottom: 80px;
+  animation: arrive 0.28s ease-out;
+}
+.boardHead {
+  gap: 10px;
+  margin-bottom: 25px;
+}
+.boardHead h1 {
+  font-size: clamp(40px, 4.2vw, 54px);
+  font-weight: 415;
+  letter-spacing: -0.045em;
+}
+.boardHead .mainAction {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 10px 18px;
+  flex-shrink: 0;
+}
+.dayTabs {
+  gap: 28px;
+  border-bottom: 1px solid var(--rule);
+}
+.dayTabs button {
+  font-size: 14px;
+  color: var(--shade);
+  padding: 8px 0 12px;
+  border-bottom: 2px solid transparent;
+  gap: 7px;
+  font-weight: 490;
+}
+.dayTabs button[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+.dayTabs button span {
+  font-size: 12px;
+  background: var(--soft);
+  min-width: 19px;
+  border-radius: 7px;
+  padding: 1px 5px;
+  text-align: center;
+}
+.weddingDay {
+  margin-top: 33px;
+}
+.weddingDay h2 {
+  font: 550 15px/1.45 var(--sans);
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+.weddingDay h2 small,
+.crossMeta {
+  font-size: 13px;
+  color: var(--shade);
+  font-weight: 450;
+}
+.weddingRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.77fr) minmax(0, 1.2fr) 38px;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid #e4e7e1;
+}
+.weddingRow button:not(.talkButton) {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 50px;
+}
+.weddingInfo {
+  gap: 18px;
+  min-width: 0;
+}
+.weddingInfo .venueArt {
+  width: clamp(82px, 8.2vw, 120px);
+  height: clamp(62px, 5.6vw, 84px);
+  border-radius: 11px;
+}
+.weddingInfo strong {
+  font: 480 clamp(21px, 2vw, 29px)/1.1 var(--display);
+  letter-spacing: -0.036em;
+  overflow-wrap: anywhere;
+}
+.weddingInfo:hover strong,
+.dayTime:hover > span {
+  color: var(--brand);
+}
+.weddingRow small,
+.toolName small {
+  font-size: 13px;
+  font-weight: 425;
+  color: #68746c;
+  margin-top: 4px;
+  line-height: 1.42;
+}
+.dayTime,
+.issue {
+  display: block;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.issue {
+  color: #924516;
+  font-weight: 535;
+  text-wrap: pretty;
+  font-size: 14px;
+}
+.issue > span,
+.inOrder {
+  gap: 8px;
+  justify-content: flex-start;
+}
+.issue i {
+  margin-left: 0;
+}
+.issue b {
+  font-weight: 600;
+  font-size: 12px;
+  padding: 2px 5px;
+  background: #fcf0e5;
+  border-radius: 6px;
+}
+.issue:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.issue small {
+  padding-left: 14px;
+}
+.inOrder {
+  font-size: 14px;
+  color: #377254;
+}
+.talkButton {
+  color: #5c7467;
+}
+.talkButton:hover {
+  background: #e7eee5;
+}
+.allClear {
+  padding: 64px 0;
+  text-align: center;
+}
+.finder {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0;
+  margin: 11dvh auto 0;
+  width: min(560px, 94vw);
+  max-width: 94vw;
+  max-height: 78dvh;
+  overflow: auto;
+  border-radius: 22px;
+  box-shadow: 0 24px 68px #1027171c;
+}
+.finder::backdrop {
+  background: #1429194a;
+  backdrop-filter: blur(3px);
+}
+.finder[open] {
+  animation: arrive 0.22s ease-out;
+}
+.searchInside label,
+.finderField {
+  gap: 14px;
+  padding: 20px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--shade);
+}
+.searchInside label {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+}
+.searchInside input,
+.finderField input {
+  font-size: 16px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  flex: 1;
+  color: var(--ink);
+}
+.searchHits {
+  padding: 8px;
+}
+.searchHits p {
+  padding: 15px;
+}
+.searchHits button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 9px 14px;
+  text-align: left;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.searchHits button:hover,
+.searchHits button:focus-visible {
+  background: var(--soft);
+}
+.finderField {
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 14px 18px;
+  background: white;
+  margin: 21px 0;
+}
+.finderField:focus-within {
+  outline: 2px solid var(--brand);
+}
+.crossMeta {
+  margin: 27px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.toolRow {
+  width: 100%;
+  padding: 16px 0;
+  gap: 15px;
+  text-align: left;
+  justify-content: flex-start;
+  border-bottom: 1px solid #e6e9e3;
+}
+.toolName {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.toolRow .venueArt {
+  width: 52px;
+  height: 45px;
+  border-radius: 10px;
+}
+.toolRow:hover .toolName {
+  color: var(--brand);
+}
+.peopleView .venueArt {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+}
+.hallsView .venueArt {
+  width: 117px;
+  height: 78px;
+}
+.hallsView .toolName,
+.settingsView .toolName,
+.seatsView .toolName {
+  font: 470 25px var(--display);
+  letter-spacing: -0.03em;
+}
+.toolName small {
+  font: 430 14px/1.45 var(--sans);
+  letter-spacing: 0;
+}
+.toolRow > svg,
+.toolFact {
+  color: var(--shade);
+}
+.toolFact {
+  font-size: 14px;
+  font-weight: 485;
+}
+.alertRow .toolFact {
+  color: #934c21;
+}
+.D.host .two:not(.single) {
+  gap: 26px;
+}
+.D.host .wrap {
+  --gutter: 3.6vw;
+}
+.D.host .title h1 {
+  font-size: clamp(35px, 4vw, 50px);
+}
+.D.host .panel {
+  border-color: #e2e7e0;
+  border-radius: 18px;
+}
+.D.host .btn {
+  border-radius: 22px;
+}
+.D.host .ctx .art {
+  display: none;
+}
