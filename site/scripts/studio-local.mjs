@@ -2,7 +2,7 @@
 import { createServer, request } from 'node:http'
 import { spawn, execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { writeFileSync, unlinkSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, unlinkSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
@@ -34,6 +34,7 @@ const tables = execFileSync(
 for (const [name, file] of [
   ['weddings', '0000_nifty_hardball'],
   ['studio_threads', '0001_studio'],
+  ['album_photos', '0002_memories'],
 ]) {
   if (!tables.includes('"' + name + '"'))
     execFileSync(process.execPath, [
@@ -49,9 +50,29 @@ for (const [name, file] of [
 const children = []
 const vars = process.cwd() + '/' + sandbox + '/.dev.vars.' + process.pid
 const live = process.argv.includes('--vertex')
+const album = process.env.STUDIO_ALBUM_CONFIG
+const secrets = []
+if (album) {
+  const config = JSON.parse(readFileSync(album, 'utf8'))
+  for (const name of [
+    'ALBUM_WEDDING',
+    'ALBUM_BUCKET',
+    'ALBUM_REGION',
+    'ALBUM_ACCESS_KEY_ID',
+    'ALBUM_SECRET_ACCESS_KEY',
+    'ALBUM_SESSION_TOKEN',
+    'ALBUM_SIGNED_SLOT',
+  ]) {
+    const value = config[name]
+    if (value == null) continue
+    if (typeof value !== 'string' || /['\r\n]/.test(value)) throw Error('Invalid album configuration.')
+    secrets.push(name + "='" + value + "'")
+  }
+  if (!secrets.length) throw Error('Empty album configuration.')
+}
 function stop() {
   for (const child of children) child.kill()
-  if (live && existsSync(vars)) unlinkSync(vars)
+  if (existsSync(vars)) unlinkSync(vars)
   process.exit()
 }
 function start(cmd, args, options = {}) {
@@ -66,10 +87,7 @@ if (live) {
     execFileSync('gcloud', ['config', 'get-value', 'project'], {
       encoding: 'utf8',
     }).trim()
-  writeFileSync(vars, 'ASSISTANT_URL=http://127.0.0.1:' + aiPort + '\nASSISTANT_TOKEN=' + token + '\n', {
-    mode: 0o600,
-    flag: 'wx',
-  })
+  secrets.push('ASSISTANT_URL=http://127.0.0.1:' + aiPort, 'ASSISTANT_TOKEN=' + token)
   start(
     '.venv/bin/python',
     ['-m', 'uvicorn', 'app:app', '--host', host, '--port', String(aiPort), '--no-access-log'],
@@ -84,6 +102,7 @@ if (live) {
     },
   )
 }
+if (secrets.length) writeFileSync(vars, secrets.join('\n') + '\n', { mode: 0o600, flag: 'wx' })
 process.on('SIGINT', stop)
 process.on('SIGTERM', stop)
 start(process.execPath, [
@@ -98,7 +117,7 @@ start(process.execPath, [
   '0',
   '--log-level',
   'error',
-  ...(live ? ['--env-file', vars] : []),
+  ...(secrets.length ? ['--env-file', vars] : []),
 ])
 const identity = {
   'oai-authenticated-user-id': process.env.STUDIO_LOCAL_PROFILE || 'winter-rehearsal',
@@ -169,7 +188,8 @@ createServer((req, res) => {
     res.writeHead(302, { Location: guestOnly ? '/guest' : '/organizer' }).end()
     return
   }
-  if ((signed || entering) && !['/guest', '/api/guest'].includes(path)) Object.assign(headers, identity)
+  if ((signed || entering) && path !== '/guest' && path !== '/api/guest' && !path.startsWith('/api/guest/'))
+    Object.assign(headers, identity)
   if (headers.cookie) headers.cookie = cookies.filter((x) => !x.startsWith('studio_')).join('; ')
   const forward = request(
     {

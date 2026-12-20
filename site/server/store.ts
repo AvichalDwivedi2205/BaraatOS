@@ -113,6 +113,20 @@ async function host(req:Request,body?:Body){
 }
 
 const inactive=()=>err('This invitation is unavailable or has expired. Ask your host for a new link.',401)
+export async function invitationSession(req:Request,key?:string){
+  const cookie=req.headers.get('cookie')?.match(/(?:^|;\s*)ba_invite=([a-f0-9]{64})(?:;|$)/)?.[1]
+  if(!cookie)return null
+  const session=await digest(cookie)
+  const params=new URL(req.url).searchParams
+  const invitationKey=(await digest(session)).slice(0,16)
+  const requested=key??params.get('invitationKey')
+  if(requested!==null&&requested!==invitationKey)return null
+  const row=await db().prepare(`SELECT w.*,i.guest FROM guest_sessions s JOIN invitations i ON s.invitation=i.id
+    JOIN weddings w ON i.wedding=w.id WHERE s.id=? AND i.revoked=0 AND min(s.expires,i.expires)>?`)
+    .bind(session,Date.now()).first<Row&{guest:string}>()
+  if(!row)return null
+  return {row,session,invitationKey,params}
+}
 async function guest(req:Request,body?:Body){
   if(body?.token){
     if(!/^[0-9a-f]{64}$/.test(body.token))return inactive()
@@ -124,17 +138,9 @@ async function guest(req:Request,body?:Body){
     const secure=new URL(req.url).protocol==='https:'?'; Secure':''
     return json({ok:true},200,{'X-Invitation-Key':(await digest(session)).slice(0,16),'Set-Cookie':'ba_invite='+raw+'; HttpOnly; SameSite=Lax; Path=/api/guest; Max-Age=86400'+secure})
   }
-  const cookie=req.headers.get('cookie')?.match(/(?:^|;\s*)ba_invite=([a-f0-9]{64})(?:;|$)/)?.[1]
-  if(!cookie)return inactive()
-  const session=await digest(cookie)
-  const params=new URL(req.url).searchParams
-  const invitationKey=(await digest(session)).slice(0,16)
-  const requested=body?.invitationKey??params.get('invitationKey')
-  if(requested!==null&&requested!==invitationKey)return inactive()
-  const row=await db().prepare(`SELECT w.*,i.guest FROM guest_sessions s JOIN invitations i ON s.invitation=i.id
-    JOIN weddings w ON i.wedding=w.id WHERE s.id=? AND i.revoked=0 AND min(s.expires,i.expires)>?`)
-    .bind(session,Date.now()).first<Row&{guest:string}>()
-  if(!row)return inactive()
+  const currentInvite=await invitationSession(req,body?.invitationKey)
+  if(!currentInvite)return inactive()
+  const {row,session,invitationKey,params}=currentInvite
   if(!body&&params.get('since')===String(row.version))return json({unchanged:true,version:row.version})
   const w=unpack(row)
   if(body){
