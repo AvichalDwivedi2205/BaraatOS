@@ -10,10 +10,13 @@ from fastapi.responses import JSONResponse
 
 from contracts import Request, Result
 from workflow import plan
+from intent import router as intent_router
 
 app = FastAPI(
     title="BaraatOS private planner", docs_url=None, redoc_url=None, openapi_url=None
 )
+
+app.include_router(intent_router)
 
 
 @app.exception_handler(RequestValidationError)
