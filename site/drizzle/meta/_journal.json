@@ -8,6 +8,13 @@
       "when": 1797596693384,
       "tag": "0000_nifty_hardball",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797702594388,
+      "tag": "0001_studio",
+      "breakpoints": true
     }
   ]
 }
