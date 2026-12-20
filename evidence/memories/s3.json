@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-20",
+  "region": "ap-southeast-2",
+  "test": "A synthetic wedding, a real upload from the built Studio guest API and two private invitation sessions. Only this one test used a short-lived presigned S3 slot.",
+  "publicAccessBlock": {
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+  },
+  "trigger": "S3 Object Created → EventBridge rule scoped to this bucket and wedding → Lambda",
+  "state": "Active",
+  "failed": 0,
+  "cloudWatch": {
+    "recorded": "2026-12-20T09:37:37.575Z",
+    "photo": "19dbb333-d385-4e52-aec7-213e64949796",
+    "outcome": "ready",
+    "retentionDays": 1
+  },
+  "lambda": {
+    "memoryMiB": 384,
+    "billedMs": 4575
+  },
+  "variants": [
+    {
+      "name": "full.jpg",
+      "bytes": 248318,
+      "width": 900,
+      "exifPresent": false
+    },
+    {
+      "name": "thumb.jpg",
+      "bytes": 81300,
+      "width": 480,
+      "exifPresent": false
+    }
+  ],
+  "sourceRemoved": true,
+  "studio": {
+    "upload": 202,
+    "statusBeforeApproval": "pending",
+    "beforeApprovalOtherGuestRead": 404,
+    "afterApprovalOtherGuestRead": 200,
+    "otherWeddingRead": 404,
+    "chromeTest": "Second guest opened the processed photo, opted into a name tag, found the photo by name and removed the tag. The result disappeared."
+  },
+  "cleanup": {
+    "deleted": true,
+    "count": 3,
+    "remainingResources": {
+      "bucket": 0,
+      "rule": 0,
+      "logs": 0,
+      "function": 0,
+      "role": 0
+    }
+  }
+}

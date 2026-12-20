@@ -14,7 +14,7 @@ npm run build
 npm run studio
 ```
 
-The Studio command launches a loopback-only Worker and a local demo identity. It applies both migrations to a separate database in `.wrangler/studio` and seeds four sample weddings once. Port 5249 is the app. Port 5250 is the private Worker emulator for isolated tests. Never expose these local ports to a network. The demo identity is a convenience for local rehearsals. A real deployment needs a trusted identity gateway.
+The Studio command launches a loopback-only Worker and a local demo identity. It applies all three migrations to a separate database in `.wrangler/studio` and seeds four sample weddings once. Port 5249 is the app. Port 5250 is the private Worker emulator for isolated tests. Never expose these local ports to a network. The demo identity is a convenience for local rehearsals. A real deployment needs a trusted identity gateway.
 
 For live tool selection and wording, run `uv sync --frozen --python 3.12` in the sibling planner directory. Start with `npm run studio -- --vertex` in site using Google Cloud application-default credentials. This adds a token-protected loopback service on port 8101. Gemini can request a read-only tool from the set for this role. The Worker verifies access, resolves identifiers and values, and renders replies with constrained wording. The assistant cannot approve spending.
 
@@ -46,17 +46,28 @@ Choose **Approve seating**. Reopen **Pending** and review Amber Hall on the new 
 
 Use `npm run test:monsoon` against a built Studio rehearsal for the organizer, two guests and an unrelated organizer. It uses local Chrome and isolated fictional identities. Set STUDIO_PORT when using a different launcher port. The [alert runbook](../planner/aws/disruptions/README.md) covers local replay and the verified AWS transport.
 
+## Share a photo in Memories
+
+1. In Riya’s invitation, open **Memories → Add photos**. Choose a fictional photo, set **Reception**, add a caption and mark **Bride** or **Groom** if applicable. Send it for approval. It appears in **My uploads**. Only the uploader and organizers can see it so far.
+2. In [the organizer album](http://127.0.0.1:5249/organizer?wedding=mira&screen=memories), open the approval notice. Check the image and caption, edit the couple tags if needed and choose **Approve photo**. An organizer can also remove it. Use the pencil beside Memories to set the couple’s searchable display names.
+3. In another reception invitation, open the approved photo. **Tag myself** makes your name searchable by other guests invited to that event. **Remove my tag** withdraws it. Use **Photos of me** to find pictures you have tagged, including pictures shared by others. This works independently of tablemate consent.
+4. Combine a person, event and collection with a caption search. Sort by newest upload, oldest upload, likes, event order or name. Swipe in the viewer, use its arrows or press the keyboard arrow keys. Heart a photo to save it in **Favourites**. Guests can download a photo and remove their own uploads. Organizers can set a cover and download the published selection as a ZIP.
+5. Run `npm run test:memories` against a built local rehearsal in Chrome. Use the same STUDIO_PORT as the launcher. The test creates its own sample identities. It covers two organizers, three private guest sessions, moderation, event boundaries, name consent, downloads and a revoked invitation.
+
+Only the Mira and Arjun rehearsal comes with example photos. Real weddings start empty. Local storage is the default. [Private S3 setup](aws/README.md) documents the optional processor, tested scope and limits.
+
 ## Scope and checks
 
 The app uses D1, versioned writes, guest session cookies and the AWS Strands TypeScript SDK. It independently verifies planning outcomes and rechecks outstanding decisions after changes. Real reservation providers, train status, weather, outbound messaging and payments are simulated. Directions use modeled venue layouts and public landmarks. Test actual venues and accessibility before operational use.
 
 From site, run `npm run check`, `npm run lint` and `npm test`. With the offline rehearsal running, use `npm run test:studio`, `npm run test:latency -- --winter` and `node tests/worker.mjs`. The access test adds a sample to its local organizer. Run `STUDIO_PORT=5273 npm run studio` separately, then `BARAATOS_URL=http://127.0.0.1:5273 npm run test:access` to keep it away from the demo profile. Use `node tests/navigation.browser.mjs` for Chromium and WebKit map checks. The older `tests/flow.mjs` and `tests/travel.mjs` describe the previous interface. The package scripts now target Studio.
 
-For the standard Sites developer profile, build first and apply the following to a **fresh** local D1 store. Existing stores initialized with 0000 only need the second migration. Stop Studio before using the same app port.
+For the standard Sites developer profile, build first and apply the following to a **fresh** local D1 store. On an existing store, apply only the missing migrations in order. Stop Studio before using the same app port.
 
 ```sh
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_nifty_hardball.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_studio.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_memories.sql
 npm run dev -- --port 5249 --hostname 127.0.0.1
 ```
 
@@ -66,4 +77,4 @@ This profile uses the local Sites login and the existing `.wrangler/state` store
 ## Credits
 
 
-Built with GPT-6.3 Astra through Codex and Claude Opus for the guest and review design. Still artwork uses OpenAI image generation. DM Sans, Fraunces and Cormorant Garamond use SIL OFL 1.1. React, Vinext, Next.js, Three.js, QRCode, Zod and Playwright's surrounding web tooling retain their package notices. Strands and Playwright are Apache-2.0, Lucide uses ISC with MIT-derived icons, jsQR is Apache-2.0 and Drizzle is Apache-2.0. The supplied framework starter and its licenses are retained. See package-lock.json for exact versions and STARTER.md for platform-specific details.
+Built with GPT-6.3 Astra through Codex and Claude Opus for the guest and review design. Still artwork and the nine fictional album photos use OpenAI image generation. Photo handling uses jpeg-js (BSD-3-Clause), aws4fetch (MIT) and fflate (MIT). DM Sans, Fraunces and Cormorant Garamond use SIL OFL 1.1. React, Vinext, Next.js, Three.js, QRCode, Zod and Playwright's surrounding web tooling retain their package notices. Strands and Playwright are Apache-2.0, Lucide uses ISC with MIT-derived icons, jsQR is Apache-2.0 and Drizzle is Apache-2.0. The supplied framework starter and its licenses are retained. See package-lock.json for exact versions and STARTER.md for platform-specific details.

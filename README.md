@@ -10,6 +10,14 @@ A late train and a cancelled pickup compete with the rain contingency for the la
 
 [Three simulated disruptions](evidence/monsoon/alerts.json) · [Live SQS redelivery](evidence/monsoon/redelivery.json) · [Matching Pending decision](evidence/monsoon/pending.png) · [Verification](VERIFICATION.md)
 
+## Memories
+
+Guests open **Memories** on their invitation. Pick a name and event, or choose **Photos of me**, **My uploads**, **Bride**, **Groom**, **Together** or **Favourites**. Guests decide whether to tag themselves. The organizer reviews uploads, chooses the cover and can export the published selection.
+
+[Guest album](evidence/memories/guest.png) · [Name and event filters](evidence/memories/filters.png) · [Organizer album](evidence/memories/organizer.png)
+
+The [live photo test](evidence/memories/s3.json) used private Amazon S3, EventBridge, Lambda and CloudWatch. Studio enforced invitation scope and approval. The temporary AWS resources were removed. Local rehearsals keep the images in D1 by default. See [setup and cleanup](site/aws/README.md).
+
 ## Run locally
 
 Use Node.js 22.13 or later and npm. Run these commands from the project root.
@@ -50,4 +58,4 @@ From `site`, run `npm test` and `npm run check`. For Python integration tests, f
 
 [![BaraatOS · A rainy evening in Jaipur](output/rain/BaraatOS-Thumbnail.jpg)](output/rain/AWS.md)
 
-These [AWS notes](output/rain/AWS.md), [recorded checks](output/rain/Checks.md), [dialogue](planning/RAIN-DIALOGUE.txt) and [captions](output/rain/BaraatOS.en.srt) describe the earlier film. They predate the live alert relay and relationship-aware seating.
+These [AWS notes](output/rain/AWS.md), [recorded checks](output/rain/Checks.md), [dialogue](planning/RAIN-DIALOGUE.txt) and [captions](output/rain/BaraatOS.en.srt) describe the earlier film. They predate the live alert relay, relationship-aware seating and Memories.

@@ -14,6 +14,14 @@ The Worker and Strands graphs ran locally. The [Sydney relay](planner/aws/disrup
 | `CHROME_CHANNEL=chrome node tests/navigation.browser.mjs` | Five map checks passed in Chromium and WebKit with 2D and WebGL. |
 | Model routing | The new browser run used local question matching. [The older live recording](output/rain/Evidence.json) separately exercised Vertex via Strands Python. Nova Micro availability was NOT_AUTHORIZED. No Bedrock inference was verified. |
 
+### Memories
+
+The rebuilt site passed TypeScript, ESLint with the same nine image warnings and 93 tests. The six new tests cover ordering and filtering, JPEG metadata and size handling, request signing with a mock transport, event restrictions and the order in which Lambda writes the two image sizes. The access suite, Studio launch, organizer and travel flows and the monsoon rehearsal also passed locally.
+
+The [Chrome test](site/tests/memories.mjs) exercised an uploader, another invited guest, an invitation from a different wedding and two organizers. It checked [the invitation](evidence/memories/guest.png) and [the organizer album](evidence/memories/organizer.png) at 320, 360, 390, 480, 768, 1024 and 1440 px. The second guest could read the image only after approval. After their reception access was removed, they could still open the ceremony album, but the reception image returned 404 and a reception upload returned 403. Revoking the link blocked the whole album. Editing couple names, tagging, [filtering by name and event](evidence/memories/filters.png), removing the tag, liking, downloading, cover selection, ZIP export, multi-file publication and deletion passed. Album activity left the booking version unchanged.
+
+A separate [AWS test](evidence/memories/s3.json) exercised the built guest API and private S3 with one short-lived upload slot. EventBridge invoked Lambda, CloudWatch recorded the matching photo ID, and a second invitation [opened the processed image](evidence/memories/aws-viewer.png). The [runbook](site/aws/README.md) describes costs, removal, template validation and the untested parts of deployment.
+
 ### Movement on the same synthetic rain fixture
 
 Compare the allocator at root commit `5b6d331` with the updated allocator on the same initial assignments, guests, floor geometry and Amber Hall. Count an existing guest once when their table or chair number changes. Exclude hall ID changes, departures and new arrivals. Each row is one deterministic fixture, not a population estimate or proof of optimality.

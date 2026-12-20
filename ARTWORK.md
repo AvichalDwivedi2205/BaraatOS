@@ -9,3 +9,7 @@ A natural cinematic 35mm analog wedding photograph of a fictional adult Indian n
 ## site/public/palace.webp
 
 Horizontal panorama 3:2 of a beautifully intricate hand-painted Jaipur palace on ancient ivory paper in the style of highly refined Indian miniature painting and bespoke luxury wedding stationery. Not a photograph. Illustration only, no text. A wide dusty rose-pink sandstone Rajasthani palace with lots of minutely detailed scalloped arched windows, chhatris, onion domes, pale striped awnings and tiny fluttering burgundy pennants, muted dark sage cypresses and palm trees among the walls, two peacocks by a long shallow reflective pond in the foreground, pale dusty mauve hills and birds behind. Fine ink linework and delicate watercolor washes with rich warm reds and greens on faintly textured pale ivory paper #FAF7F0. Harmonious, restrained, intricate and gorgeous realistic proportions. All domes and treetops fully in view, across full width. Keep top 20 percent airy ivory sky. No people, no decorative border, no lettering, no monograms, no mockup.
+
+## Memories sample album
+
+The nine JPEGs in [the example album](site/public/studio/memories) were made using OpenAI image generation. They show fictional adults, a Jaipur ceremony, floral details and a reception. Only this sample artwork ships publicly. Uploaded photographs use separate private storage.
