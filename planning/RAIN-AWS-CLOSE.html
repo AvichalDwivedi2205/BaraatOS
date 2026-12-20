@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BaraatOS · Closing architecture study</title>
+<style>
+@font-face{font-family:News;src:url('../site/public/studio/newsreader-latin-wght-normal.woff2');font-weight:200 800}
+@font-face{font-family:DM;src:url('../site/public/studio/dm-sans-latin-wght-normal.woff2');font-weight:200 900}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,#143d31);font-family:var(--font-sans,system-ui)}
+main{max-width:1100px;margin:auto}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px;border-bottom:1px solid var(--border,#b2bcad)}
+button{padding:9px 10px;font-size:13px;font-family:inherit;color:var(--muted-foreground,#61756e);cursor:pointer;background:none;border:none;border-bottom:2px solid transparent}
+button[aria-pressed=true]{color:var(--foreground,#123e30);border-color:var(--primary,#123e30);font-weight:600}
+svg{width:100%;height:auto;display:block;font:480 34px DM,sans-serif;letter-spacing:-.4px;--ink:#123f31;--paper:#fbf6e8;--gold:#f1cd8d;--dim:#4d675c}
+[hidden]{display:none}
+text{fill:var(--ink)}
+.serif{font:460 79px News,Georgia,serif;letter-spacing:-3px}
+.brand{font:520 51px News,Georgia,serif;letter-spacing:-2px}
+.kicker{font:680 26px DM,sans-serif;letter-spacing:3px}
+.head{font:650 40px DM,sans-serif;letter-spacing:-1.4px}
+.body{font:470 33px DM,sans-serif}
+.fine{font:510 30px DM,sans-serif}
+.soft{fill:var(--dim)}
+.white{fill:var(--paper)}
+.gold{fill:var(--gold)}
+.line{stroke:#b4ba9e;stroke-width:2;fill:none}
+.path{stroke:#a36c2f;stroke-width:4;fill:none}
+@media(max-width:420px){button{font-size:12px;padding:8px 5px}}
+</style></head>
+<body><main>
+<nav aria-label="Architecture scenes">
+<button aria-pressed="false" aria-controls="pickup" onclick="choose('pickup')">1:35 · Guest question</button>
+<button aria-pressed="true" aria-controls="runtime" onclick="choose('runtime')">2:36 · Cab comparison</button>
+<button aria-pressed="false" aria-controls="deploy" onclick="choose('deploy')">2:45 · AWS deployment</button>
+</nav>
+<svg id="pickup" hidden viewBox="0 0 1600 900" role="img" aria-label="The Strands Agents Python SDK connects Gemini on Vertex AI to a list of allowed tools. BaraatOS looks up Riya’s confirmed pickup from her private invitation.">
+<rect width="1600" height="900" fill="#fbf6e8"/>
+<image href="../site/public/studio/parakeets.webp" x="66" y="27" width="153" height="88"/>
+<text class="brand" x="233" y="93">BaraatOS</text>
+<text class="kicker soft" x="1520" y="82" text-anchor="end">AWS STRANDS AGENTS · PYTHON SDK</text>
+<path d="M80 142H1520" class="line"/>
+<text class="serif" x="77" y="259">“Meri cab kab aayegi?”</text>
+<text class="body soft" x="80" y="327">Riya wants to know when her cab will arrive.</text>
+<rect x="80" y="407" width="457" height="236" rx="28" fill="#e4ebdc"/>
+<text class="head" x="116" y="482">Gemini on Vertex AI</text>
+<text class="body" x="116" y="546">Chooses a tool from</text><text class="body" x="116" y="590">Riya’s allowed list</text>
+<path class="path" d="M537 525H596 M579 508L596 525L579 542"/>
+<rect x="613" y="407" width="414" height="236" rx="28" fill="#efe3cc"/>
+<text class="head" x="650" y="482">Check pickup</text>
+<text class="body" x="650" y="546">Reads the ride on</text><text class="body" x="650" y="590">her own invitation</text>
+<path class="path" d="M1027 525H1086 M1069 508L1086 525L1069 542"/>
+<rect x="1103" y="407" width="417" height="236" rx="28" fill="#103f31"/>
+<text class="head white" x="1142" y="482">Gate 2 · 4:20 pm</text>
+<text class="body gold" x="1142" y="546">Jaipur Junction</text><text class="body white" x="1142" y="590">Meera Soni</text>
+<path d="M80 741H1520" class="line"/>
+<text class="body soft" x="80" y="821">The model can ask for a lookup. Only the organizer can approve a booking.</text>
+</svg>
+<svg id="runtime" viewBox="0 0 1600 900" role="img" aria-label="AWS Strands Agents runs the hall check against each eligible fare using a copy of the wedding. Only the ₹300 fare leaves the full ₹38,000 for Amber Hall.">
+<rect width="1600" height="900" fill="#fbf6e8"/>
+<image href="../site/public/studio/parakeets.webp" x="66" y="27" width="153" height="88"/>
+<text class="brand" x="233" y="93">BaraatOS</text>
+<text class="kicker soft" x="1520" y="82" text-anchor="end">AWS STRANDS AGENTS · TYPESCRIPT SDK</text>
+<path d="M80 142H1520" class="line"/>
+<text class="serif" x="77" y="252">Which ride leaves enough for Amber Hall?</text>
+<text class="body soft" x="80" y="319">Both rides arrive before 5:00 pm. The planner tests each fare against the same ₹38,300.</text>
+<text class="kicker soft" x="121" y="411">RIDE TO THE CEREMONY</text>
+<text class="kicker soft" x="656" y="411">AFTER THE FARE</text>
+<text class="kicker soft" x="1124" y="411">HALL · ₹38,000</text>
+<rect x="80" y="441" width="1440" height="136" rx="26" fill="#f2e5d5"/>
+<text class="head" x="121" y="500">Kesar Cars</text>
+<text class="body soft" x="121" y="548">₹350 · 4:45 pm</text>
+<path class="path" d="M502 509H588 M571 492L588 509L571 526"/>
+<text class="head" x="656" y="525">₹37,950</text>
+<path class="path" d="M956 509H1042 M1025 492L1042 509L1025 526"/>
+<text class="head" style="fill:#8d3d26" x="1124" y="525">₹50 short</text>
+<rect x="80" y="595" width="1440" height="136" rx="26" fill="#103f31"/>
+<text class="head white" x="121" y="654">Pink City Rides</text>
+<text class="body gold" x="121" y="702">₹300 · 4:50 pm</text>
+<path class="path" style="stroke:#f1cd8d" d="M502 663H588 M571 646L588 663L571 680"/>
+<text class="head white" x="656" y="679">₹38,000</text>
+<path class="path" style="stroke:#f1cd8d" d="M956 663H1042 M1025 646L1042 663L1025 680"/>
+<text class="head gold" x="1124" y="679">Hall covered</text>
+<text class="body soft" x="80" y="827">Avichal approves each change separately before it appears on Riya’s invitation.</text>
+</svg>
+<svg id="deploy" hidden viewBox="0 0 1600 900" role="img" aria-label="Proposed AWS architecture. CloudFormation would deploy a versioned S3 package to Lambda and restrict it to its own CloudWatch logs through IAM. The handler assigned 120 seats in a local test.">
+<rect width="1600" height="900" fill="#103f31"/>
+<image href="../site/public/studio/parakeets.webp" x="66" y="27" width="153" height="88"/>
+<text class="brand white" x="233" y="93">BaraatOS</text>
+<text class="kicker gold" x="1520" y="82" text-anchor="end">PROPOSED AWS DEPLOYMENT · TESTED LOCALLY</text>
+<path d="M80 142H1520" stroke="#507963" stroke-width="2"/>
+<text class="serif white" x="77" y="253">How we’d run the seating planner on AWS</text>
+<rect x="505" y="312" width="1015" height="322" rx="31" fill="none" stroke="#d5bd86" stroke-width="2.3" stroke-dasharray="9 8"/>
+<text class="kicker gold" x="545" y="369">AWS CLOUDFORMATION TEMPLATE</text>
+<rect x="80" y="402" width="345" height="194" rx="25" fill="#265844"/>
+<text class="head white" x="252" y="469" text-anchor="middle">Amazon S3</text>
+<text class="body white" x="252" y="524" text-anchor="middle">Versioned</text>
+<text class="body white" x="252" y="564" text-anchor="middle">planner code</text>
+<path stroke="#efce91" stroke-width="4" fill="none" d="M425 500H526 M509 483L526 500L509 517"/>
+<rect x="544" y="402" width="408" height="194" rx="25" fill="#fbf6e8"/>
+<text class="head" x="748" y="469" text-anchor="middle">AWS Lambda</text>
+<text class="body" x="748" y="524" text-anchor="middle">Returns a proposed</text>
+<text class="body" x="748" y="564" text-anchor="middle">seating plan</text>
+<path stroke="#efce91" stroke-width="4" fill="none" d="M952 500H1047 M1030 483L1047 500L1030 517"/>
+<rect x="1064" y="402" width="416" height="194" rx="25" fill="#265844"/>
+<text class="head white" x="1272" y="469" text-anchor="middle">CloudWatch Logs</text>
+<text class="body white" x="1272" y="524" text-anchor="middle">Function errors</text>
+<text class="fine gold" x="1272" y="564" text-anchor="middle">IAM · Own logs only</text>
+<text class="kicker gold" x="80" y="709">LOCAL TEST</text>
+<text class="body white" x="324" y="711">120 guests</text>
+<path stroke="#efce91" stroke-width="3" fill="none" d="M534 701H604 M592 689L604 701L592 713"/>
+<text class="body white" x="657" y="711">Lambda handler</text>
+<path stroke="#efce91" stroke-width="3" fill="none" d="M971 701H1041 M1029 689L1041 701L1029 713"/>
+<text class="head gold" x="1096" y="712">120 distinct seats</text>
+<path d="M80 761H1520" stroke="#507963" stroke-width="2"/>
+<text class="fine gold" x="80" y="834">Amazon Bedrock</text>
+<text class="fine white" x="324" y="834">· Access check only</text>
+<text class="fine gold" x="835" y="834">Amazon EventBridge</text>
+<text class="fine white" x="1130" y="834">· Future option</text>
+</svg>
+<script>
+function choose(id){
+ document.querySelectorAll('main > svg').forEach(el=>el.toggleAttribute('hidden',el.id!==id))
+ document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.getAttribute('aria-controls')===id)))
+}
+if(['deploy','pickup','runtime'].includes(location.hash.slice(1)))choose(location.hash.slice(1))
+</script>
+</main></body></html>
