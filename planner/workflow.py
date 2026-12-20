@@ -26,6 +26,7 @@ from contracts import (
     Result,
     Ride,
     Scope,
+    SeatRule,
 )
 from seating import Layout, Solution, solve
 from verifier import verify
@@ -210,7 +211,15 @@ def logistics(
         if len(standard) < count or len(level) < step_free:
             warnings.append(f"{hall} · insufficient reachable chairs")
             continue
-        layouts[hall] = Layout(hall, capacity, access, standard, level)
+        # Opposite north and south ring nodes are present even when the
+        # capacity cuts off some of the eight chairs at the last table.
+        nodes = floors[hall].nodes
+        centres = {}
+        for t in range(1, (capacity + 7) // 8 + 1):
+            north, south = nodes.get(f"r{t}-0"), nodes.get(f"r{t}-4")
+            if north and south:
+                centres[t] = ((north.x + south.x) / 2, (north.z + south.z) / 2)
+        layouts[hall] = Layout(hall, capacity, access, standard, level, centres)
     info = [
         f"{len(rides)} travel records · {len(layouts)} usable floors · {step_free} step-free requests"
     ]
@@ -233,6 +242,7 @@ def seating(
     venues: Inventory,
     routes: Travel,
     requested: str | None,
+    rules: list[SeatRule],
 ):
     warnings, unknowns, evidence, plans = [], [], [], []
     if seated and not guests:
@@ -260,14 +270,17 @@ def seating(
                 guests,
                 previous,
                 timeout=min(3, deadline - monotonic()),
+                rules=rules,
             )
             evidence.append(
                 f"{hall} · {plan.status} · {len(plan.assignments)} assignments"
             )
             if plan.status == "timeout":
-                unknowns.append(f"{hall} · solver timed out")
+                unknowns.append(
+                    f"{hall} · solver timed out. Retry or review the seating groups."
+                )
             elif plan.status == "infeasible":
-                warnings.append(f"{hall} · no legal assignment")
+                warnings.append(f"{hall} · {plan.reason or 'no legal assignment'}")
             else:
                 plans.append(plan)
     return Placements(
@@ -348,6 +361,7 @@ async def plan(req: Request, live: bool = False) -> Result:
             outputs["venue"],
             outputs["logistics"],
             req.hallId,
+            w.seatRules.get(e.id, []),
         )
 
     tasks = [
@@ -438,7 +452,17 @@ async def plan(req: Request, live: bool = False) -> Result:
             continue
         delta, remaining = verify(req, hall, solution.assignments)
         splits, drafts, changed, walked, missed = solution.score
-        score = (splits, drafts, changed, walked, delta, missed, hall)
+        score = (
+            solution.distancePenalty,
+            splits,
+            drafts,
+            changed,
+            missed,
+            solution.chairChanges,
+            walked,
+            delta,
+            hall,
+        )
         selected.append((score, solution, delta, remaining))
     shared = {
         "revision": w.revision,
@@ -465,8 +489,12 @@ async def plan(req: Request, live: bool = False) -> Result:
     )
     if best.assignments:
         evidence.append(
-            f"{splits} family splits · {drafts} drafts · {changes} table changes · {walk / 100:.1f} m combined · {missed} unmet seat preferences"
+            f"{splits} family splits · {drafts} drafts · {changes} table changes · {best.chairChanges} seat number changes · {walk / 100:.1f} m combined · {missed} unmet seat preferences"
         )
+        if w.seatRules.get(e.id):
+            evidence.append(
+                "Seating rules checked against attending guests and floor geometry"
+            )
     return Result(
         **shared,
         status="feasible",

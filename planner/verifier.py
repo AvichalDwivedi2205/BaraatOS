@@ -1,6 +1,7 @@
 """Independent checks on the unmodified snapshot. No solver state, agent report or I/O."""
 
 import itertools
+import math
 import re
 from collections import defaultdict
 from datetime import timedelta
@@ -118,4 +119,36 @@ def verify(req: Request, hall_id: str, seats: list[Assignment]) -> tuple[int, in
                     and lock.table == a.table
                     and lock.seat == a.seat
                 )
+        # Check the original parties and physical floor independently of the
+        # solver's domains, derived centres and table variables. The two side
+        # approaches are opposite each other even at a partially filled table.
+        positions = {a.guestId: a for a in seats}
+        nodes = req.floors[hall_id].nodes
+
+        def centre(table: int):
+            east = nodes.get(f"r{table}-2")
+            west = nodes.get(f"r{table}-6")
+            if east is None or west is None:
+                raise Rejected("Missing table geometry")
+            return (east.x + west.x) / 2, (east.z + west.z) / 2
+
+        for rule in w.seatRules.get(e.id, []):
+            parties = [
+                [positions[g] for g in group if g in positions]
+                for group in rule.parties
+            ]
+            if rule.kind == "together":
+                require(len({a.table for group in parties for a in group}) <= 1)
+            elif rule.kind == "caregiver" and all(parties):
+                (a,), (b,) = parties
+                require(a.table == b.table and abs(a.seat - b.seat) in (1, 7))
+            elif rule.kind == "apart":
+                for left, right in itertools.combinations(parties, 2):
+                    for a, b in itertools.product(left, right):
+                        require(a.table != b.table)
+                        if rule.metres:
+                            require(
+                                math.dist(centre(a.table), centre(b.table)) + 1e-9
+                                >= rule.metres
+                            )
     return delta, w.budget - w.committed - delta

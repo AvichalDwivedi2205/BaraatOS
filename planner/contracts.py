@@ -84,6 +84,30 @@ class Assignment(Preference):
     revision: int
 
 
+class SeatRule(Facts):
+    """Each party is a list of opaque guest IDs. Family labels stay on site."""
+
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["apart", "together", "caregiver", "nearby", "stage"]
+    parties: Annotated[list[list[ID]], Field(min_length=1, max_length=16)]
+    metres: Annotated[float, Field(ge=0, le=100)] | None = None
+
+    @model_validator(mode="after")
+    def check_parties(self) -> Self:
+        if self.metres is not None and self.kind != "apart":
+            raise ValueError("Only separation rules take a minimum distance")
+        if self.kind in ("apart", "nearby") and len(self.parties) < 2:
+            raise ValueError("Choose at least two parties")
+        if self.kind == "caregiver" and (
+            len(self.parties) != 2 or any(len(p) > 1 for p in self.parties)
+        ):
+            raise ValueError("Choose two individuals for caregiver seating")
+        members = [member for party in self.parties for member in party]
+        if len(set(members)) != len(members):
+            raise ValueError("Duplicate member in a seating rule")
+        return self
+
+
 class Wedding(Facts):
     id: ID
     revision: Annotated[int, Field(ge=0)]
@@ -93,6 +117,7 @@ class Wedding(Facts):
     halls: list[Hall]
     guests: list[Guest]
     assignments: list[Assignment]
+    seatRules: dict[ID, Annotated[list[SeatRule], Field(max_length=32)]] = {}
 
 
 class Point(Facts):
@@ -137,6 +162,13 @@ class Request(Facts):
                 raise ValueError("Duplicate record")
         if self.eventId not in {e.id for e in w.events}:
             raise ValueError("Unknown event")
+        if w.seatRules.keys() - {e.id for e in w.events}:
+            raise ValueError("Unknown seating event")
+        guests = {g.id for g in w.guests}
+        for rules in w.seatRules.values():
+            for rule in rules:
+                if any(set(party) - guests for party in rule.parties):
+                    raise ValueError("Unknown seating party member")
         halls = {h.id for h in w.halls}
         if any(e.hallId not in halls for e in w.events) or (
             self.hallId and self.hallId not in halls
