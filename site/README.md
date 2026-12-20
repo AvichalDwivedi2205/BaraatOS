@@ -14,7 +14,7 @@ npm run build
 npm run studio
 ```
 
-The Studio command launches a loopback-only Worker and a local demo identity. It applies all three migrations to a separate database in `.wrangler/studio` and seeds four sample weddings once. Port 5249 is the app. Port 5250 is the private Worker emulator for isolated tests. Never expose these local ports to a network. The demo identity is a convenience for local rehearsals. A real deployment needs a trusted identity gateway.
+The Studio command launches a loopback-only Worker and a local demo identity. It applies all pending migrations to a separate database in `.wrangler/studio` and seeds four sample weddings once. Port 5249 is the app. Port 5250 is the private Worker emulator for isolated tests. Never expose these local ports to a network. The demo identity is a convenience for local rehearsals. A real deployment needs a trusted identity gateway.
 
 For live tool selection and wording, run `uv sync --frozen --python 3.12` in the sibling planner directory. Start with `npm run studio -- --vertex` in site using Google Cloud application-default credentials. This adds a token-protected loopback service on port 8101. Gemini can request a read-only tool from the set for this role. The Worker verifies access, resolves identifiers and values, and renders replies with constrained wording. The assistant cannot approve spending.
 
@@ -48,6 +48,8 @@ Use `npm run test:monsoon` against a built Studio rehearsal for the organizer, t
 
 ## Share a photo in Memories
 
+The organizer can turn on **Instant sharing** in Memories for this wedding. Invited guests choose **Share photos** to publish directly to the event after processing. Pending uploads stay private. Turning it off restores review for new uploads. The steps below use the default review setting.
+
 1. In Riya’s invitation, open **Memories → Add photos**. Choose a fictional photo, set **Reception**, add a caption and mark **Bride** or **Groom** if applicable. Send it for approval. It appears in **My uploads**. Only the uploader and organizers can see it so far.
 2. In [the organizer album](http://127.0.0.1:5249/organizer?wedding=mira&screen=memories), open the approval notice. Check the image and caption, edit the couple tags if needed and choose **Approve photo**. An organizer can also remove it. Use the pencil beside Memories to set the couple’s searchable display names.
 3. In another reception invitation, open the approved photo. **Tag myself** makes your name searchable by other guests invited to that event. **Remove my tag** withdraws it. Use **Photos of me** to find pictures you have tagged, including pictures shared by others. This works independently of tablemate consent.
@@ -68,6 +70,7 @@ For the standard Sites developer profile, build first and apply the following to
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_nifty_hardball.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_studio.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_memories.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0003_album_sharing.sql
 npm run dev -- --port 5249 --hostname 127.0.0.1
 ```
 

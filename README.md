@@ -12,7 +12,7 @@ A late train and a cancelled pickup compete with the rain contingency for the la
 
 ## Memories
 
-Guests open **Memories** on their invitation. Pick a name and event, or choose **Photos of me**, **My uploads**, **Bride**, **Groom**, **Together** or **Favourites**. Guests decide whether to tag themselves. The organizer reviews uploads, chooses the cover and can export the published selection.
+Guests open **Memories** on their invitation. Pick a name and event, or choose **Photos of me**, **My uploads**, **Bride**, **Groom**, **Together** or **Favourites**. Guests decide whether to tag themselves. Organizers can enable **Instant sharing** for new photos at one wedding, choose the cover and export the published selection. Review is on by default. Only guests invited to the event can see its shared photos.
 
 [Guest album](evidence/memories/guest.png) · [Name and event filters](evidence/memories/filters.png) · [Organizer album](evidence/memories/organizer.png)
 
