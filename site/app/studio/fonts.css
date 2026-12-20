@@ -1,0 +1,49 @@
+@font-face {
+  font-family: DM;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/studio/dm-sans-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: News;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/studio/newsreader-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: News;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/studio/newsreader-latin-wght-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: Tight;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/studio/inter-tight-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Bricolage;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/studio/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Flourish;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/studio/fraunces-latin-wght-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: Plex;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/studio/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+}
