@@ -7,6 +7,7 @@ import { reachable } from '../lib/geometry'
 import { allocate, evaluate, order } from './allocator'
 import { amount, attendees, blockers, rideConflicts, slotAvailable, verifyAssignments } from './checks'
 import { flag, integer, intersects, money, recordById, requireThat } from './rules'
+import { SeatConflict } from './seatSolver'
 
 type Request = Extract<Action, { type:'plan' }>
 const id = z.string().min(1)
@@ -22,7 +23,7 @@ const assignment = z.object({
   guestId:id, eventId:id, hallId:id, seatId:id, table:number.positive(),
   seat:number.min(1).max(8), revision:number.positive(), locked:z.boolean(),
 }).strict()
-const solution = quote.extend({ assignments:z.array(assignment), rank:z.array(number).length(5) })
+const solution = quote.extend({ assignments:z.array(assignment), rank:z.array(number).length(8) })
 const placement = z.object({ ...common, agent:z.literal('seating'), choices:z.array(solution) }).strict()
 const report = z.discriminatedUnion('agent', [inventory, travel, placement])
 type Report = z.infer<typeof report>
@@ -113,6 +114,7 @@ export async function hosted(w: Wedding, a: Request): Promise<PlannerResult> {
 
   // The solver is the only tool that reads family groups and chair exclusions.
   // No private contacts or raw wedding snapshot enter the graph or its logs.
+  const warnings: string[] = [], unknowns: string[] = []
   const solve = (q: z.infer<typeof quote>) => {
     const hall = recordById(halls, q.hallId, 'eligible hall')
     const locks = w.assignments.filter(s => s.eventId === event.id && s.locked)
@@ -126,7 +128,11 @@ export async function hosted(w: Wedding, a: Request): Promise<PlannerResult> {
       const { rank } = evaluate(w, event, hall, assignments, q.cost)
       return [{ ...q, assignments, rank }]
     } catch (error) {
-      if (error instanceof Error && error.message.startsWith('No complete match for the reachable chairs')) return []
+      if (error instanceof SeatConflict) {
+        const list = error.exhausted ? unknowns : warnings
+        list.push(`${hall.id} · ${error.message}`)
+        return []
+      }
       throw new Error('The seating tool could not verify a complete matching.')
     }
   }
@@ -136,7 +142,7 @@ export async function hosted(w: Wedding, a: Request): Promise<PlannerResult> {
     const choices = quotes.filter(q => reachableHalls.includes(q.hallId)).flatMap(solve)
     const matches = choices.filter(c => c.cap === a.limit).length
     return { ...facts('seating', `${matches} feasible at the requested limit · ${choices.length - matches} checked at a higher limit`),
-      agent:'seating', choices }
+      agent:'seating', choices, warnings, unknowns }
   })
   const graph = new Graph({
     id:'baraatos', nodes:[venue, logistics, seating], edges:[['venue','seating'],['logistics','seating']],
@@ -164,7 +170,8 @@ export async function hosted(w: Wedding, a: Request): Promise<PlannerResult> {
   const result = {
     mode:'Demo planner · AWS Strands', hallId:best?.hallId ?? null, assignments:best?.assignments ?? [],
     evidence, warnings:reports.flatMap(r => r.warnings.concat(r.unknowns)), revision:inputs.revision,
-    status:best ? 'feasible' : 'blocked', cost:best?.cost ?? null, remaining:best ? budget - committed - best.cost : null,
+    status:best ? 'feasible' : reports[2].unknowns.length ? 'timeout' : 'blocked',
+    cost:best?.cost ?? null, remaining:best ? budget - committed - best.cost : null,
   }
   return result
 }
