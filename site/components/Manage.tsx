@@ -740,56 +740,261 @@ export function Chair({ w, g, ev, hall, save, busy }: Editor & { g: Guest; ev: W
     </div>
   )
 }
-function EventEdit({w,ev,save,busy}:Editor&{ev?:WeddingEvent}){
-  return <form className="fields" onSubmit={e=>{
-    e.preventDefault();const f=new FormData(e.currentTarget)
-    save({type:'event',event:{id:ev?.id||'',name:val(f,'name'),start:val(f,'start'),end:val(f,'end'),seated:f.has('seated'),hallId:ev?.hallId||val(f,'hallId')}})
-  }}>
-    <label>Event name<input required name="name" defaultValue={ev?.name}/></label>
-    <label>Start · IST<input type="datetime-local" required name="start" defaultValue={ev?local(ev.start):w.date+'T17:00'}/></label>
-    <label>End · IST<input type="datetime-local" required name="end" defaultValue={ev?local(ev.end):w.date+'T18:00'}/></label>
-    <label>Hall<select disabled={!!ev} name="hallId" defaultValue={ev?.hallId}>{options(w)}</select></label>
-    {ev&&<p className="hint">To change a confirmed location, request a reservation in Halls.</p>}
-    <label className="tick"><input name="seated" type="checkbox" defaultChecked={ev?.seated??true}/>Assigned seating</label>
-    <button className="btn" disabled={busy}>Save event</button>
-  </form>
+export function EventEdit({ w, ev, save, busy }: Editor & { ev?: WeddingEvent }) {
+  return (
+    <form
+      className="fields"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget)
+        save({
+          type: 'event',
+          event: {
+            id: ev?.id || '',
+            name: val(f, 'name'),
+            start: val(f, 'start'),
+            end: val(f, 'end'),
+            seated: f.has('seated'),
+            hallId: ev?.hallId || val(f, 'hallId'),
+          },
+        })
+      }}
+    >
+      <label>
+        Event name
+        <input required name="name" defaultValue={ev?.name} />
+      </label>
+      <label>
+        Start · IST
+        <input
+          type="datetime-local"
+          required
+          name="start"
+          defaultValue={ev ? local(ev.start) : w.date + 'T17:00'}
+        />
+      </label>
+      <label>
+        End · IST
+        <input
+          type="datetime-local"
+          required
+          name="end"
+          defaultValue={ev ? local(ev.end) : w.date + 'T18:00'}
+        />
+      </label>
+      <label>
+        Hall
+        <select disabled={!!ev} name="hallId" defaultValue={ev?.hallId}>
+          {options(w)}
+        </select>
+      </label>
+      {ev && <p className="hint">To change a confirmed location, request a reservation in Halls.</p>}
+      <label className="tick">
+        <input name="seated" type="checkbox" defaultChecked={ev?.seated ?? true} />
+        Assigned seating
+      </label>
+      <button className="btn" disabled={busy}>
+        Save event
+      </button>
+    </form>
+  )
 }
-function HallEdit({w,h,ev,save,busy,plan}:Editor&{h?:Hall;ev:WeddingEvent;plan:(id:string)=>void}){
-  const [slots,edit]=useState(h?.slots||[])
-  const [withdraw,setWithdraw]=useState(false)
-  const booked=w.reservations.find(x=>x.eventId===ev.id&&x.hallId===h?.id)
-  return <div className="fields">
-    {h&&<>
-    <h3>{h.name}</h3>
-    <p className="hint">{ev.name} · {dt(ev.start)} IST<br/>{h.indoor?'Indoor':'Outdoor'} · {h.capacity} places · {h.accessible} step-free</p>
-    {booked&&<p className="warning">Simulated reservation · {booked.reference.replace(/^SANDBOX-/,'')}</p>}
-    {booked&&!withdraw&&<button className="link-btn" onClick={()=>setWithdraw(true)}>Report hall cancellation</button>}
-    {booked&&withdraw&&<div className="fields"><p>Remove the {ev.name.toLowerCase()} reservation at {h.name}? Guests will stop seeing directions until you approve another hall.</p>
-      <div className="inline"><button disabled={busy} className="btn" onClick={()=>save({type:'hallIncident',hallId:h.id,eventId:ev.id})}>Confirm cancellation</button>
-      <button className="link-btn" disabled={busy} onClick={()=>setWithdraw(false)}>Keep reservation</button></div></div>}
-    {!booked&&<button className="btn" disabled={busy} onClick={()=>plan(h.id)}>Request a reservation</button>}
-    <Navigation hall={h} halls={w.halls} mode="preview"/>
-    </>}
-    <form className="fields" onSubmit={e=>{
-      e.preventDefault();const f=new FormData(e.currentTarget)
-      save({type:'hall',hall:{id:h?.id||'',name:val(f,'name'),tables:+val(f,'tables'),capacity:+val(f,'capacity'),accessible:+val(f,'accessible'),cost:paise(f.get('cost')),indoor:f.has('indoor'),available:f.has('available'),entrance:val(f,'entrance'),slots:slots.length?slots:undefined}})
-    }}>
-      <label>Hall name<input required name="name" defaultValue={h?.name}/></label>
-      <div className="pair"><label>Tables of eight<input name="tables" type="number" min={1} max={20} required defaultValue={h?.tables||16}/></label>
-      <label>Usable capacity<input name="capacity" type="number" required min={1} max={160} defaultValue={h?.capacity||128}/></label></div>
-      <div className="pair"><label>Step-free places<input name="accessible" type="number" min={0} required defaultValue={h?.accessible??8}/></label>
-      <label>Quote (₹)<input name="cost" type="number" min={0} required step=".01" defaultValue={h?h.cost/100:0}/></label></div>
-      <label>Entrance<select name="entrance" defaultValue={h?.entrance}><option>West entrance</option><option>East entrance</option></select></label>
-      <div className="inline"><label className="tick"><input type="checkbox" name="indoor" defaultChecked={h?.indoor??true}/>Indoor</label>
-      <label className="tick"><input type="checkbox" name="available" defaultChecked={h?.available??true}/>Available</label></div>
-      <h3>Time slots</h3>
-      {slots.length===0&&<p className="hint">All day, subject to availability.</p>}
-      {slots.map((slot,i)=><fieldset key={i} className="fields">
-        {(['start','end'] as const).map(k=><label key={k}>{k==='start'?'From':'Until'} · IST<input type="datetime-local" required value={local(slot[k])} onChange={e=>{if(e.target.value)edit(slots.map((p,j)=>i===j?{...p,[k]:new Date(e.target.value+'+05:30').toISOString()}:p))}}/></label>)}
-        <div className="inline"><label className="tick"><input type="checkbox" checked={slot.available} onChange={e=>edit(slots.map((x,j)=>j===i?{...x,available:e.target.checked}:x))}/>Slot available</label>
-        <button type="button" className="icon-btn" aria-label="Remove slot" onClick={()=>edit(slots.filter((_,j)=>i!==j))}><Trash2 size={17}/></button></div>
-      </fieldset>)}
-      <button type="button" className="btn secondary" onClick={()=>edit([...slots,{start:ev.start,end:ev.end,available:true}])}>Add slot</button>
-      <button className="btn save" disabled={busy}>Save hall</button>
-    </form></div>
+export function HallEdit({
+  w,
+  h,
+  ev,
+  save,
+  busy,
+  plan,
+}: Editor & { h?: Hall; ev: WeddingEvent; plan: (id: string) => void }) {
+  const [slots, edit] = useState(h?.slots || [])
+  const [withdraw, setWithdraw] = useState(false)
+  const booked = w.reservations.find((x) => x.eventId === ev.id && x.hallId === h?.id)
+  return (
+    <div className="fields">
+      {h && (
+        <>
+          <h3>Reservation</h3>
+          <p className="hint">
+            {ev.name} · {dt(ev.start)} IST
+            <br />
+            {h.indoor ? 'Indoor' : 'Outdoor'} · {h.capacity} places · {h.accessible} step-free
+          </p>
+          {booked && (
+            <p className="warning">Simulated reservation · {booked.reference.replace(/^SANDBOX-/, '')}</p>
+          )}
+          {booked && !withdraw && (
+            <button className="link-btn" onClick={() => setWithdraw(true)}>
+              Report hall cancellation
+            </button>
+          )}
+          {booked && withdraw && (
+            <div className="fields">
+              <p>
+                Remove the {ev.name.toLowerCase()} reservation at {h.name}? Guests will stop seeing
+                directions until you approve another hall.
+              </p>
+              <div className="inline">
+                <button
+                  disabled={busy}
+                  className="btn"
+                  onClick={() => save({ type: 'hallIncident', hallId: h.id, eventId: ev.id })}
+                >
+                  Confirm cancellation
+                </button>
+                <button className="link-btn" disabled={busy} onClick={() => setWithdraw(false)}>
+                  Keep reservation
+                </button>
+              </div>
+            </div>
+          )}
+          {!booked && (
+            <button className="btn" disabled={busy} onClick={() => plan(h.id)}>
+              Request a reservation
+            </button>
+          )}
+          <Navigation hall={h} halls={w.halls} mode="preview" />
+        </>
+      )}
+      <form
+        className="fields"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const f = new FormData(e.currentTarget)
+          save({
+            type: 'hall',
+            hall: {
+              id: h?.id || '',
+              name: val(f, 'name'),
+              tables: +val(f, 'tables'),
+              capacity: +val(f, 'capacity'),
+              accessible: +val(f, 'accessible'),
+              cost: paise(f.get('cost')),
+              indoor: f.has('indoor'),
+              available: f.has('available'),
+              entrance: val(f, 'entrance'),
+              floor: val(f, 'floor'),
+              slots: slots.length ? slots : undefined,
+            },
+          })
+        }}
+      >
+        <label>
+          Hall name
+          <input required name="name" defaultValue={h?.name} />
+        </label>
+        <div className="pair">
+          <label>
+            Tables of eight
+            <input name="tables" type="number" min={1} max={20} required defaultValue={h?.tables || 16} />
+          </label>
+          <label>
+            Usable capacity
+            <input
+              name="capacity"
+              type="number"
+              required
+              min={1}
+              max={160}
+              defaultValue={h?.capacity || 128}
+            />
+          </label>
+        </div>
+        <div className="pair">
+          <label>
+            Step-free places
+            <input name="accessible" type="number" min={0} required defaultValue={h?.accessible ?? 8} />
+          </label>
+          <label>
+            Quote (₹)
+            <input
+              name="cost"
+              type="number"
+              min={0}
+              required
+              step=".01"
+              defaultValue={h ? h.cost / 100 : 0}
+            />
+          </label>
+        </div>
+        <div className="pair">
+          <label>
+            Venue floor
+            <input name="floor" maxLength={40} defaultValue={h?.floor} placeholder="e.g. Ground" />
+          </label>
+          <label>
+            Entrance
+            <select name="entrance" defaultValue={h?.entrance}>
+              <option>West entrance</option>
+              <option>East entrance</option>
+            </select>
+          </label>
+        </div>
+        <div className="inline">
+          <label className="tick">
+            <input type="checkbox" name="indoor" defaultChecked={h?.indoor ?? true} />
+            Indoor
+          </label>
+          <label className="tick">
+            <input type="checkbox" name="available" defaultChecked={h?.available ?? true} />
+            Available
+          </label>
+        </div>
+        <h3>Time slots</h3>
+        {slots.length === 0 && <p className="hint">All day, subject to availability.</p>}
+        {slots.map((slot, i) => (
+          <fieldset key={i} className="fields">
+            {(['start', 'end'] as const).map((k) => (
+              <label key={k}>
+                {k === 'start' ? 'From' : 'Until'} · IST
+                <input
+                  type="datetime-local"
+                  required
+                  value={local(slot[k])}
+                  onChange={(e) => {
+                    if (e.target.value)
+                      edit(
+                        slots.map((p, j) =>
+                          i === j ? { ...p, [k]: new Date(e.target.value + '+05:30').toISOString() } : p,
+                        ),
+                      )
+                  }}
+                />
+              </label>
+            ))}
+            <div className="inline">
+              <label className="tick">
+                <input
+                  type="checkbox"
+                  checked={slot.available}
+                  onChange={(e) =>
+                    edit(slots.map((x, j) => (j === i ? { ...x, available: e.target.checked } : x)))
+                  }
+                />
+                Slot available
+              </label>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Remove slot"
+                onClick={() => edit(slots.filter((_, j) => i !== j))}
+              >
+                <Trash2 size={17} />
+              </button>
+            </div>
+          </fieldset>
+        ))}
+        <button
+          type="button"
+          className="btn secondary"
+          onClick={() => edit([...slots, { start: ev.start, end: ev.end, available: true }])}
+        >
+          Add slot
+        </button>
+        <button className="btn save" disabled={busy}>
+          Save hall
+        </button>
+      </form>
+    </div>
+  )
 }
