@@ -1,0 +1,261 @@
+.root {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.root .pickers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.root .pickers h1 {
+  font: 460 clamp(36px, 4vw, 48px)/1 var(--display);
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.pickers select,
+.root .input {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background-color: var(--surface);
+  border-radius: 12px;
+  min-height: 44px;
+  font-size: 15px;
+  padding: 10px 12px;
+  width: 100%;
+  color: var(--ink);
+  font-weight: 480;
+}
+.pickers select {
+  width: 184px;
+}
+.root .kinds,
+.root .options {
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.root .kinds {
+  border-bottom: 1px solid var(--rule);
+  margin: 20px 0 0;
+}
+.sr,
+.segment input {
+  position: absolute;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.segment {
+  display: flex;
+  gap: 32px;
+}
+.segment label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  padding: 13px 2px;
+  margin-bottom: -1px;
+  font-weight: 550;
+  border-bottom: 2px solid transparent;
+}
+.segment .seg {
+  color: var(--shade);
+}
+.segment .segOn,
+.segment label:hover {
+  color: var(--brand);
+  border-color: currentColor;
+}
+.segment label:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.root .plan,
+.root .section {
+  padding: clamp(25px, 4.5vh, 44px) 0 0;
+}
+.root .plan h2,
+.root .sectionTitle {
+  font: 480 31px/1.14 var(--display);
+  letter-spacing: -0.03em;
+  margin: 0 0 9px;
+  color: var(--ink);
+}
+.root .lede,
+.root .body,
+.root .muted,
+.root .tripSub {
+  font-size: 16px;
+  color: var(--shade);
+}
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 0.7fr) minmax(0, 1fr);
+  align-items: start;
+  margin: 30px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.route > div:last-child {
+  text-align: right;
+}
+.route > div > span {
+  display: block;
+  color: var(--shade);
+  font-size: 15px;
+  margin-top: 3px;
+}
+.route time,
+.route strong {
+  font: 480 37px/1.15 var(--display);
+  letter-spacing: -0.04em;
+}
+.route .track {
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--brand);
+}
+.track i {
+  height: 1px;
+  border-top: 1px dashed #97b4a6;
+  position: relative;
+  flex: 1;
+}
+.track i:after {
+  content: '';
+  position: absolute;
+  height: 6px;
+  width: 6px;
+  left: 0;
+  top: -4px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.track i:last-child:after {
+  left: auto;
+  right: 0;
+  background: currentColor;
+}
+.root .result p {
+  font-size: 15px;
+  color: var(--shade);
+  margin: 4px 0;
+}
+.root .result p:has(svg) {
+  color: var(--brand);
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.root .result svg {
+  flex: none;
+}
+.root .cta,
+.formActions,
+.inlineActions,
+.simulation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 23px;
+}
+.root .cta {
+  margin: 26px 0;
+}
+.root .primary,
+.root .secondary,
+.root .quiet {
+  font-size: 15px;
+  min-height: 44px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.root .primary,
+.root .secondary {
+  border-radius: 28px;
+  padding: 14px 22px;
+  background: var(--brand);
+  color: white;
+}
+.root .primary:hover {
+  background: #123f30;
+}
+.root .secondary {
+  background: var(--soft);
+  color: var(--brand);
+}
+.root .quiet {
+  color: var(--brand);
+  gap: 6px;
+}
+.root .quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.root .more {
+  border-top: 1px solid var(--rule);
+  padding: 0;
+}
+.root .more summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 2px;
+  color: var(--ink);
+  font-weight: 540;
+  font-size: 15px;
+}
+.root .more summary::-webkit-details-marker {
+  display: none;
+}
+.more[open] summary svg,
+.quiet[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.root .fine {
+  font-size: 13px;
+  color: var(--shade);
+  margin-top: 16px;
+}
+.root .more dl > div {
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  font-size: 14px;
+  gap: 10px;
+  padding: 8px 0;
+}
+.more dt {
+  color: var(--shade);
+}
+.more p {
+  font-size: 15px;
+}
+.attempts {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.attempts li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 5px;
+  font-size: 14px;
+}
+.root .options {
+  margin: 0 0 18px;
+}
