@@ -7,6 +7,7 @@ import { travelReplay } from './travel'
 import { runPlanner } from './service'
 import { answerGuest } from './concierge'
 import { assistantResponse } from './assistant-stream'
+import { ingest } from './disruptions'
 import { perform } from './workflow'
 import { rehearsal } from './rehearsal'
 import { accessArgs, authorized, insert, list, member, portfolio, resetExamples, unpack, type Row } from './portfolio'
@@ -71,7 +72,7 @@ async function host(req:Request,body?:Body){
   const w=unpack(row)
   if(!body)return json({wedding:w,version:row.version,list:await list(db(),userId)})
   if(!action||!['invite','revoke','member','command','plan','approve','reject','dismiss','guest','hall','event','seat','previewSeats','approveSeats','clock','settings',
-    'hallIncident','travelPlan','travelIncident','travelApprove','travelReject','handleTrip','rsvp','delay'].includes(action.type))
+    'disruption','hallIncident','travelPlan','travelIncident','travelApprove','travelReject','handleTrip','rsvp','delay'].includes(action.type))
     return err('Unknown organizer action.')
   const respond=(result:ActionResult,version=row.version)=>json({wedding:w,version,result})
   if(action.type==='approve'&&Object.hasOwn(w.receipts,action.key)&&w.receipts[action.key]===action.proposalId)
@@ -104,7 +105,9 @@ async function host(req:Request,body?:Body){
       .bind(await digest(token),guest,Date.now()+7*86400000,...args).run()
     return r.meta.changes?respond({invitation:'/guest#'+token}):conflict()
   }
-  const {result,changed}=await perform(w,action,runPlanner)
+  const {result,changed}=action.type==='disruption'
+    ?await ingest(w,action.detail,runPlanner)
+    :await perform(w,action,runPlanner)
   if(!changed)return respond(result)
   return await write(row,w,{userId})?respond(result,row.version+1):conflict()
 }

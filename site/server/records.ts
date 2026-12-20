@@ -112,6 +112,8 @@ function saveGuest(w: Wedding, input: Guest) {
       rule.parties.some(p => 'family' in p && (p.family === old.family || p.family === g.family))))
     requireThat(!referenced, 'Review the seating rules for this family before changing membership.')
   }
+  if (g.id === 'riya' && (old?.ride?.arrival !== g.ride?.arrival || old?.ride?.pickup !== g.ride?.pickup ||
+      old?.ride?.train !== g.ride?.train || old?.ride?.plate !== g.ride?.plate)) delete w.arrivalAlert
   put(w.guests, g)
   w.assignments = w.assignments.filter(a => a.guestId !== g.id || eventIds.includes(a.eventId))
   flagAttendance(w, g)
@@ -273,8 +275,10 @@ export function editRecord(w: Wedding, action: Action): ActionResult {
     case 'delay': {
       const guest = recordById(w.guests, action.guestId, 'guest')
       const minutes = integer(action.minutes, 'the delay in minutes', 1, 1440)
-      if(guest.ride?.delay===minutes)return { message: 'This delay has already been reported.' }
+      if(guest.ride?.delay===minutes && !(guest.id==='riya' && w.arrivalAlert?.minutes))return { message: 'This delay has already been reported.' }
       const cab=w.travelPlans?.find(p=>p.guestId===guest.id&&p.kind==='cab'&&['pending','failed','blocked'].includes(p.status))
+      // A newer first-party report supersedes an earlier simulated delay.
+      if (guest.id === 'riya' && w.arrivalAlert) delete w.arrivalAlert.minutes
       guest.ride = { ...guest.ride, delay: minutes }
       const title = `${guest.name} is delayed`
       const detail = `${minutes} minutes reported. Review the pickup. No ride has been changed.`

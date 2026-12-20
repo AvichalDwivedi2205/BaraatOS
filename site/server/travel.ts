@@ -2,7 +2,7 @@ import type {Action, Guest, TravelKind, TravelNotice, TravelOption, TravelPlan, 
 import { time } from '../lib/format'
 import {advance,at,log} from './proposals'
 import {integer,money,newId,recordById,requireThat,shift,textField} from './rules'
-import {expectedArrival,nextInvitation,quotes} from './travelOptions'
+import {arrivalForQuote,expectedArrival,nextInvitation,quotes} from './travelOptions'
 
 type Request = Extract<Action,{type:'travelPlan'|'travelIncident'}>
 type Approval = Extract<Action,{type:'travelApprove'}>
@@ -49,11 +49,13 @@ export function planTravel(w:Wedding,a:Request) {
     const minutes=a.minutes==null?0:integer(a.minutes,'the delay in minutes',0,1440)
     requireThat(!minutes || k==='cab','Report a train delay with the cancelled pickup.')
     cancel(w,g,k,minutes,when)
+    if(g.id==='riya' && k!=='hotel')delete w.arrivalAlert
   }
-  const lost=g.travel?.some(n=>n.kind===k&&n.status==='cancelled')
-  const eta=expectedArrival(g.ride)
-  const late=k==='cab'&&eta&&g.ride?.delay
-  const reason=(late?'Train delayed by '+g.ride!.delay+' minutes · Expected at '+time(eta!)+'. ':'')+
+  const traveller=k==='cab'?arrivalForQuote(w,g):g
+  const lost=(traveller!==g && w.arrivalAlert?.cancelled) || g.travel?.some(n=>n.kind===k&&n.status==='cancelled')
+  const eta=expectedArrival(traveller.ride)
+  const late=k==='cab'&&eta&&traveller.ride?.delay
+  const reason=(late?'Train delayed by '+late+' minutes · Expected at '+time(eta!)+'. ':'')+
     (lost?labels[k]+' cancelled.':late?'Review the onward pickup.':'Compare '+k+' reservations for '+g.name+'.')
   const p:TravelPlan={id:newId('trip'),revision:w.revision,guestId:g.id,kind:k,eventId:event.id,at:when,
     reason,limit,origin,status:'pending',options:[],attempts:[]}
@@ -135,6 +137,7 @@ export function approveTravel(w:Wedding,a:Approval) {
     const reference='BR-'+crypto.randomUUID().slice(0,8).toUpperCase()
     p.status='committed'
     p.reference=reference
+    if((p.kind==='cab'||p.kind==='train') && g.id==='riya')delete w.arrivalAlert
     if(booked.ride)g.ride={...booked.ride}
     if(booked.stay)g.stay={...booked.stay}
     if(p.kind==='cab' && g.stay && (!g.stay.checkIn || g.stay.checkIn<=event.start)) {
@@ -164,6 +167,7 @@ export function rejectTravel(w:Wedding,id:string,handled=false) {
   requireThat(open(p),'This travel request is closed.')
   p.status='rejected'
   if(handled){
+    if(p.kind==='cab' && p.guestId==='riya')delete w.arrivalAlert
     w.decisions=w.decisions.filter(d=>d.id!=='travel-'+p.kind+'-'+p.guestId &&
       (p.kind!=='cab'||d.id!=='delay-'+p.guestId))
     log(w,'Decision resolved',recordById(w.guests,p.guestId,'guest').name+' · '+labels[p.kind]+' handled elsewhere. No reservation made.')

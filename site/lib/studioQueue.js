@@ -69,9 +69,11 @@ function waitingForHost(w) {
     const g = by(w.guests, p.guestId),
       options = p.options.filter((o) => !o.reasons.length),
       a = options[0]
-    const cancel = g.travel?.find((t) => t.kind === p.kind && t.status === 'cancelled')
+    const alert = w.demo && w.code === 'mira' && p.kind === 'cab' && g.id === 'riya' && w.arrivalAlert
+    const delay = (alert && alert.minutes) || g.ride?.delay || 0
+    const cancel = alert?.cancelled || g.travel?.find((t) => t.kind === p.kind && t.status === 'cancelled')
     const eta = g.ride?.arrival
-      ? new Date(Date.parse(g.ride.arrival) + (g.ride.delay || 0) * 60000).toISOString()
+      ? new Date(Date.parse(g.ride.arrival) + delay * 60000).toISOString()
       : null
     const first = g.name.split(' ')[0]
     const title = cancel
@@ -83,7 +85,7 @@ function waitingForHost(w) {
             ? first +
               ' arrives at ' +
               clockText(eta) +
-              (g.ride.delay ? ', ' + g.ride.delay + ' minutes late' : '') +
+              (delay ? ', ' + delay + ' minutes late' : '') +
               '. '
             : '') +
           a.provider +

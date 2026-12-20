@@ -14,7 +14,14 @@ const plateId = (s?:string) => s?.replace(/[\s-]/g,'').toUpperCase()
 
 // Only deterministic, local inventory is offered. Quoted times are anchored to the
 // review request, so a retry cannot move an approved slot or change its price.
+// Pending alert facts can change quotes, never the published invitation.
+export function arrivalForQuote(w:Wedding,g:Guest):Guest {
+  const alert=w.demo && w.code==='mira' && g.id==='riya' ? w.arrivalAlert : undefined
+  if(!alert || !g.ride)return g
+  return {...g,ride:{...g.ride,delay:alert.minutes??g.ride.delay}}
+}
 function cabs(w:Wedding,g:Guest,p:TravelPlan):TravelOption[] {
+  g=arrivalForQuote(w,g)
   const eta = expectedArrival(g.ride)
   const ready = roundUp(later(shift(p.at,5),shift(eta||p.at,10)))
   const trip = g.ride
