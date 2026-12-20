@@ -1,0 +1,37 @@
+{
+  "tool": "cfn-guard 3.4.0",
+  "templateSha256": "46d02cd70601cc948ec4518d78c6e721fdcd45765bd0146a646272f0c1080363",
+  "album": {
+    "status": "PASS",
+    "passed": 5,
+    "skipped": 0,
+    "findings": []
+  },
+  "securityPillar": {
+    "status": "FAIL",
+    "passed": 9,
+    "skipped": 46,
+    "findings": [
+      "CLOUDWATCH_LOG_GROUP_ENCRYPTED",
+      "LAMBDA_INSIDE_VPC",
+      "S3_BUCKET_LOGGING_ENABLED",
+      "S3_BUCKET_VERSIONING_ENABLED"
+    ]
+  },
+  "allRegistryRules": {
+    "status": "FAIL",
+    "passed": 29,
+    "skipped": 175,
+    "findings": [
+      "CLOUDWATCH_LOG_GROUP_ENCRYPTED",
+      "LAMBDA_CONCURRENCY_CHECK",
+      "LAMBDA_DLQ_CHECK",
+      "LAMBDA_INSIDE_VPC",
+      "S3_BUCKET_DEFAULT_LOCK_ENABLED",
+      "S3_BUCKET_LOGGING_ENABLED",
+      "S3_BUCKET_NO_PUBLIC_RW_ACL",
+      "S3_BUCKET_REPLICATION_ENABLED",
+      "S3_BUCKET_VERSIONING_ENABLED"
+    ]
+  }
+}

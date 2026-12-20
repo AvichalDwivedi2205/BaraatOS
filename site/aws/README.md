@@ -10,6 +10,8 @@ The Worker returned 202 to the uploader. Another private invitation received 404
 
 The test used individually provisioned resources, all removed. The [CloudFormation template](memories.yaml) subsequently passed cfn-lint 1.64.0 for Sydney and AWS [ValidateTemplate](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ValidateTemplate.html). It was not deployed as a stack. The packaged handler matched the tested JavaScript byte for byte. The multi-upload IAM session mode was tested with a mock S3 transport. No hosted site was changed.
 
+See the [Guard review](Guard.md) for the five passing album checks, four open AWS Security Pillar findings, and the reasons for retaining the current privacy defaults.
+
 ## Data flow and limits
 
 - The browser reads up to eight JPEG, WebP or PNG files, at most 12 MiB each. It applies orientation, limits the long edge to 1,600 px, redraws on a canvas and submits each photo separately. Downloads are processed JPEGs. Keep originals separately.

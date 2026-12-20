@@ -22,6 +22,8 @@ The [Chrome test](site/tests/memories.mjs) exercised an uploader, another invite
 
 A separate [AWS test](evidence/memories/s3.json) exercised the built guest API and private S3 with one short-lived upload slot. EventBridge invoked Lambda, CloudWatch recorded the matching photo ID, and a second invitation [opened the processed image](evidence/memories/aws-viewer.png). The [runbook](site/aws/README.md) describes costs, removal, template validation and the untested parts of deployment.
 
+The [Guard review](site/aws/Guard.md) documents the [policy results](evidence/memories/guard.json). The revised template passed the five application-specific checks, cfn-lint and AWS ValidateTemplate. Four Well-Architected Security Pillar findings remain. No stack was deployed.
+
 ### Movement on the same synthetic rain fixture
 
 Compare the allocator at root commit `5b6d331` with the updated allocator on the same initial assignments, guests, floor geometry and Amber Hall. Count an existing guest once when their table or chair number changes. Exclude hall ID changes, departures and new arrivals. Each row is one deterministic fixture, not a population estimate or proof of optimality.

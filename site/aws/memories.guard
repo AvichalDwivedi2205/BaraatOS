@@ -1,0 +1,98 @@
+# These invariants supplement the unmodified AWS rules. Run on memories.yaml.
+rule album_private {
+  Resources.Album.Properties {
+    OwnershipControls.Rules[0].ObjectOwnership == "BucketOwnerEnforced"
+    PublicAccessBlockConfiguration {
+      BlockPublicAcls == true
+      BlockPublicPolicy == true
+      IgnorePublicAcls == true
+      RestrictPublicBuckets == true
+    }
+    BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm == "AES256"
+  }
+  Resources.EnforceTLS.Properties {
+    Bucket.Ref == "Album"
+    some PolicyDocument.Statement[*] {
+      Effect == "Deny"
+      Action == "s3:*"
+      Principal == "*"
+      Condition.Bool.'aws:SecureTransport' == false
+      Resource[0].'Fn::GetAtt' == "Album.Arn"
+      Resource[1].'Fn::Sub' == "${Album.Arn}/*"
+    }
+  }
+}
+
+# Studio deletes by key. Versioning, replication or a lock requires a different erasure workflow.
+rule album_deletion {
+  Resources.Album.Properties {
+    VersioningConfiguration !exists
+    ObjectLockEnabled !exists
+    ObjectLockConfiguration !exists
+    ReplicationConfiguration !exists
+    some LifecycleConfiguration.Rules[*] {
+      Prefix == "incoming/"
+      Status == "Enabled"
+      ExpirationInDays == 1
+    }
+  }
+}
+
+rule album_event_scope {
+  Resources.Album.Properties.NotificationConfiguration.EventBridgeConfiguration.EventBridgeEnabled == true
+  Resources.Uploads.Properties.Targets[0].Arn.'Fn::GetAtt' == "Processor.Arn"
+  Resources.Uploads.Properties.Targets[1] !exists
+  Resources.Uploads.Properties.EventPattern {
+    account == [{"Ref": "AWS::AccountId"}]
+    source == ["aws.s3"]
+    'detail-type' == ["Object Created"]
+    detail.bucket.name == [{"Ref": "Album"}]
+    detail.object.key == [{"prefix": {"Fn::Sub": "incoming/${Wedding}/"}}]
+  }
+  Resources.Invoke.Properties {
+    Principal == "events.amazonaws.com"
+    SourceAccount.Ref == "AWS::AccountId"
+    SourceArn.'Fn::GetAtt' == "Uploads.Arn"
+    FunctionName.Ref == "Processor"
+  }
+}
+
+rule album_processor {
+  Resources.Processor.Properties {
+    Role.'Fn::GetAtt' == "ProcessorRole.Arn"
+    Code.S3ObjectVersion.Ref == "CodeVersion"
+    Environment.Variables {
+      WEDDING.Ref == "Wedding"
+      ALBUM_BUCKET.Ref == "Album"
+      ACCOUNT.Ref == "AWS::AccountId"
+    }
+    LoggingConfig.LogGroup.Ref == "Logs"
+  }
+  Resources.Logs.Properties.RetentionInDays == 1
+}
+
+rule album_image_permissions {
+  Resources.ProcessorRole.Properties {
+    AssumeRolePolicyDocument.Statement == [{"Effect":"Allow", "Principal":{"Service":"lambda.amazonaws.com"}, "Action":"sts:AssumeRole"}]
+    ManagedPolicyArns == [{"Ref":"DevelopPhotos"}]
+    Policies !exists
+  }
+  Resources.DevelopPhotos.Properties.PolicyDocument {
+    Statement[*].Effect == "Allow"
+    Statement[0].Action == ["s3:GetObject","s3:DeleteObject"]
+    Statement[0].Resource.'Fn::Sub' == "${Album.Arn}/incoming/${Wedding}/*.jpg"
+    Statement[1].Action == "s3:PutObject"
+    Statement[1].Resource.'Fn::Sub' == "${Album.Arn}/ready/${Wedding}/*/*.jpg"
+    Statement[2].Action == ["logs:CreateLogStream","logs:PutLogEvents"]
+    Statement[2].Resource.'Fn::GetAtt' == "Logs.Arn"
+    Statement[3] !exists
+  }
+  Resources.StudioAccess.Properties.PolicyDocument {
+    Statement[*].Effect == "Allow"
+    Statement[0].Action == ["s3:PutObject","s3:DeleteObject"]
+    Statement[0].Resource.'Fn::Sub' == "${Album.Arn}/incoming/${Wedding}/*.jpg"
+    Statement[1].Action == ["s3:GetObject","s3:DeleteObject"]
+    Statement[1].Resource.'Fn::Sub' == "${Album.Arn}/ready/${Wedding}/*/*.jpg"
+    Statement[2] !exists
+  }
+}
