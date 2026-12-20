@@ -11,6 +11,19 @@ from verifier import verify
 from .handler import MAX_BYTES, encode, validate
 
 
+def _expand_party(party, guests):
+    # Accept the planner wire form or one structured Studio selection.
+    if isinstance(party, list):
+        return party
+    if isinstance(party, dict) and party.keys() == {"guestId"}:
+        return [party["guestId"]]
+    if isinstance(party, dict) and party.keys() == {"family"} and party["family"]:
+        ids = [g["id"] for g in guests if g.get("family") == party["family"]]
+        if ids:
+            return ids
+    raise ValueError("Unknown seating selection")
+
+
 def project(snapshot: dict) -> dict:
     # Pydantic allowlists planner fields, eliminating names, contacts, sessions,
     # addresses, proposal history and invitations. Replace grouping labels too.
@@ -19,7 +32,22 @@ def project(snapshot: dict) -> dict:
     # Discard accumulated history before applying the network payload limit.
     from contracts import Request
 
-    req = Request.model_validate(snapshot)
+    wedding = snapshot["wedding"]
+    selected = snapshot["eventId"]
+    rules = wedding.get("seatRules", {}).get(selected, [])
+    scoped = [
+        {
+            **rule,
+            "parties": [_expand_party(p, wedding["guests"]) for p in rule["parties"]],
+        }
+        for rule in rules
+    ]
+    req = Request.model_validate(
+        {
+            **snapshot,
+            "wedding": {**wedding, "seatRules": {selected: scoped} if scoped else {}},
+        }
+    )
     data = req.model_dump(mode="json", by_alias=True, exclude_defaults=True)
     families, vehicles = {}, {}
     for g in data["wedding"]["guests"]:

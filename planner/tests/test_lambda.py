@@ -153,3 +153,36 @@ def test_no_http_ingress_or_inference_policy():
         for s in p["PolicyDocument"]["Statement"]
         for a in s["Action"]
     } == {"logs:CreateLogStream", "logs:PutLogEvents"}
+
+
+def test_local_lambda_keeps_selected_rules_private_and_binding(payload):
+    wedding = payload["wedding"]
+    wedding["seatRules"] = {
+        "ceremony": [{"kind": "stage", "parties": [{"family": "Mehta"}]}],
+        "reception": [
+            {
+                "kind": "apart",
+                "parties": [{"family": "Mehta"}, {"family": "Kohli"}],
+                "metres": 12,
+            },
+            {
+                "kind": "caregiver",
+                "parties": [{"guestId": "guest-001"}, {"guestId": "guest-008"}],
+            },
+        ],
+    }
+    data = project(payload)
+    assert list(data["wedding"]["seatRules"]) == ["reception"]
+    assert not any(
+        word in handler.encode(data) for word in [b"Mehta", b"Kohli", b"Shah"]
+    )
+    result = handler.handle(data, CONTEXT)
+    assert result["status"] == "feasible" and len(result["assignments"]) == 120
+    seats = {s["guestId"]: s for s in result["assignments"]}
+    assert seats["guest-001"]["table"] == seats["guest-008"]["table"]
+    assert abs(seats["guest-001"]["seat"] - seats["guest-008"]["seat"]) in (1, 7)
+    wedding["seatRules"]["reception"][0]["metres"] = 100
+    assert handler.handle(project(payload), CONTEXT)["status"] != "feasible"
+    wedding["seatRules"]["reception"][0]["parties"][0] = {"family": "missing"}
+    with pytest.raises(ValueError, match="Unknown seating"):
+        project(payload)
