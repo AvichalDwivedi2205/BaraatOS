@@ -3,10 +3,10 @@ import type { Assignment, Hall } from '../lib/types'
 import { doorKey, floor, type Door, type Point, type Property, type Route } from '../lib/geometry'
 import styles from './Navigation.module.css'
 
-const wine = '#70243B',
-  ink = '#3c352d',
-  gold = '#c9a56d',
-  paper = '#fffaf2',
+const wine = 'var(--brand)',
+  ink = 'var(--ink)',
+  gold = 'var(--cartGold, #c9a56d)',
+  paper = 'var(--surface)',
   sage = '#d7e2cb'
 
 function Path({ points, weight }: { points: Point[]; weight: number }) {
@@ -94,7 +94,7 @@ export function VenueMap({ map, destination, route, select }: VenueMapProps) {
             <path d="M.2 1.25H2.3M1.25 .2V2.3" stroke="#c3b69b" strokeOpacity=".3" strokeWidth=".1" />
           </pattern>
         </defs>
-        <rect width={boxWidth} height={boxDepth} x="-2" y="-3" fill="#ebebde" />
+        <rect width={boxWidth} height={boxDepth} x="-2" y="-3" fill="var(--mapGround,#ebebde)" />
         <rect width={boxWidth} height={boxDepth} x="-2" y="-3" fill={`url(#${pattern})`} />
         {graph.edges.map((e, i) => {
           const a = graph.nodes[e.from],
@@ -122,7 +122,7 @@ export function VenueMap({ map, destination, route, select }: VenueMapProps) {
               <rect
                 width={w}
                 height={d}
-                fill={hall.indoor ? (selected ? '#fae8df' : '#fff9ec') : sage}
+                fill={hall.indoor ? (selected ? 'var(--tint)' : 'var(--surface)') : sage}
                 stroke={selected ? wine : '#afa385'}
                 strokeWidth={selected ? 0.53 : 0.25}
                 rx="1"
@@ -284,7 +284,7 @@ export function FloorMap({
         width={w}
         height={d}
         rx=".35"
-        fill={hall.indoor ? '#fffaf1' : '#e6eddc'}
+        fill={hall.indoor ? 'var(--surface)' : '#e6eddc'}
         stroke="#b49d76"
         strokeWidth=".17"
       />
