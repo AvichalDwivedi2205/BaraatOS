@@ -106,6 +106,101 @@ function serviceLines(g: Guest | undefined, kind: TravelKind): string[] {
       ].filter(Boolean)
     : []
 }
+export default function Travel({
+  w,
+  initial,
+  initialKind,
+  act,
+  busy,
+  offline,
+  close,
+  onGuest,
+  editGuest,
+  simulate,
+  compare,
+}: Props) {
+  const uid = useId()
+  const guests = w.guests ?? []
+  const fallback = (w.demo && guests.find((g) => g.id === 'riya')) || guests[0]
+  const [guestId, setGuestId] = useState(() =>
+    guests.some((g) => g.id === initial) ? initial : (fallback?.id ?? ''),
+  )
+  function preferred(id: string): TravelKind {
+    const g = guests.find((g) => g.id === id)
+    return (
+      plansFor(w, id)[0]?.kind ??
+      (g?.ride?.pickup ? 'cab' : g?.stay ? 'hotel' : g?.ride?.train ? 'train' : 'cab')
+    )
+  }
+  const [kind, setKind] = useState<TravelKind>(() => initialKind ?? preferred(guestId))
+  const guest = guests.find((g) => g.id === guestId)
+
+  if (!guests.length)
+    return (
+      <div className={s.root}>
+        <p className={s.body}>Add a guest to plan their travel.</p>
+        <div className={s.formActions}>
+          <button type="button" className={s.secondary} onClick={close}>
+            Close
+          </button>
+        </div>
+      </div>
+    )
+
+  function chooseGuest(id: string) {
+    setGuestId(id)
+    onGuest(id)
+    setKind(preferred(id))
+  }
+
+  return (
+    <div className={s.root}>
+      <div className={s.pickers}>
+        <h1>Travel &amp; stays</h1>
+        <select aria-label="Guest" value={guestId} onChange={(e) => chooseGuest(e.target.value)}>
+          {guests.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <fieldset className={s.kinds}>
+        <legend className={s.sr}>Service</legend>
+        <div className={s.segment}>
+          {KINDS.map(({ kind: k, label, Icon }) => (
+            <label key={k} className={k === kind ? s.segOn : s.seg}>
+              <input
+                type="radio"
+                name={uid + 'kind'}
+                value={k}
+                checked={k === kind}
+                onChange={() => setKind(k)}
+              />
+              <Icon size={17} aria-hidden="true" />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {guest && (
+        <Desk
+          key={guestId + kind}
+          w={w}
+          guest={guest}
+          kind={kind}
+          act={act}
+          busy={busy}
+          offline={offline}
+          compare={compare && guestId === initial}
+          edit={() => editGuest(guest.id, kind === 'hotel')}
+          simulate={simulate}
+        />
+      )}
+      <p className={s.fine}>Times in IST · Simulated bookings only</p>
+    </div>
+  )
+}
 
 /* ───────────────────── one guest, one service ───────────────────── */
 
