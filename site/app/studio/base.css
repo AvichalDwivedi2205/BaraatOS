@@ -875,3 +875,401 @@ details > p {
   padding: 25px 0;
   border-radius: 0;
 }
+.A .context,
+.A .reviewAside,
+.A .venuePreview {
+  background: var(--soft);
+  padding: 28px;
+  border: 0;
+}
+.A .reviewAside .summary > div {
+  border-color: #d9c9ac;
+}
+.A .reviewGrid {
+  gap: 5vw;
+}
+.A .context .art {
+  border-radius: 0;
+}
+.B .two {
+  gap: 20px;
+}
+.B .panel {
+  padding: 23px;
+}
+.B .title h1 {
+  font-size: 2.8rem;
+}
+.B .reviewGrid {
+  grid-template-columns: minmax(295px, 0.87fr) minmax(0, 1.4fr);
+}
+.B .reviewAside {
+  grid-column: 1;
+  grid-row: 1;
+}
+.B .reviewBody {
+  grid-column: 2;
+}
+.B .context:not(.seating .context) {
+  border-top: 3px solid var(--orange);
+}
+.C .two {
+  gap: 24px;
+}
+.C .panel {
+  border: 0;
+  background: #f6efdc;
+}
+.C .context,
+.C .reviewAside {
+  background: #e5dbff;
+}
+.C .context .art {
+  aspect-ratio: 2.2;
+}
+.C .reviewAside h2 {
+  font-size: 3.1rem;
+}
+.C .line:is(button):hover {
+  background: #fffaeb88;
+}
+.C .compare > div:first-child {
+  background: var(--paper);
+}
+.C .tabs button:not([aria-pressed='true']) {
+  background: #fffaf0;
+  border: 1px solid var(--rule);
+}
+.C .tabs button {
+  border-radius: 40px;
+}
+.C .directory:not(.seating) > :first-child {
+  grid-column: 2;
+}
+.C .directory:not(.seating) {
+  grid-template-columns: minmax(295px, 0.8fr) minmax(0, 1.5fr);
+}
+.C .directory:not(.seating) > .context {
+  grid-row: 1;
+  grid-column: 1;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  min-height: 690px;
+  gap: 45px;
+  margin: 15px 0;
+}
+.welcomeCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  padding: 35px 0;
+  gap: 30px;
+}
+.welcome h1 {
+  margin: 23px 0;
+}
+.welcome .inline {
+  margin-top: 30px;
+}
+.welcome > .art {
+  height: 100%;
+  object-position: 61% center;
+  border-radius: var(--round);
+}
+.mapArea {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--round);
+  margin: 18px 0;
+}
+:is(.app .mapArea, .app .fields, .bookingGrid > .panel) > [class*='shell'],
+.bookingGrid > .panel > div:first-child,
+.mapArea > div:first-child,
+.fields > div:has([class*='switcher']) {
+  --wine: var(--brand);
+  --muted: var(--shade);
+  --line: var(--rule);
+  --wash: var(--soft);
+  --wine-deep: var(--button);
+  --wine-wash: var(--tint);
+  --ink-2: var(--shade);
+  --ink-3: var(--shade);
+  --sand: var(--soft);
+  --sand-2: var(--rule);
+  --bg: var(--surface);
+  --champagne-wash: var(--tint);
+}
+.guestWrap {
+  max-width: 1130px;
+  padding-top: 38px;
+}
+.guestHeader .coupleMark {
+  font: var(--weight) 1.55rem var(--display);
+  color: var(--brand);
+  letter-spacing: -0.055em;
+}
+.guestHeader > .txt {
+  font-size: 0.88rem;
+}
+.guestIntro {
+  margin: 6px 0 26px;
+}
+.guestIntro h1 {
+  font-size: clamp(2.7rem, 4.7vw, 4.6rem);
+}
+.guestIntro .label,
+.routeTitle .label {
+  color: var(--brand);
+}
+.invitation {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  min-height: 555px;
+}
+.portrait {
+  position: relative;
+  height: 100%;
+  min-height: 510px;
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.inviteCopy {
+  padding: 45px 24px;
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+}
+.inviteCopy h1 {
+  font-size: clamp(3rem, 4.7vw, 5.3rem);
+  line-height: 1.12;
+  letter-spacing: -0.07em;
+}
+.inviteCopy .place {
+  display: grid;
+  gap: 8px;
+}
+.inviteCopy .label {
+  color: var(--brand);
+}
+.inviteCopy .inline {
+  justify-content: center;
+}
+.inviteCopy p {
+  font-size: 1.1rem;
+}
+.A .invitation {
+  border: 4px double #bea67d;
+  padding: 35px 40px 0;
+  gap: 20px;
+  background: #fffaf0;
+  overflow: hidden;
+}
+.A .portrait {
+  border-radius: 50% 50% 0 0;
+  overflow: hidden;
+  min-height: 438px;
+  max-width: 390px;
+  width: 89%;
+  margin: auto;
+  outline: 1px solid #b89562;
+  outline-offset: 7px;
+}
+.procession {
+  grid-column: 1/-1;
+  height: 125px;
+  object-position: center 61%;
+  margin: 10px 0 25px;
+}
+.B .invitation {
+  background: white;
+  min-height: initial;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  grid-template-columns: 38% 1fr;
+  text-align: left;
+}
+.B .inviteCopy {
+  justify-items: start;
+  padding: 45px;
+}
+.B .stub {
+  grid-column: 1/-1;
+  border-top: 2px dashed var(--ink);
+  padding: 25px 40px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: #ff692e;
+}
+.perforation {
+  margin-left: auto;
+  width: 180px;
+  height: 38px;
+  background: repeating-linear-gradient(
+    90deg,
+    #191919 0px 2px,
+    transparent 2px 4px,
+    #191919 4px 7px,
+    transparent 7px 9px,
+    #191919 9px 10px,
+    transparent 10px 13px
+  );
+}
+.C .invitation {
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--tint);
+}
+.C .inviteCopy h1 {
+  font-size: clamp(4.8rem, 7vw, 7rem);
+  line-height: 0.92;
+}
+.C .portrait {
+  min-height: 595px;
+}
+.C .portrait .stamp {
+  color: #fff291;
+}
+.closed {
+  max-width: 650px;
+  margin: 80px auto;
+}
+.sidePortrait {
+  height: 100%;
+  min-height: 410px;
+  border-radius: var(--round);
+}
+.nextStep {
+  padding: clamp(24px, 3vw, 45px);
+  background: #f1e6d2;
+  border-radius: var(--round);
+  color: var(--ink);
+}
+.todayGrid {
+  grid-template-columns: 1.12fr 1fr;
+}
+.nextStep .bigTime {
+  font: var(--weight) clamp(4.6rem, 8.7vw, 8.6rem)/1.14 var(--display);
+  color: var(--brand);
+  letter-spacing: -0.08em;
+  margin: 18px 0;
+}
+.bigTime sup {
+  vertical-align: super;
+  font: 600 1rem var(--mono);
+  letter-spacing: 0;
+}
+.nextStep h2 {
+  font-size: clamp(1.85rem, 2.6vw, 2.65rem);
+  margin: 15px 0;
+}
+.nextStep .inline,
+.nextStep .summary,
+.nextStep > .btn {
+  margin-top: 22px;
+}
+.guest .update {
+  display: flex;
+  justify-content: start;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.update svg:last-child {
+  margin-left: auto;
+}
+.guestWrap > .notice {
+  margin-bottom: 18px;
+}
+.contact {
+  margin: 24px 0;
+  border-top: 1px solid var(--rule);
+  padding: 10px 0;
+  flex-wrap: wrap;
+}
+.seatBadge {
+  display: flex;
+  background: var(--button);
+  color: var(--on);
+  align-items: center;
+  border-radius: var(--round);
+  padding: 20px 0;
+}
+.seatBadge span {
+  text-align: center;
+  padding: 0 26px;
+  font-size: 0.9rem;
+}
+.seatBadge span + span {
+  border-left: 1px solid #fff6;
+}
+.seatBadge b {
+  display: block;
+  font: var(--weight) 2.5rem/1 var(--display);
+}
+.B .guestHeader {
+  border-bottom: 1px solid var(--rule);
+}
+.B .guestHeader .coupleMark {
+  color: var(--ink);
+}
+.B .guestHeader .coupleMark svg {
+  color: var(--orange);
+}
+.B .guestHeader .on {
+  color: var(--brand);
+}
+.B .nextStep {
+  background: var(--ink);
+  color: white;
+  border-top: 6px solid var(--orange);
+}
+.B .nextStep .bigTime {
+  color: #ff7846;
+}
+.B .nextStep p,
+.B .nextStep dt {
+  color: #d5dae0;
+}
+.B .nextStep .summary > div {
+  border-color: #454c55;
+}
+.B .nextStep .btn {
+  background: white;
+  color: var(--ink);
+}
+.B .nextStep .secondary {
+  background: none;
+  border-color: #95999e;
+  color: white;
+}
+.C .nextStep {
+  background: #ffdf89;
+  border-radius: 28px;
+}
+.C .nextStep .bigTime {
+  color: var(--ink);
+}
+.C .nextStep .summary > div {
+  border-color: #cba451;
+}
+.C .agendaPanel {
+  background: #e8dcff;
+}
+.C .moment:hover {
+  background: #ffffff4a;
+}
