@@ -264,3 +264,251 @@
   display: block;
   margin-bottom: 5px;
 }
+.scrollwork,
+.inviteBtns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scrollwork {
+  gap: 13px;
+  color: var(--gold);
+}
+.scrollwork span {
+  height: 1px;
+  width: 68px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.scrollwork span:last-child {
+  transform: rotate(180deg);
+}
+.inviteBtns {
+  gap: 21px;
+  margin-top: 34px;
+  animation-delay: 0.5s;
+}
+.inviteBtns .mainAction {
+  padding-inline: 22px;
+  gap: 13px;
+}
+.inviteBtns .mainAction:hover {
+  background: var(--gate);
+}
+.inviteBtns button:hover svg {
+  transform: translateX(3px);
+}
+.inviteBtns button svg {
+  transition: transform 0.16s ease-out;
+}
+@keyframes paperUp {
+  from {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.D.guest .guestIntro h1 em {
+  color: var(--brand);
+}
+.D.guest .nextStep {
+  background: var(--tint);
+  border-radius: 19px;
+}
+.D.guest .nextStep .bigTime {
+  font-size: clamp(56px, 5.8vw, 82px);
+  letter-spacing: -0.058em;
+  line-height: 1.02;
+}
+.D.guest .nextStep h2 {
+  font-size: clamp(26px, 2.3vw, 34px);
+}
+.D.guest .nextStep .label,
+.D.guest .guestIntro .label {
+  font-size: 12px;
+  letter-spacing: 0.085em;
+}
+.D.guest .guestIntro h1 {
+  font-size: clamp(42px, 4.3vw, 60px);
+  margin-top: 6px;
+}
+.D.guest .guestWrap .btn {
+  border-radius: 30px;
+}
+.D .guestWrap .moment,
+.D .guestWrap .eventBlock {
+  animation: paperUp 0.4s ease-out both;
+}
+.D .guestWrap .moment:nth-child(2),
+.D .guestWrap .eventBlock:nth-child(2) {
+  animation-delay: 0.075s;
+}
+.D .guestWrap .moment:nth-child(3) {
+  animation-delay: 0.13s;
+}
+.D .guestWrap .moment:nth-child(4) {
+  animation-delay: 0.19s;
+}
+.D .guestWrap .moment time {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 530;
+  letter-spacing: -0.01em;
+}
+.D .guestWrap .moment {
+  grid-template-columns: 78px 35px minmax(0, 1fr) 17px;
+}
+.D.guest .panel,
+.D.guest .mapArea {
+  border-color: var(--rule);
+}
+.D.guest .responseArt {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  min-height: 320px;
+}
+.D.guest .guestResponse {
+  grid-template-columns: 1fr 1fr;
+}
+.D.guest .guestResponse .choice {
+  transition: background-color 0.14s;
+}
+.D.guest .guestResponse .choice:has(:checked) {
+  background: var(--tint);
+}
+.D.guest .guestResponse h1 {
+  font-size: clamp(32px, 4vw, 48px);
+}
+.D.guest .guestResponse .fields {
+  gap: 12px;
+}
+.D.guest .mobileNav .nav.on {
+  background: transparent;
+  color: var(--brand);
+}
+.D.guest .mobileNav .nav.on:before {
+  content: '';
+  height: 2px;
+  position: absolute;
+  top: -6px;
+  left: 18%;
+  right: 18%;
+  background: var(--brand);
+}
+.D.guest .mobileNav .nav {
+  font-size: 12px;
+  font-weight: 520;
+  min-height: 55px;
+}
+.D.guest .guestWrap .seatBadge {
+  animation: paperUp 0.3s ease-out both 0.18s;
+}
+@media (max-width: 960px) {
+  .D.guest .guestHeader {
+    height: 60px;
+    width: 100%;
+  }
+  .D.guest main {
+    padding-bottom: 90px;
+  }
+  .D.page-invite .guestWrap {
+    width: min(92%, 820px);
+  }
+  .postcard {
+    min-height: calc(100dvh - 155px);
+    padding-block: 15px;
+  }
+  .letter h1 {
+    font-size: clamp(44px, 6.1vw, 58px);
+  }
+  .letter .invitePlace strong,
+  .letter .welcomeNote,
+  .letter .invitePlace p {
+    font-size: 15px;
+  }
+  .inviteBtns {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .inviteBtns .mainAction {
+    padding: 9px 17px;
+  }
+  .D.guest .guestResponse {
+    grid-template-columns: 1fr;
+  }
+  .D.guest .responseArt {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .D.guest .coupleMark {
+    font-size: 22px;
+    gap: 7px;
+  }
+  .D.guest .coupleMark svg {
+    width: 26px;
+  }
+  .D.guest .guestHeader > .txt {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .D.page-invite .guestWrap {
+    width: calc(100% - 32px);
+  }
+  .postcard {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 18px;
+    padding: 20px 0 10px;
+  }
+  .sceneColumn {
+    width: min(100%, 40dvh, 315px);
+  }
+  .windowScene {
+    aspect-ratio: 1.09;
+  }
+  .letter .scrollwork {
+    display: none;
+  }
+  .letter .addressee {
+    margin: 3px 0 4px;
+    font-size: 24px;
+  }
+  .letter .welcomeNote,
+  .letter .invitePlace p {
+    font-size: 14px;
+  }
+  .letter h1 {
+    font-size: clamp(42px, 11.5vw, 60px);
+    margin: 17px 0 14px;
+    letter-spacing: -0.049em;
+  }
+  .invitePlace strong {
+    margin-bottom: 2px;
+  }
+  .inviteBtns {
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .inviteBtns .mainAction {
+    font-size: 14px;
+  }
+  .D.guest .guestWrap .moment {
+    gap: 7px;
+    grid-template-columns: 68px 29px minmax(0, 1fr) 16px;
+  }
+  .D.guest .guestWrap .moment time {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shutter,
+  .replay,
+  .petals {
+    display: none;
+  }
+}
