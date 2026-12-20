@@ -284,3 +284,168 @@ export function Decision({ t, onSample }) {
     </div>
   )
 }
+export function Archive() {
+  const { w, all, list, enter, rooms, item } = useDesk()
+  const [tab, setTab] = useState(item ? 'Conversations' : 'Handled')
+  const logs = (all ? list : [w])
+    .flatMap((x) => x.history.map((a) => ({ ...a, owner: x })))
+    .sort((a, b) => (b.recordedAt || b.at).localeCompare(a.recordedAt || a.at))
+  const done = logs.filter(isHandled)
+  const chats = (all ? [{ id: 'all', couple: 'All weddings' }, ...list] : [w]).flatMap((x) =>
+    Object.entries(rooms[x.id] || {}).flatMap(([key, t]) =>
+      (t.archived || []).map((c, i) => ({
+        ...c,
+        id: x.id + '@' + key + '@' + i,
+        topic: (all ? x.couple + ' · ' : '') + (key.startsWith('case:') ? 'Decision' : key),
+      })),
+    ),
+  )
+  return (
+    <div className="past quietWidth">
+      <h1>History</h1>
+      <div className="subnav">
+        {['Handled', 'Conversations', 'Activity'].map((name) => (
+          <button
+            key={name}
+            aria-pressed={tab === name}
+            onClick={() => {
+              setTab(name)
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {tab === 'Conversations' ? (
+        chats.length ? (
+          chats
+            .filter((c) => c.rows.length)
+            .sort((a, b) => Number(b.id === item) - Number(a.id === item))
+            .map((c) => (
+              <details key={c.id} className="entry" open={c.id === item}>
+                <summary>
+                  {c.rows[0].ask}
+                  <small>{c.topic}</small>
+                </summary>
+                {c.rows.map((m, i) => (
+                  <div key={i}>
+                    <b>{m.ask}</b>
+                    <p>{m.text}</p>
+                    {m.decisions?.map((d) => (
+                      <p key={d.uid}>
+                        {d.couple} · {d.title}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </details>
+            ))
+        ) : (
+          <p className="nothing">Start a new chat to save your previous conversation here.</p>
+        )
+      ) : (tab === 'Handled' ? done : logs).length ? (
+        (tab === 'Handled' ? done : logs).map((a) => (
+          <details className="entry" key={a.owner.id + '@' + a.id}>
+            <summary>
+              <span>
+                {a.title === 'Plan rejected' ? 'Proposal declined' : a.title}
+                <small>
+                  {all && a.owner.couple + ' · '}
+                  {day(a.at)} · {clockText(a.at)}
+                </small>
+              </span>
+              <ChevronDown size={17} />
+            </summary>
+            <p>{displayTimes(a.detail)}</p>
+            {a.reference && <small>Rehearsal · {a.reference}</small>}
+            {a.evidence && (
+              <details>
+                <summary>Checks</summary>
+                {a.evidence.map((k, i) => (
+                  <p key={i}>{k}</p>
+                ))}
+              </details>
+            )}
+            {a.owner.guests.length > 0 && a.reference && (
+              <button
+                className="plainAction"
+                onClick={() => {
+                  const guest = a.owner.guests.find((g) => g.travel?.some((t) => t.reference === a.reference))
+                  enter(a.owner, 'today', (guest || firstGuest(a.owner))?.id)
+                }}
+              >
+                View guest itinerary
+              </button>
+            )}
+          </details>
+        ))
+      ) : (
+        <p className="nothing">No {tab === 'Handled' ? 'completed decisions' : 'activity'} yet.</p>
+      )}
+    </div>
+  )
+}
+export function Rehearsals() {
+  const { reset, go, run, w, all, busy } = useDesk()
+  return (
+    <div className="past quietWidth">
+      <h1>Try a different day</h1>
+      {!all && w.demo && (
+        <div className="activeRehearsal" inert={busy}>
+          <h2>{w.couple}</h2>
+          <p>Simulate a change to this wedding. Existing guest links stay active.</p>
+          {by(w.guests, disruption.guestId)?.ride?.pickup &&
+            by(w.guests, disruption.guestId)?.ride?.arrival && (
+              <Line
+                icon={<TrainFront />}
+                main="Train 45 minutes late"
+                detail={
+                  'Cancel ' +
+                  by(w.guests, disruption.guestId).name.split(' ')[0] +
+                  '’s cab and compare replacements'
+                }
+                onClick={() => run(disruption, 'pending')}
+              />
+            )}
+          <Line
+            icon={<CloudRain />}
+            main="Rain forecast"
+            detail="Compare indoor reception venues"
+            onClick={() => run(indoorPlan(w, 'Rain forecast'), 'pending')}
+          />
+          <Line
+            icon={<CloudSnow />}
+            main="Cold wave"
+            detail="Compare indoor reception venues"
+            onClick={() => run(indoorPlan(w, 'Cold wave forecast'), 'pending')}
+          />
+          <button className="plainAction" onClick={() => go('clock')}>
+            Set rehearsal time
+          </button>
+        </div>
+      )}
+      <h2>Start a fresh rehearsal</h2>
+      <p>
+        These scenarios replace your sample weddings and their invitation links. Other weddings stay intact.
+        No real bookings or payments are made.
+      </p>
+      {[
+        ['rain', 'A rainy evening in Jaipur', 'Rain at seven. Set aside ₹38,000 for Amber Hall and find a replacement cab.'],
+        ['winter', '₹50 decision', 'A cold wave and ₹38,300 left. Trigger the train delay next.'],
+        ['quiet', 'Nothing pending', 'The plan is on track.'],
+        ['travel', 'Pickup disruption', 'A delayed train and a cancelled cab.'],
+        ['cold', 'One decision', 'Move the reception indoors before 6 pm.'],
+        ['several', 'Two decisions', 'A cancelled cab and a cold wave.'],
+        ['blocked', 'Budget conflict', 'The ₹30,000 limit is too low.'],
+        ['moved', 'Move approved', 'Look in History, then check the guest view.'],
+      ].map(([key, name, detail]) => (
+        <Line
+          key={key}
+          main={name}
+          detail={detail}
+          onClick={() => reset(key, key === 'moved' ? 'archive' : key === 'quiet' ? 'home' : 'pending')}
+        />
+      ))}
+    </div>
+  )
+}
