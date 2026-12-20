@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { getChatGPTUser } from '@/app/chatgpt-auth'
 import { reserveDemo, trial } from '@/server/demo'
+import { ingest } from '@/server/disruptions'
 import { insert } from '@/server/portfolio'
 import { rehearsal } from '@/server/rehearsal'
 import { runPlanner } from '@/server/service'
@@ -27,9 +28,23 @@ export async function POST(req: Request) {
   if (!pass) return respond({ error: 'The demo is full. Sign in to use your own workspace.' }, 429)
   try {
     const examples = await rehearsal('rain', runPlanner)
+    // Start at the decision shown in the film. No booking or guest update is approved here.
+    const mira = examples[0]
+    for (const event of [{ kind: 'train.delay', minutes: 45 }, { kind: 'cab.cancelled' }]) {
+      const alert = {
+        ...event,
+        version: 1,
+        weddingId: mira.id,
+        revision: mira.revision,
+        observedAt: Math.floor(Date.now() / 1000),
+        incidentId: crypto.randomUUID(),
+      }
+      const delivery = await ingest(mira, alert, runPlanner)
+      if (delivery.result.outcome !== 'pending') throw Error('Demo pickup unavailable')
+    }
     await db.batch([
       ...examples.map((w) => insert(db, w, pass.owner)),
-      db.prepare('INSERT INTO album_sharing(wedding,instant) VALUES(?,1)').bind(examples[0].id),
+      db.prepare('INSERT INTO album_sharing(wedding,instant) VALUES(?,1)').bind(mira.id),
     ])
     return respond({ ready: true }, 201, pass.cookie)
   } catch {

@@ -31,6 +31,7 @@ async function api(ctx, path, data, status = 200) {
 async function snap(p, name) {
   await p.evaluate(async () => {
     await document.fonts.ready
+    await Promise.all([...document.images].map((image) => image.decode()))
   })
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   if (process.env.DEMO_SCREENSHOTS)
@@ -53,6 +54,10 @@ try {
   assert.equal(portfolio.list.length, 4)
   assert.equal(w.guests.length, 120)
   assert.equal(w.budget - w.committed, 3830000)
+  assert.deepEqual(w.arrivalAlert, { minutes: 45, cancelled: true })
+  assert.equal(w.travelPlans.filter((x) => x.status === 'pending').length, 1)
+  assert.equal(w.proposals.filter((x) => x.status === 'pending').length, 1)
+  assert.equal(w.history.filter((x) => x.reference).length, 0)
   assert.equal((await api(org, '/api/host/memories?wedding=' + w.id)).instant, true)
   const post = (action, status = 200) =>
     api(org, '/api/host', { wedding: w.id, version: portfolio.versions[w.id], action }, status)
