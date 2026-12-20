@@ -1,0 +1,197 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private BaraatOS photo processing for one wedding. Only Studio can publish a processed image.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+  com.aws.cloudformation.Context:
+    ref: [site/aws/README.md]
+Parameters:
+  Wedding:
+    Type: String
+    AllowedPattern: 'wedding-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}'
+    Description: Internal Studio wedding ID. Never use names here.
+  CodeBucket:
+    Type: String
+    MinLength: 3
+    Description: Private versioned package bucket in this Region
+  CodeKey:
+    Type: String
+    MinLength: 1
+    Description: Key for the packaged photo processor
+  CodeVersion:
+    Type: String
+    MinLength: 1
+    Description: Specific object version of the deployment ZIP
+Resources:
+  Album:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Separate reusable previews from short-lived originals.
+        must: Keep unversioned so image deletion does not leave hidden versions.
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      NotificationConfiguration:
+        EventBridgeConfiguration: {EventBridgeEnabled: true}
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbandonedUploads
+            Prefix: incoming/
+            Status: Enabled
+            ExpirationInDays: 1
+  EnforceTLS:
+    Type: AWS::S3::BucketPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Refuse unencrypted transport.
+        must: Cover both the bucket and its objects.
+    Properties:
+      Bucket: !Ref Album
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: [!GetAtt Album.Arn, !Sub '${Album.Arn}/*']
+            Condition:
+              Bool: {'aws:SecureTransport': 'false'}
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Debug by opaque photo ID and outcome.
+        must: Exclude captions, names, images and credentials.
+    Properties:
+      LogGroupName: !Sub '/baraatos/${AWS::StackName}/memories'
+      RetentionInDays: 1
+  ProcessorRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Lambda needs only incoming reads, source cleanup, derived writes and logging.
+        must: Never authorize publishing or listing.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: DevelopPhotos
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:DeleteObject]
+                Resource: !Sub '${Album.Arn}/incoming/${Wedding}/*.jpg'
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub '${Album.Arn}/ready/${Wedding}/*/*.jpg'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+  Processor:
+    Type: AWS::Lambda::Function
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Validate the event and JPEG and rebuild two images from pixels.
+        must: Pin the deployment package and write the thumbnail last.
+    Properties:
+      Code:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+        S3ObjectVersion: !Ref CodeVersion
+      Role: !GetAtt ProcessorRole.Arn
+      LoggingConfig: {LogGroup: !Ref Logs}
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Timeout: 18
+      MemorySize: 384
+      Environment:
+        Variables:
+          ACCOUNT: !Ref AWS::AccountId
+          ALBUM_BUCKET: !Ref Album
+          WEDDING: !Ref Wedding
+  Retry:
+    Type: AWS::Lambda::EventInvokeConfig
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Bound retries if processing fails.
+        must: Keep the retry period shorter than Studio's processing deadline.
+    Properties:
+      FunctionName: !Ref Processor
+      Qualifier: '$LATEST'
+      MaximumRetryAttempts: 1
+      MaximumEventAgeInSeconds: 240
+  Uploads:
+    Type: AWS::Events::Rule
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Send new originals to Lambda.
+        must: Exclude ready objects to prevent recursive triggers.
+    Properties:
+      State: ENABLED
+      EventPattern:
+        account: [!Ref AWS::AccountId]
+        source: [aws.s3]
+        detail-type: [Object Created]
+        detail:
+          bucket: {name: [!Ref Album]}
+          object:
+            key:
+              - prefix: !Sub 'incoming/${Wedding}/'
+      Targets:
+        - Arn: !GetAtt Processor.Arn
+          Id: Develop
+          RetryPolicy: {MaximumRetryAttempts: 2, MaximumEventAgeInSeconds: 240}
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Permit the verified upload rule to invoke the processor.
+        must: Require both rule and account.
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Processor
+      Principal: events.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !GetAtt Uploads.Arn
+  StudioAccess:
+    Type: AWS::IAM::ManagedPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Allow a server session to manage one album without access to raw downloads.
+        must: Leave unattached until a trusted Studio role is configured.
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: [s3:PutObject, s3:DeleteObject]
+            Resource: !Sub '${Album.Arn}/incoming/${Wedding}/*.jpg'
+          - Effect: Allow
+            Action: [s3:GetObject, s3:DeleteObject]
+            Resource: !Sub '${Album.Arn}/ready/${Wedding}/*/*.jpg'
+Outputs:
+  Bucket:
+    Description: Private photo bucket for the server
+    Value: !Ref Album
+  Policy:
+    Description: Optional scoped policy for a Studio session
+    Value: !Ref StudioAccess
+  Outcomes:
+    Description: Short-lived processor logs
+    Value: !Ref Logs
