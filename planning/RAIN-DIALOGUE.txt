@@ -1,0 +1,59 @@
+Monika
+It’s three o’clock in Jaipur. Avichal’s looking after four weddings today. He opens BaraatOS and asks, “What needs my attention?”
+
+Monika
+The AI flags three decisions. In Pending, Avichal opens Mira and Arjun’s wedding.
+
+Monika
+He can see who’s coming, manage train and cab bookings, and assign hotel rooms.
+
+Monika
+He can also compare venues, schedule events, plan the seating and track the wedding budget.
+
+Monika
+Riya’s one of their guests. Her train’s forty-five minutes late, so her cab’s been cancelled. She arrives at four oh five. The ceremony starts at five.
+
+Monika
+There’s also a chance of rain at seven, when a hundred and twenty guests are due on the lawn for the reception.
+
+Monika
+Mira and Arjun have thirty-eight thousand three hundred rupees left in their budget. Moving indoors to Amber Hall costs thirty-eight thousand. That leaves three hundred rupees for Riya’s cab.
+
+Avichal
+Which cab gets Riya there by five and still leaves enough for Amber Hall?
+
+Monika
+AWS Strands Agents checks fares and arrival times in parallel.
+
+BaraatOS
+Pink City Rides gets her there by four fifty for three hundred rupees. Amber Hall’s still within budget.
+
+Monika
+Every guest gets a private invitation. When Avichal approves the ride, Riya’s pickup details appear on hers.
+
+Monika
+Riya asks, “Do I go to my hotel first?” She can check in later. Then, “Meri cab kab aayegi?” Gemini selects the pickup tool. BaraatOS checks her booking. Gate two, four twenty.
+
+Avichal
+Wait, how much do we have left for the reception?
+
+BaraatOS
+Thirty-eight thousand rupees. That’s exactly what Amber Hall costs.
+
+Monika
+Couldn’t they stay in the ceremony hall?
+
+Monika
+Their booking ends at six forty-five. With rain forecast for seven, Strands checks five venues and step-free routes. Only Amber Hall fits everyone within budget. Avichal checks the four step-free requests and approves the move.
+
+Monika
+Both receipts show what BaraatOS checked. The other three weddings haven’t changed.
+
+Monika
+The reception’s still at seven. Riya taps My Seat and follows the route to table twelve, seat four.
+
+Monika
+Two cabs could make it by five. AWS Strands Agents checked both fares against the hall budget.
+
+Monika
+In our proposed AWS architecture, CloudFormation deploys code from S3 to Lambda. Lambda turns the guest list into a seating plan. CloudWatch logs errors.

@@ -1,0 +1,249 @@
+1
+00:00:00,520 --> 00:00:02,500
+It's three o'clock in Jaipur.
+
+2
+00:00:02,520 --> 00:00:05,510
+Avichal's looking after
+four weddings today.
+
+3
+00:00:05,530 --> 00:00:07,830
+He opens BaraatOS and asks,
+
+4
+00:00:07,850 --> 00:00:09,510
+What needs my attention?
+
+5
+00:00:10,810 --> 00:00:13,152
+The AI flags three decisions.
+
+6
+00:00:13,172 --> 00:00:17,134
+In Pending, Avichal opens
+Mira and Arjun's wedding.
+
+7
+00:00:17,240 --> 00:00:18,900
+He can see who's coming,
+
+8
+00:00:18,920 --> 00:00:20,860
+manage train and cab bookings,
+
+9
+00:00:20,880 --> 00:00:22,820
+and assign hotel rooms.
+
+10
+00:00:23,400 --> 00:00:25,204
+He can also compare venues,
+
+11
+00:00:25,224 --> 00:00:27,442
+schedule events, plan the seating
+
+12
+00:00:27,462 --> 00:00:29,492
+and track the wedding budget.
+
+13
+00:00:31,560 --> 00:00:33,354
+Riya's one of their guests.
+
+14
+00:00:33,374 --> 00:00:35,458
+Her train's 45 minutes late,
+
+15
+00:00:35,478 --> 00:00:37,396
+so her cab's been cancelled.
+
+16
+00:00:37,416 --> 00:00:39,416
+She arrives at 4:05.
+
+17
+00:00:39,436 --> 00:00:41,664
+The ceremony starts at five.
+
+18
+00:00:43,980 --> 00:00:46,662
+There's also a chance of rain at seven,
+
+19
+00:00:46,682 --> 00:00:48,492
+when 120 guests
+
+20
+00:00:48,512 --> 00:00:50,892
+are due on the lawn for the reception.
+
+21
+00:00:53,430 --> 00:00:58,370
+Mira and Arjun have ₹38,300
+left in their budget.
+
+22
+00:00:58,390 --> 00:01:02,130
+Moving indoors to Amber
+Hall costs ₹38,000.
+
+23
+00:01:02,150 --> 00:01:05,010
+That leaves ₹300 for Riya's cab.
+
+24
+00:01:06,430 --> 00:01:08,650
+Which cab gets Riya there by five
+
+25
+00:01:08,670 --> 00:01:11,210
+and still leaves enough for Amber Hall?
+
+26
+00:01:13,340 --> 00:01:16,040
+AWS Strands Agents checks fares
+
+27
+00:01:16,060 --> 00:01:18,280
+and arrival times in parallel.
+
+28
+00:01:19,390 --> 00:01:23,850
+Pink City Rides gets her
+there by 4:50 for ₹300.
+
+29
+00:01:23,870 --> 00:01:26,090
+Amber Hall's still within budget.
+
+30
+00:01:27,450 --> 00:01:30,150
+Every guest gets a private invitation.
+
+31
+00:01:30,170 --> 00:01:32,070
+When Avichal approves the ride,
+
+32
+00:01:32,090 --> 00:01:34,790
+Riya's pickup details appear on hers.
+
+33
+00:01:35,630 --> 00:01:38,840
+Riya asks, “Do I go to my hotel first?”
+
+34
+00:01:38,860 --> 00:01:41,083
+She can check in later.
+
+35
+00:01:41,103 --> 00:01:44,148
+Then, “When will my cab arrive?”
+
+36
+00:01:44,168 --> 00:01:46,301
+Gemini selects the pickup tool.
+
+37
+00:01:46,321 --> 00:01:48,371
+BaraatOS checks her booking.
+
+38
+00:01:48,391 --> 00:01:50,508
+Gate 2, 4:20.
+
+39
+00:01:52,060 --> 00:01:55,346
+Wait, how much do we have
+left for the reception?
+
+40
+00:01:56,910 --> 00:01:59,176
+₹38,000.
+
+41
+00:01:59,196 --> 00:02:02,027
+That's exactly what Amber Hall costs.
+
+42
+00:02:02,520 --> 00:02:05,011
+Couldn't they stay in the ceremony hall?
+
+43
+00:02:05,830 --> 00:02:08,324
+Their booking ends at 6:45.
+
+44
+00:02:08,344 --> 00:02:10,077
+With rain forecast for seven,
+
+45
+00:02:10,097 --> 00:02:13,353
+Strands checks five venues
+and step-free routes.
+
+46
+00:02:13,373 --> 00:02:16,248
+Only Amber Hall fits
+everyone within budget.
+
+47
+00:02:16,268 --> 00:02:18,458
+Avichal checks the four step-free requests
+
+48
+00:02:18,478 --> 00:02:20,004
+and approves the move.
+
+49
+00:02:20,450 --> 00:02:23,390
+Both receipts show what BaraatOS checked.
+
+50
+00:02:23,410 --> 00:02:25,870
+The other three weddings haven't changed.
+
+51
+00:02:27,550 --> 00:02:29,770
+The reception's still at seven.
+
+52
+00:02:29,790 --> 00:02:32,210
+Riya taps My Seat and follows the route
+
+53
+00:02:32,230 --> 00:02:34,570
+to Table 12, Seat 4.
+
+54
+00:02:36,550 --> 00:02:39,170
+Two cabs could make it by five.
+
+55
+00:02:39,190 --> 00:02:41,890
+AWS Strands Agents checked both fares
+
+56
+00:02:41,910 --> 00:02:43,570
+against the hall budget.
+
+57
+00:02:45,200 --> 00:02:47,900
+In our proposed AWS architecture,
+
+58
+00:02:47,920 --> 00:02:51,660
+CloudFormation deploys
+code from S3 to Lambda.
+
+59
+00:02:51,680 --> 00:02:54,940
+Lambda turns the guest
+list into a seating plan.
+
+60
+00:02:54,960 --> 00:02:56,990
+CloudWatch logs errors.
