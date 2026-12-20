@@ -6,6 +6,7 @@ import type { GuestView } from '@/lib/types'
 import Navigation from '@/components/Navigation'
 import { MapLink, Panel, rsvpText } from './Parts'
 import { clockText, type Go, type itinerary } from './itinerary'
+import TableCard, { tableFor } from './Table'
 import styles from './guest.module.css'
 
 type CommonProps = { w: GuestView; trip: ReturnType<typeof itinerary>; go: Go }
@@ -70,7 +71,17 @@ export function Schedule({ w, trip, go, room, ask }: CommonProps & { room: React
   )
 }
 
-export function Route({ w, trip, go, eventId }: CommonProps & { eventId?: string }) {
+type TableProps = { onShare?: (id: string, share: boolean) => void; saving?: boolean; preview?: boolean }
+
+export function Route({
+  w,
+  trip,
+  go,
+  eventId,
+  onShare,
+  saving,
+  preview,
+}: CommonProps & TableProps & { eventId?: string }) {
   const chosen =
     w.events.find((e) => e.id === eventId) ||
     w.events.find((e) => e.id === 'reception') ||
@@ -90,6 +101,12 @@ export function Route({ w, trip, go, eventId }: CommonProps & { eventId?: string
       ? w.assignments.find((a) => a.eventId === chosen.id && a.hallId === hall.id)
       : undefined
   const move = trip.changes.find((c) => c.eventId === chosen.id)
+  const table = seat && hall ? tableFor(w, chosen.id) : undefined
+  const toMap = () => {
+    const map = document.querySelector<HTMLElement>('.mapArea')
+    map?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    map?.querySelector<HTMLElement>('button, select')?.focus({ preventScroll: true })
+  }
   return (
     <>
       <div className="tabs">
@@ -136,6 +153,18 @@ export function Route({ w, trip, go, eventId }: CommonProps & { eventId?: string
                   ? 'Seat assignment pending.'
                   : 'Open seating.'}
             </p>
+          )}
+          {table && seat?.table === table.table && seat.seat === table.seat && (
+            <TableCard
+              w={w}
+              event={chosen}
+              hall={hall}
+              table={table}
+              onShare={onShare && ((value) => onShare(chosen.id, value))}
+              saving={saving}
+              preview={preview}
+              onMap={toMap}
+            />
           )}
           <div className="mapArea">
             <Navigation

@@ -1,0 +1,347 @@
+.card {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.head h2 {
+  margin: 4px 0 2px;
+}
+.head p {
+  margin: 0;
+  color: var(--shade);
+  font-size: 14px;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Circular table, drawn from the guest's chair. */
+.ringWrap {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.ring {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+}
+.top {
+  position: absolute;
+  inset: 26%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--soft);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+.top small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--shade);
+}
+.top b {
+  font-size: 30px;
+  line-height: 1;
+}
+.toStage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.toStage > span {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold, #a27a32);
+}
+.seat {
+  position: absolute;
+  translate: -50% -50%;
+  width: 46px;
+  height: 46px;
+  min-width: 44px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--rule);
+  background: var(--surface, #fff);
+  color: var(--shade);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.seat[data-named] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--rule));
+  color: var(--ink);
+  background: var(--tint);
+}
+.seat[data-near] {
+  border-width: 2px;
+}
+.seat[data-you] {
+  width: 54px;
+  height: 54px;
+  border: 0;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+.seat:hover {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+.seat[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--surface, #fff), 0 0 0 5px var(--brand);
+}
+.seat:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+.caption {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--shade);
+  min-height: 2.6em;
+}
+.picked strong {
+  color: var(--ink);
+}
+.stageText {
+  font-size: 12.5px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Neighbours */
+.neighbours {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.neighbours > div {
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--surface, #fff);
+  min-width: 0;
+}
+.neighbours dt {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shade);
+}
+.neighbours dd {
+  margin: 4px 0 0;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 1px;
+}
+.neighbours dd span {
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.neighbours dd span[data-private] {
+  font-weight: 500;
+  color: var(--shade);
+  font-style: italic;
+}
+.neighbours dd small {
+  color: var(--shade);
+  font-size: 12.5px;
+}
+
+/* Name sharing */
+.consent {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--soft);
+}
+.consentLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.consent p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--shade);
+}
+.switch {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  margin: 2px 0;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--shade) 55%, transparent);
+  background: var(--surface, #fff);
+  cursor: pointer;
+  padding: 0;
+}
+.switch::before {
+  /* Extends the touch target to 44px without changing the drawing. */
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+.switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--shade);
+  transition: translate 0.18s;
+}
+.switch[aria-checked='true'] {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.switch[aria-checked='true'] span {
+  translate: 22px 0;
+  background: #fff;
+}
+.switch[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.switch:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* Directions */
+.directions {
+  display: grid;
+  gap: 8px;
+}
+.directionsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.directionsHead h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.directionsHead span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--shade);
+  font-size: 13.5px;
+}
+.from {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.directions ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.directions li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.directions li > span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--tint);
+  color: var(--brand);
+}
+.directions > button {
+  justify-self: start;
+}
+
+@media (max-width: 760px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+@media (max-width: 350px) {
+  .neighbours {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seat,
+  .switch span {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .seat[data-you],
+  .switch[aria-checked='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .switch span {
+    background: CanvasText;
+  }
+}

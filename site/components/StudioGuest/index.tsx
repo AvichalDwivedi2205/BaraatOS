@@ -103,6 +103,18 @@ export default function GuestExperience({
       setSaving(false)
     }
   }
+  async function share(eventId: string, next: boolean) {
+    if (busy || saving || offline || preview) return
+    setSaving(true)
+    try {
+      await act({ type: 'shareName', eventId, share: next })
+      notice(next ? 'Your table can now see your name.' : 'Your name is hidden from your table.')
+    } catch (error) {
+      notice(error instanceof Error ? error.message : 'Could not save your choice. Please try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
   const forms = { w, trip, busy: busy || saving, offline, go, save, preview }
   const nav = destinations.map(([target, label, Icon]) => (
     <button
@@ -149,7 +161,15 @@ export default function GuestExperience({
     ) : page === 'events' ? (
       <Schedule {...shared} />
     ) : page === 'venue' ? (
-      <Route w={w} trip={trip} go={go} eventId={eventId} />
+      <Route
+        w={offline ? { ...w, tables: [] } : w}
+        trip={trip}
+        go={go}
+        eventId={eventId}
+        onShare={offline ? undefined : share}
+        saving={busy || saving}
+        preview={!!preview}
+      />
     ) : (
       <Today {...shared} show={setDetail} agenda={agenda} notice={notice} />
     )
