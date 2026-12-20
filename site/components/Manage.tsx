@@ -314,44 +314,234 @@ export default function Manage({ section, w, act, busy, initial, review, travel 
     </div>
   )
 }
-type Editor={w:Wedding;busy:boolean;save:(a:Action)=>void}
-function GuestEdit({w,g,ride,save,busy}:Editor&{g?:Guest;ride:boolean}){
-  const [pref,choose]=useState(g?.preference?.hallId||'')
-  const r=g?.ride,s=g?.stay
-  return <form className="fields" onSubmit={e=>{
-    e.preventDefault();const f=new FormData(e.currentTarget),v=(k:string)=>val(f,k)
-    const trip={train:v('train'),station:v('station'),arrival:v('arrival'),point:v('point'),pickup:v('pickup'),plate:v('plate'),driver:v('driver'),contact:v('contact')}
-    const guest:Guest={id:g?.id||'',name:v('name'),family:v('family'),rsvp:v('rsvp') as RSVP,eventIds:f.getAll('events').map(String),stepFree:f.has('stepFree'),warm:f.has('warm'),excludedSeats:g?.excludedSeats,
-    ride:Object.values(trip).some(Boolean)?{...trip,delay:r?.delay}:undefined,stay:v('hotel')?{hotel:v('hotel'),checkIn:v('checkIn'),departure:v('departure'),room:v('room'),address:v('address')}:undefined,
-    preference:pref?{hallId:pref,table:Number(v('table')),seat:Number(v('seat'))}:undefined}
-    save({type:'guest',guest})
-  }}>
-    <h3>{g?.name||'New guest'}</h3>
-    <div className="pair"><label>Name<input name="name" required defaultValue={g?.name}/></label><label>Family group<input name="family" defaultValue={g?.family}/></label></div>
-    <label>RSVP<select key={g?.rsvp} name="rsvp" defaultValue={g?.rsvp||'pending'}><option value="pending">Awaiting reply</option><option value="attending">Attending</option><option value="unsure">Unsure</option><option value="declining">Declining</option></select></label>
-    <fieldset><legend>Invited events</legend>{w.events.map(x=><label key={x.id} className="tick"><input type="checkbox" name="events" value={x.id} defaultChecked={g?g.eventIds.includes(x.id):true}/>{x.name}</label>)}</fieldset>
-    <details open={ride}><summary>Pickup and driver</summary><div className="fields">
-      <div className="pair"><label>Train<input name="train" defaultValue={r?.train}/></label><label>Station<input name="station" defaultValue={r?.station}/></label></div>
-      <label>Arrival · IST<input name="arrival" type="datetime-local" defaultValue={local(r?.arrival)}/></label>
-      <label>Pickup · IST<input name="pickup" type="datetime-local" defaultValue={local(r?.pickup)}/></label>
-      <div className="pair"><label>Pickup point<input name="point" defaultValue={r?.point}/></label><label>Vehicle plate<input name="plate" defaultValue={r?.plate}/></label></div>
-      <div className="pair"><label>Driver<input name="driver" defaultValue={r?.driver}/></label><label>Driver phone<input name="contact" type="tel" defaultValue={r?.contact}/></label></div>
-      {!!r?.delay&&<p>Reported delay · {r.delay} min</p>}
-    </div></details>
-    <details><summary>Hotel stay</summary><div className="fields">
-      <div className="pair"><label>Hotel<input name="hotel" defaultValue={s?.hotel}/></label><label>Released room<input name="room" defaultValue={s?.room}/></label></div>
-      <label>Address<input name="address" defaultValue={s?.address}/></label>
-      <label>Check-in · IST<input type="datetime-local" name="checkIn" defaultValue={local(s?.checkIn)}/></label>
-      <label>Departure · IST<input type="datetime-local" name="departure" defaultValue={local(s?.departure)}/></label>
-    </div></details>
-    <details><summary>Seating preferences</summary><div className="fields">
-      <label className="tick"><input type="checkbox" name="stepFree" defaultChecked={g?.stepFree}/>Step-free access required</label>
-      <label className="tick"><input type="checkbox" name="warm" defaultChecked={g?.warm}/>Prefer warmer seating</label>
-      <label>Preferred hall<select value={pref} onChange={e=>choose(e.target.value)}><option value="">No preference</option>{options(w)}</select></label>
-      {pref&&<div className="pair"><label>Table<input type="number" name="table" min={1} max={w.halls.find(h=>h.id===pref)?.tables} required defaultValue={g?.preference?.table||1}/></label><label>Seat<input type="number" name="seat" min={1} max={8} required defaultValue={g?.preference?.seat||1}/></label></div>}
-    </div></details>
-    <button className="btn save" disabled={busy}>{ride?'Save transport':'Save guest'}</button>
-  </form>
+type Editor = { w: Wedding; busy: boolean; save: (a: Action) => void }
+export function StayFields({ stay: s, required = false }: { stay?: Guest['stay']; required?: boolean }) {
+  return (
+    <div className="fields">
+      <label>
+        Hotel
+        <input
+          name="hotel"
+          required={required}
+          onInput={(e) => e.currentTarget.setCustomValidity('')}
+          defaultValue={s?.hotel}
+        />
+      </label>
+      <div className="pair">
+        <label>
+          Room number
+          <input name="room" maxLength={32} placeholder="e.g. 204" defaultValue={s?.room} />
+        </label>
+        <label>
+          Hotel floor
+          <input name="floor" maxLength={40} placeholder="e.g. 2 or Ground" defaultValue={s?.floor} />
+        </label>
+      </div>
+      <label>
+        Address
+        <input name="address" defaultValue={s?.address} />
+      </label>
+      <label>
+        Check-in · IST
+        <input type="datetime-local" name="checkIn" defaultValue={local(s?.checkIn)} />
+      </label>
+      <label>
+        Leave for venue · IST
+        <input type="datetime-local" name="departure" defaultValue={local(s?.departure)} />
+      </label>
+    </div>
+  )
+}
+export function GuestEdit({ w, g, ride, save, busy }: Editor & { g?: Guest; ride: boolean }) {
+  const [pref, choose] = useState(g?.preference?.hallId || '')
+  const [excluded, setExcluded] = useState(g?.excludedSeats || [])
+  const r = g?.ride,
+    s = g?.stay
+  return (
+    <form
+      className="fields"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget),
+          v = (k: string) => val(f, k)
+        if (!v('hotel') && ['room', 'floor', 'address', 'checkIn', 'departure'].some((k) => v(k))) {
+          const field = e.currentTarget.elements.namedItem('hotel') as HTMLInputElement
+          field.closest('details')!.open = true
+          field.setCustomValidity('Add the hotel name for this stay.')
+          field.reportValidity()
+          return
+        }
+        const trip = {
+          train: v('train'),
+          station: v('station'),
+          arrival: v('arrival'),
+          point: v('point'),
+          pickup: v('pickup'),
+          plate: v('plate'),
+          driver: v('driver'),
+          contact: v('contact'),
+        }
+        const guest: Guest = {
+          id: g?.id || '',
+          name: v('name'),
+          family: v('family'),
+          rsvp: v('rsvp') as RSVP,
+          eventIds: f.getAll('events').map(String),
+          stepFree: f.has('stepFree'),
+          warm: f.has('warm'),
+          excludedSeats: excluded,
+          ride: Object.values(trip).some(Boolean) ? { ...trip, delay: r?.delay } : undefined,
+          stay: v('hotel')
+            ? {
+                hotel: v('hotel'),
+                checkIn: v('checkIn'),
+                departure: v('departure'),
+                room: v('room'),
+                floor: v('floor'),
+                address: v('address'),
+              }
+            : undefined,
+          preference: pref
+            ? { hallId: pref, table: Number(v('table')), seat: Number(v('seat')) }
+            : undefined,
+        }
+        save({ type: 'guest', guest })
+      }}
+    >
+      <h3>{ride ? g?.name || 'Pickup details' : 'Guest record'}</h3>
+      <div className="pair">
+        <label>
+          Name
+          <input name="name" required defaultValue={g?.name} />
+        </label>
+        <label>
+          Family group
+          <input name="family" defaultValue={g?.family} />
+        </label>
+      </div>
+      <label>
+        RSVP
+        <select key={g?.rsvp} name="rsvp" defaultValue={g?.rsvp || 'pending'}>
+          <option value="pending">Awaiting reply</option>
+          <option value="attending">Attending</option>
+          <option value="unsure">Unsure</option>
+          <option value="declining">Declining</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Invited events</legend>
+        {w.events.map((x) => (
+          <label key={x.id} className="tick">
+            <input
+              type="checkbox"
+              name="events"
+              value={x.id}
+              defaultChecked={g ? g.eventIds.includes(x.id) : true}
+            />
+            {x.name}
+          </label>
+        ))}
+      </fieldset>
+      <details open={ride}>
+        <summary>Pickup and driver</summary>
+        <div className="fields">
+          <div className="pair">
+            <label>
+              Train
+              <input name="train" defaultValue={r?.train} />
+            </label>
+            <label>
+              Station
+              <input name="station" defaultValue={r?.station} />
+            </label>
+          </div>
+          <label>
+            Arrival · IST
+            <input name="arrival" type="datetime-local" defaultValue={local(r?.arrival)} />
+          </label>
+          <label>
+            Pickup · IST
+            <input name="pickup" type="datetime-local" defaultValue={local(r?.pickup)} />
+          </label>
+          <div className="pair">
+            <label>
+              Pickup point
+              <input name="point" defaultValue={r?.point} />
+            </label>
+            <label>
+              Vehicle plate
+              <input name="plate" defaultValue={r?.plate} />
+            </label>
+          </div>
+          <div className="pair">
+            <label>
+              Driver
+              <input name="driver" defaultValue={r?.driver} />
+            </label>
+            <label>
+              Driver phone
+              <input name="contact" type="tel" defaultValue={r?.contact} />
+            </label>
+          </div>
+          {!!r?.delay && <p>Reported delay · {r.delay} min</p>}
+        </div>
+      </details>
+      <details>
+        <summary>Hotel stay</summary>
+        <StayFields stay={s} />
+      </details>
+      <details>
+        <summary>Seating preferences</summary>
+        <div className="fields">
+          <label className="tick">
+            <input type="checkbox" name="stepFree" defaultChecked={g?.stepFree} />
+            Step-free access required
+          </label>
+          <label className="tick">
+            <input type="checkbox" name="warm" defaultChecked={g?.warm} />
+            Prefer warmer seating
+          </label>
+          <label>
+            Preferred hall
+            <select value={pref} onChange={(e) => choose(e.target.value)}>
+              <option value="">No preference</option>
+              {options(w)}
+            </select>
+          </label>
+          {pref && (
+            <div className="pair">
+              <label>
+                Table
+                <input
+                  type="number"
+                  name="table"
+                  min={1}
+                  max={w.halls.find((h) => h.id === pref)?.tables}
+                  required
+                  defaultValue={g?.preference?.table || 1}
+                />
+              </label>
+              <label>
+                Seat
+                <input
+                  type="number"
+                  name="seat"
+                  min={1}
+                  max={8}
+                  required
+                  defaultValue={g?.preference?.seat || 1}
+                />
+              </label>
+            </div>
+          )}
+          <ExcludedSeats w={w} values={excluded} change={setExcluded} />
+        </div>
+      </details>
+      <button className="btn save" disabled={busy}>
+        {ride ? 'Save transport' : 'Save guest'}
+      </button>
+    </form>
+  )
 }
 function Chair({w,g,ev,hall,save,busy}:Editor&{g:Guest;ev:WeddingEvent;hall:Hall}){
   const a=w.assignments.find(x=>x.eventId===ev.id&&x.guestId===g.id)
