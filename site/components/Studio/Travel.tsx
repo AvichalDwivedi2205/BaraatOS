@@ -147,6 +147,344 @@ export function RideComparison({ impact }: { impact: RideImpact }) {
   )
 }
 
+function PlanView({
+  w,
+  plan,
+  guest,
+  compare,
+  edit,
+  simulate,
+  locked,
+  pending,
+  run,
+  note,
+  onReplan,
+  onAdjust,
+  onReject,
+}: PlanProps) {
+  const uid = useId()
+  const options = plan.options ?? []
+  const impact = plan.impact
+  const outcome = (id: string) => impact?.options.find(o => o.optionId === id)
+  const fits = options.filter((o) => !o.reasons.length && o.cost <= plan.limit &&
+    (!impact || outcome(o.id)?.preserves))
+  const recommended = fits.find(o => o.id === impact?.recommendedId) ?? fits[0]
+  const [primary, setPrimary] = useState(recommended?.id ?? '')
+  const [backup, setBackup] = useState(false)
+  const [response, setResponse] = useState<Response>('normal')
+  const [attempt, setAttempt] = useState<{ sig: string; key: string; open: boolean } | null>(null)
+
+  const confirmedId = plan.attempts.find((a) => a.status === 'confirmed')?.optionId
+  const chosen = fits.find((o) => o.id === (confirmedId ?? primary)) ?? recommended
+  const backups = fits.filter((o) => o.id !== chosen?.id)
+  const authorizedMax = Math.max(chosen?.cost ?? 0, ...(backup ? backups.map((o) => o.cost) : []))
+  const optionIds = chosen ? [chosen.id, ...(backup ? backups.map((o) => o.id) : [])] : []
+  const sig = [plan.id, plan.revision, optionIds.join(','), w.demo ? response : ''].join('|')
+  const retry = !!attempt?.open && attempt.sig === sig
+
+  const event = w.events.find((e) => e.id === plan.eventId)
+  const arrival = chosen?.arrivalAtVenue
+  const margin = event && arrival ? Date.parse(event.start) - Date.parse(arrival) : NaN
+  const [comparing, show] = useState(compare)
+  const left = (w.budget ?? 0) - (w.committed ?? 0)
+  const status = plan.status
+  const open = status === 'pending' || status === 'failed'
+
+  async function approve(again: boolean) {
+    if (!chosen || locked) return
+    // A fresh key for each explicit attempt; a retry after a lost response reuses it.
+    const key = again && retry && attempt ? attempt.key : uuid()
+    setAttempt({ sig, key, open: true })
+    const r = await run(
+      'approve',
+      { type: 'travelApprove', planId: plan.id, optionIds, key, ...(w.demo ? { response } : {}) },
+      'Confirmation unavailable. Retrying this request cannot book twice.',
+    )
+    if (r !== 'error') setAttempt({ sig, key, open: false })
+  }
+
+  const { kind } = plan
+  const cab = kind === 'cab',
+    hotel = kind === 'hotel'
+  const lost = guest.travel?.some((t) => t.kind === kind && t.status === 'cancelled')
+  const delay =
+    cab && guest.ride?.delay && guest.ride.arrival
+      ? time(new Date(Date.parse(guest.ride.arrival) + guest.ride.delay * 60000).toISOString())
+      : null
+  const verb = lost ? 'Replace the cancelled ' : hasService(guest, kind) ? 'Change the ' : 'Choose a '
+  const heading = verb + kind
+  const compareLabel = cab ? 'Compare rides' : hotel ? 'Compare stays' : 'Compare trains'
+  const eventName = event?.name === 'Marriage ceremony' ? 'the ceremony' : event?.name
+  const again = (
+    <button type="button" className={s.quiet} disabled={locked} onClick={onReplan}>
+      {pending === 'plan' ? 'Finding options…' : 'Plan again'}
+    </button>
+  )
+  const adjust = (
+    <button
+      type="button"
+      className={status === 'blocked' ? s.primary : s.quiet}
+      disabled={locked}
+      onClick={onAdjust}
+    >
+      Adjust limit
+    </button>
+  )
+  const error = note && (
+    <p className={s.error} role="alert">
+      {note}
+    </p>
+  )
+  const attempts = plan.attempts.length > 0 && (
+    <ul aria-label="Attempts" className={s.attempts}>
+      {plan.attempts.map((a, i) => (
+        <li key={i}>
+          {a.status === 'confirmed' ? <Check size={15} /> : <X size={15} />} {a.provider} ·{' '}
+          {a.status === 'confirmed' ? 'Confirmed' : 'Declined'}
+          {a.detail ? ' · ' + a.detail : ''}
+        </li>
+      ))}
+    </ul>
+  )
+  if (!open && status !== 'blocked')
+    return (
+      <div className={s.closed}>
+        {status === 'stale' && <p role="status">This trip changed. Plan again for current options.</p>}
+        {status === 'rejected' && <p role="status">Options declined. No booking was made.</p>}
+        {status === 'committed' && (
+          <details className={s.more}>
+            <summary>
+              Booking details <ChevronDown size={16} />
+            </summary>
+            {chosen && (
+              <p>
+                {money(chosen.cost)} · {money(left)} left in the wedding budget
+              </p>
+            )}
+            {attempts}
+          </details>
+        )}
+        {error}
+        {again}
+      </div>
+    )
+
+  return (
+    <section className={s.plan} aria-labelledby={uid + 'heading'}>
+      <h2 id={uid + 'heading'}>{status === 'blocked' ? 'No suitable ' + kind : heading}</h2>
+      {delay && (
+        <p className={s.lede}>
+          Train delayed {guest.ride?.delay} min, now due at {delay}.
+        </p>
+      )}
+      {impact && <RideComparison impact={impact} />}
+      {status === 'failed' && (
+        <p role="status" className={s.noticeWarn}>
+          No provider confirmed. Choose another option or retry.
+        </p>
+      )}
+      {status === 'blocked' && (
+        <p role="status" className={s.noticeWarn}>
+          No option meets the current requirements.
+        </p>
+      )}
+      {chosen && (
+        <>
+          <Journey option={chosen} plan={plan} venue={w.venue} />
+          <div className={s.result}>
+            {Number.isFinite(margin) && event && (
+              <p>
+                <Check size={17} aria-hidden="true" />
+                {margin === 0 ? 'Arrives just in time for ' : minutes(margin) + ' before '}
+                {eventName} at {time(event.start).replace(' ', '\u00a0')}
+              </p>
+            )}
+            {cab && guest.stay?.departure && (
+              <p>Skip the hotel stop. {guest.stay.room ? 'Room ' + guest.stay.room : 'The room'} is held.</p>
+            )}
+            {kind === 'train' && (
+              <p>
+                {chosen.ride?.train} ·{' '}
+                {chosen.ride?.pickup ? 'Pickup at ' + time(chosen.ride.pickup) : 'Onward pickup needed'}
+              </p>
+            )}
+            {hotel && chosen.stay?.checkIn && event && chosen.stay.checkIn > event.end && (
+              <p>Check in after the celebrations.</p>
+            )}
+            {guest.stepFree && chosen.stepFree && <p>Step-free access available</p>}
+          </div>
+        </>
+      )}
+      {error}
+      {backup && backups.length > 0 && (
+        <p className={s.hint}>
+          If declined, try {backups.map((o) => o.provider + ' (' + money(o.cost) + ')').join(', then ')}. Stop
+          at the first confirmation.
+        </p>
+      )}
+      <div className={s.cta}>
+        {open && chosen && (
+          <button type="button" className={s.primary} disabled={locked} onClick={() => void approve(retry)}>
+            {pending === 'approve' ? (
+              <>
+                <Spinner />
+                Booking…
+              </>
+            ) : (
+              <>
+                {retry || status === 'failed' ? 'Retry' : 'Approve'} {chosen.provider} ·{' '}
+                {backup ? 'up to ' : ''}
+                {money(authorizedMax)}
+              </>
+            )}
+          </button>
+        )}
+        {status === 'blocked'
+          ? adjust
+          : options.length > 1 && (
+              <button
+                type="button"
+                className={s.quiet}
+                aria-expanded={comparing}
+                aria-controls={uid + 'compare'}
+                onClick={() => show(!comparing)}
+              >
+                {comparing ? 'Hide options' : compareLabel}
+                <ChevronDown size={15} />
+              </button>
+            )}
+      </div>
+      <fieldset hidden={!comparing && status !== 'blocked'} className={s.options} id={uid + 'compare'}>
+        <legend className={s.sr}>Options</legend>
+        {options.map((o) => {
+          const off = !fits.includes(o)
+          const desc =
+            cab && o.ride?.pickup && o.arrivalAtVenue
+              ? time(o.ride.pickup) + ' – ' + time(o.arrivalAtVenue)
+              : hotel
+                ? roomName(o.stay)
+                : readable(o.title)
+          return (
+            <label className={s.option} key={o.id}>
+              <input
+                type="radio"
+                name={uid + 'choice'}
+                checked={chosen?.id === o.id}
+                disabled={off || locked}
+                onChange={() => {
+                  setPrimary(o.id)
+                  setBackup(false)
+                }}
+              />
+              <span>
+                {o.provider}
+                <small>
+                  {desc}
+                  {o.stepFree ? ' · Step-free' : ''}
+                </small>
+                {off && <small className={s.reason}>{o.reasons.map(readable).join(' ') || outcome(o.id)?.reason || 'Over limit'}</small>}
+              </span>
+              <span>{money(o.cost)}</span>
+            </label>
+          )
+        })}
+        {backups.length > 0 && (
+          <label className={s.check}>
+            <input
+              type="checkbox"
+              checked={backup}
+              disabled={locked}
+              onChange={(e) => setBackup(e.target.checked)}
+            />
+            Try alternatives if declined
+          </label>
+        )}
+      </fieldset>
+      <details className={s.more}>
+        <summary>
+          Booking details <ChevronDown size={16} />
+        </summary>
+        <dl>
+          {event && (
+            <div>
+              <dt>{event.name}</dt>
+              <dd>
+                {event.venuePending
+                  ? 'Venue pending'
+                  : hallName(
+                      w.halls.find((h) => h.id === event.hallId),
+                      true,
+                    )}{' '}
+                · {time(event.start)}
+              </dd>
+            </div>
+          )}
+          {chosen && (
+            <>
+              {cab && (
+                <div>
+                  <dt>Driver</dt>
+                  <dd>
+                    {chosen.ride?.driver} · {chosen.ride?.plate}
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Access</dt>
+                <dd>{chosen.stepFree ? 'Step-free' : 'Steps required'}</dd>
+              </div>
+              {cab && guest.stay && (
+                <div>
+                  <dt>Hotel</dt>
+                  <dd>{stayName(guest.stay)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Budget</dt>
+                <dd>{money(left - authorizedMax)} left after approval</dd>
+              </div>
+            </>
+          )}
+          <div>
+            <dt>Spending cap</dt>
+            <dd>{money(plan.limit)}</dd>
+          </div>
+        </dl>
+        {attempts}
+        <div className={s.inlineActions}>
+          {status !== 'blocked' && adjust}
+          {again}
+          <button className={s.quiet} type="button" onClick={edit}>
+            {hotel ? 'Edit stay' : 'Edit trip'}
+          </button>
+          <button className={s.quiet} type="button" disabled={locked} onClick={onReject}>
+            {pending === 'reject' ? 'Rejecting…' : 'Reject'}
+          </button>
+        </div>
+        {w.demo && (
+          <div className={s.simulation}>
+            <label className={s.label}>
+              Provider response
+              <select
+                className={s.input}
+                value={response}
+                onChange={(e) => setResponse(e.target.value as Response)}
+              >
+                <option value="normal">Normal</option>
+                <option value="first">First choice declines</option>
+                <option value="all">All decline</option>
+              </select>
+            </label>
+            <button type="button" className={s.quiet} onClick={simulate}>
+              Simulate a delay
+            </button>
+          </div>
+        )}
+      </details>
+    </section>
+  )
+}
+
 function Journey({ option: o, plan, venue }: { option: TravelOption; plan: TravelPlan; venue: string }) {
   const { kind } = plan
   const cab = kind === 'cab',
