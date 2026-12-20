@@ -268,3 +268,274 @@ export function GuestAside({ g, hideStay = false }) {
     </Panel>
   )
 }
+export function Review() {
+  const { w, go, p, chosen: e, hall, cash, run, r } = useDesk()
+  const old = hall(e.hallId),
+    next = p.hallId && hall(p.hallId),
+    cheaper = p.suggestedLimit
+  const [tab, show] = useState('Impact'),
+    [q, type] = useState(''),
+    [t, pick] = useState(null)
+  const rows = p.assignments
+    .map((a) => ({ ...a, name: by(w.guests, a.guestId)?.name }))
+    .filter((a) => (!t || a.table === t) && a.name?.toLowerCase().includes(q.toLowerCase()))
+    .sort(
+      (a, b) =>
+        Number(b.guestId === r?.id) - Number(a.guestId === r?.id) || a.table - b.table || a.seat - b.seat,
+    )
+  const approve = () => run({ type: 'approve', proposalId: p.id, key: crypto.randomUUID() }, 'receipt')
+  const approver = (
+    <Panel cls="reviewAside">
+      <Label>
+        {clockText(e.start)} · {e.name}
+      </Label>
+      <h2>{next ? money(p.cost) : 'Plan blocked'}</h2>
+      {next ? (
+        <>
+          <p>
+            {next.name} for {p.affected} guests.{' '}
+            {old.id !== next.id && !e.venuePending ? 'Release ' + old.name + ' on approval.' : ''}
+          </p>
+          <Summary
+            items={[
+              ['Change limit', money(p.limit)],
+              ['Budget left after', money(cash - p.cost)],
+            ]}
+          />
+          <Btn click={approve}>
+            Approve {next.name} · {money(p.cost)}
+          </Btn>
+        </>
+      ) : (
+        <>
+          <p>{p.warnings.join(' ')}</p>
+          {cheaper != null && (
+            <Btn
+              click={() => {
+                show('Impact')
+                run({
+                  type: 'plan',
+                  eventId: e.id,
+                  indoor: p.indoor,
+                  limit: cheaper,
+                  reason: 'Revised limit',
+                })
+              }}
+            >
+              Review at {money(cheaper)}
+            </Btn>
+          )}
+          {!cheaper && <Btn to="seats">Check seat locks</Btn>}
+        </>
+      )}
+      <small>Rehearsal only. No charge or message will be sent.</small>
+      <div className="inline">
+        <button className="txt" onClick={() => go('plan')}>
+          Edit limits
+        </button>
+        <button className="txt" onClick={() => run({ type: 'reject', proposalId: p.id }, 'home')}>
+          Reject plan
+        </button>
+      </div>
+    </Panel>
+  )
+  return (
+    <>
+      <Title
+        title={
+          next
+            ? next.id === old.id
+              ? 'Review seating'
+              : 'Move to ' + next.name + '?'
+            : 'No hall fits this plan'
+        }
+        sub={
+          p.reason +
+          ' · Decide by ' +
+          time(p.deadline) +
+          ' IST' +
+          (next ? ' · ' + money(p.cost) + ' extra' : '')
+        }
+      />
+      <div className="two reviewGrid">
+        <Panel cls="reviewBody">
+          {next ? (
+            <div className="tabs">
+              {['Impact', 'Seats', 'Venues', 'Checks'].map((k) => (
+                <button aria-pressed={tab === k} key={k} onClick={() => show(k)}>
+                  {k}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="notice">
+              <b>{money(p.limit)} limit</b>
+              <p>
+                {cheaper
+                  ? 'The least expensive verified option is ' +
+                    money(cheaper) +
+                    ', ' +
+                    money(cheaper - p.limit) +
+                    ' above your cap.'
+                  : p.warnings.join(' ')}
+              </p>
+            </div>
+          )}
+          {next && tab === 'Impact' && (
+            <>
+              <div className="compare">
+                <div>
+                  <Label>Current</Label>
+                  <h3>{old.name}</h3>
+                  <small>{e.venuePending ? 'Cancelled' : old.entrance}</small>
+                </div>
+                <div>
+                  <Label>Proposed</Label>
+                  <h3>{next.name}</h3>
+                  <small>{next.entrance}</small>
+                </div>
+              </div>
+              <Summary
+                items={[
+                  ['Time unchanged', clockText(e.start) + ' – ' + clockText(e.end)],
+                  ['Capacity', p.affected + ' of ' + next.capacity + ' seats'],
+                  ['Step-free places', next.accessible],
+                  ['Unchanged', 'Other events, rides & stays'],
+                ]}
+              />
+              {r && p.assignments.some((a) => a.guestId === r.id) && (
+                <div className="notice">
+                  <Label>Guest preview · {r.name}</Label>
+                  <h3>
+                    {next.name} · Table{' '}
+                    {rows.find((a) => a.guestId === r.id)?.table ??
+                      p.assignments.find((a) => a.guestId === r.id).table}
+                    , Seat {p.assignments.find((a) => a.guestId === r.id).seat}
+                  </h3>
+                  <p>Guests see this change only after approval.</p>
+                </div>
+              )}
+            </>
+          )}
+          {next && tab === 'Seats' && (
+            <>
+              <SeatMap hall={next} assignments={p.assignments} onTable={pick} selected={t} />
+              <label>
+                Proposed seats
+                <input
+                  type="search"
+                  placeholder="Search by name"
+                  value={q}
+                  onChange={(e) => {
+                    type(e.target.value)
+                    pick(null)
+                  }}
+                />
+              </label>
+              {t && (
+                <button className="txt" onClick={() => pick(null)}>
+                  Table {t} · Clear filter <X size={15} />
+                </button>
+              )}
+              <div className="scrollList">
+                {rows.map((a) => (
+                  <Line key={a.guestId} main={a.name} end={'Table ' + a.table + ' · Seat ' + a.seat} />
+                ))}
+                {!rows.length && <p>No matching seats</p>}
+              </div>
+            </>
+          )}
+          {(!next || tab === 'Venues') &&
+            p.options.map((o) => (
+              <Line
+                key={o.hallId}
+                main={hall(o.hallId).name}
+                end={money(o.cost)}
+                detail={o.reasons.join(' ') || (p.hallId === o.hallId ? 'Proposed' : 'Available')}
+                onClick={
+                  !o.reasons.length && o.hallId !== p.hallId
+                    ? () => {
+                        show('Impact')
+                        run({
+                          type: 'plan',
+                          eventId: e.id,
+                          indoor: p.indoor,
+                          hallId: o.hallId,
+                          limit: p.limit,
+                        })
+                      }
+                    : undefined
+                }
+              />
+            ))}
+          {tab === 'Checks' && next && (
+            <>
+              {p.checks.map((x) => (
+                <Line key={x} icon={<Check size={18} />} main={x} />
+              ))}
+              <details>
+                <summary>How this was checked</summary>
+                {p.evidence.map((x) => (
+                  <p key={x}>{x}</p>
+                ))}
+              </details>
+            </>
+          )}
+        </Panel>
+        {approver}
+      </div>
+    </>
+  )
+}
+export function HistoryPage() {
+  const { w, page, cash, r } = useDesk(),
+    last = w.history.find((x) => x.reference)
+  return (
+    <>
+      <Title
+        title={page === 'receipt' && last ? 'Change confirmed' : 'History'}
+        sub={'Revision ' + w.revision + ' · ' + money(cash) + ' remaining'}
+      />
+      <div className="two">
+        <Panel>
+          {w.history.length === 0 && (
+            <p>No changes yet. Approved plans and guest updates will appear here.</p>
+          )}
+          {w.history.map((x) => (
+            <article className="log" key={x.id}>
+              <Label>
+                {time(x.at)} IST &nbsp;·&nbsp; REV {x.revision}
+              </Label>
+              <h3>{x.title}</h3>
+              <p>{x.detail}</p>
+              {x.reference && <small>Rehearsal receipt · {x.reference}</small>}
+              {x.evidence && (
+                <details>
+                  <summary>Planning evidence</summary>
+                  {x.evidence.map((a, i) => (
+                    <p key={i}>{a}</p>
+                  ))}
+                </details>
+              )}
+            </article>
+          ))}
+        </Panel>
+        {last && r ? (
+          <Panel cls="context">
+            <CheckCircle2 />
+            <h2>Itinerary updated</h2>
+            <p>Review the confirmed schedule from {r.name}’s perspective.</p>
+            <Btn to="today" id={r.id}>
+              View guest update
+            </Btn>
+            <Btn secondary to="home">
+              Back to today
+            </Btn>
+          </Panel>
+        ) : (
+          <ContextCard />
+        )}
+      </div>
+    </>
+  )
+}
