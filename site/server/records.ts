@@ -1,6 +1,6 @@
 import type { Action, ActionResult, Guest, Hall, Ride, RSVP, Stay, Wedding, WeddingEvent } from '../lib/types'
 import { checkConnection } from './travel'
-import { checkChair, rideConflicts, slotAvailable } from './checks'
+import { checkChair, rideConflicts, slotAvailable, verifyAssignments } from './checks'
 import { chair, checkEventDate, seatId } from './fixtures'
 import { advance, at, log } from './proposals'
 import { dateOnly, flag, integer, intersects, newId, recordById, requireThat, textField, timestamp } from './rules'
@@ -67,6 +67,7 @@ function saveGuest(w: Wedding, input: Guest) {
     family: optional(input.family, 'the family'), eventIds,
     stepFree: flag(input.stepFree, 'whether step-free access is needed'), warm: flag(input.warm ?? false, 'a warmth preference'),
   }
+  if (old?.sharedEvents && old.name === g.name) g.sharedEvents = old.sharedEvents.filter(id => eventIds.includes(id))
   if (input.ride) g.ride = rideRecord(input.ride)
   if (input.stay) g.stay = stayRecord(input.stay)
   // Confirmation references are server-owned and only follow an unchanged booking.
@@ -106,6 +107,11 @@ function saveGuest(w: Wedding, input: Guest) {
     if (!eventIds.includes(a.eventId)) requireThat(!a.locked, 'Release the seat lock before removing an invitation.')
     else checkChair(recordById(w.events, a.eventId, 'event'), recordById(w.halls, a.hallId, 'hall'), g, a)
   }
+  if (old && old.family !== g.family) {
+    const referenced = Object.values(w.seatRules || {}).some(list => list.some(rule =>
+      rule.parties.some(p => 'family' in p && (p.family === old.family || p.family === g.family))))
+    requireThat(!referenced, 'Review the seating rules for this family before changing membership.')
+  }
   put(w.guests, g)
   w.assignments = w.assignments.filter(a => a.guestId !== g.id || eventIds.includes(a.eventId))
   flagAttendance(w, g)
@@ -136,6 +142,9 @@ function saveHall(w: Wedding, input: Hall) {
   for (const a of w.assignments.filter(a => a.hallId === hall.id)) {
     checkChair(recordById(w.events, a.eventId, 'event'), hall, recordById(w.guests, a.guestId, 'guest'), a)
   }
+  for (const e of w.events.filter(e => e.hallId === hall.id && w.seatRules?.[e.id]?.length)) {
+    verifyAssignments(w,e,hall,w.assignments.filter(a => a.eventId === e.id).map(a => ({...a,revision:w.revision+1})))
+  }
   put(w.halls, hall)
   advance(w)
   log(w, old ? 'Hall updated' : 'Hall added', hall.name)
@@ -160,6 +169,8 @@ function saveEvent(w: Wedding, input: WeddingEvent) {
   const errors = rideConflicts(w.guests, event)
   requireThat(!errors.length, errors.join(' '))
   if (!event.seated) {
+    requireThat(!w.seatRules?.[event.id]?.length, 'Review seating rules before switching to open seating.')
+    w.approvedTables = w.approvedTables?.filter(id => id !== event.id)
     requireThat(!w.assignments.some(a => a.eventId === event.id && a.locked), 'Release physical seat locks before switching to open seating.')
     w.assignments = w.assignments.filter(a => a.eventId !== event.id)
   }
@@ -201,7 +212,13 @@ function saveSeat(w: Wedding, action: Extract<Action, { type: 'seat' }>) {
   } else {
     requireThat(!action.swapGuestId, 'The occupant changed. Review this seat again.')
   }
-  w.assignments = w.assignments.filter(a => a.eventId !== event.id || !affected.some(b => b.guestId === a.guestId)).concat(affected)
+  const updated = w.assignments.filter(a => a.eventId !== event.id || !affected.some(b => b.guestId === a.guestId)).concat(affected)
+  if (w.seatRules?.[event.id]?.length && !unlocking) {
+    const seats = updated.filter(a => a.eventId === event.id)
+    verifyAssignments({...w,assignments:updated},event,hall,seats.map(a => ({...a,revision:w.revision+1})))
+  }
+  if (!old || old.seatId !== selected.seatId) w.approvedTables = w.approvedTables?.filter(id => id !== event.id)
+  w.assignments = updated
   flagAttendance(w, g)
   advance(w)
   log(w, locked ? 'Seat locked' : unlocking ? 'Seat unlocked' : 'Seat updated', detail, { eventId: event.id })

@@ -1,4 +1,5 @@
 import type { Action, ActionResult, PlannerResult, Wedding } from '../lib/types'
+import { seatReview } from './seating'
 import { apply, parseCommand } from './engine'
 import { refreshImpacts, verifyImpact } from './impact'
 import { at, propose, withdrawHall } from './proposals'
@@ -39,6 +40,7 @@ async function checkedAction(w:Wedding,action:Action){
 /** One authoritative workflow for host actions, private guest edits and rehearsals.
  * The caller persists the final document only once, conditioned on its old version. */
 export async function perform(w:Wedding,action:Action,planner:Planner):Promise<{result:ActionResult;changed:boolean}> {
+  if(action.type==='previewSeats')return {result:seatReview(w,action),changed:false}
   if(action.type==='command'){
     const parsed=parseCommand(w,action.text)
     if(!('type' in parsed))return {result:parsed,changed:false}

@@ -1,6 +1,7 @@
 import type { Action, ActionResult, PlannerResult, Wedding } from '../lib/types'
 import { approve, propose, reject } from './proposals'
 import { planTravel, rejectTravel, approveTravel } from './travel'
+import { seatReview } from './seating'
 import { editRecord } from './records'
 import { requireThat } from './rules'
 
@@ -68,6 +69,8 @@ export function parseCommand(w: Wedding, raw: string): Request | ActionResult {
 export function apply(w: Wedding, action: Action, external?: PlannerResult): ActionResult {
   requireThat(action && typeof action === 'object', 'Choose an action.')
   switch (action.type) {
+    case 'previewSeats':
+    case 'approveSeats': return seatReview(w,action)
     case 'travelIncident':
     case 'travelPlan': return planTravel(w,action)
     case 'travelApprove': return approveTravel(w,action)

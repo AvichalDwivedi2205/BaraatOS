@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import type { Wedding, Action, ActionResult } from '@/lib/types'
-import { project } from '../lib/guest-view'
+import { project, updateConsent } from '../lib/guest-view'
 import { createWedding, sampleWedding } from './engine'
 import { getChatGPTUser } from '@/app/chatgpt-auth'
 import { travelReplay } from './travel'
@@ -70,7 +70,7 @@ async function host(req:Request,body?:Body){
   if(!body&&params.get('since')===String(row.version))return json({unchanged:true,version:row.version})
   const w=unpack(row)
   if(!body)return json({wedding:w,version:row.version,list:await list(db(),userId)})
-  if(!action||!['invite','revoke','member','command','plan','approve','reject','dismiss','guest','hall','event','seat','clock','settings',
+  if(!action||!['invite','revoke','member','command','plan','approve','reject','dismiss','guest','hall','event','seat','previewSeats','approveSeats','clock','settings',
     'hallIncident','travelPlan','travelIncident','travelApprove','travelReject','handleTrip','rsvp','delay'].includes(action.type))
     return err('Unknown organizer action.')
   const respond=(result:ActionResult,version=row.version)=>json({wedding:w,version,result})
@@ -136,7 +136,7 @@ async function guest(req:Request,body?:Body){
   const w=unpack(row)
   if(body){
     const a=body.action
-    if(!a||body.wedding||(a.type!=='ask'&&((a.type!=='delay'&&a.type!=='rsvp')||a.guestId!==row.guest)))
+    if(!a||body.wedding||(a.type!=='ask'&&a.type!=='shareName'&&((a.type!=='delay'&&a.type!=='rsvp')||a.guestId!==row.guest)))
       return err('This action is unavailable for this invitation.',403)
     if(row.version!==body.version)return conflict()
     if(a.type==='ask'){
@@ -152,7 +152,8 @@ async function guest(req:Request,body?:Body){
         if(current.version!==row.version)return conflict()
       })
     }
-    const {changed}=await perform(w,a,runPlanner)
+    // Consent is an invitation capability. Ignore any client-selected subject.
+    const changed=a.type==='shareName' ? updateConsent(w,row.guest,a.eventId,a.share) : (await perform(w,a,runPlanner)).changed
     if(changed){
       if(!await write(row,w,{session}))return conflict()
       ++row.version
@@ -168,7 +169,7 @@ export async function api(req:Request,scope:'guest'|'host'){
     if(req.method==='POST'){
       if(req.headers.get('sec-fetch-site')==='cross-site'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('x-baraat')!=='1')return err('Invalid request.',403)
       const content=await req.text()
-      if(content.length>30000)return err('Request too large.',413)
+      if(content.length>(scope==='host'?100000:30000))return err('Request too large.',413)
       body=JSON.parse(content)
       if(!body||typeof body!=='object')return err('Missing data.')
     }

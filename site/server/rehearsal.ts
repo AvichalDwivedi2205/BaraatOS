@@ -82,6 +82,8 @@ export async function rehearsal(scene:Scene,planner:Planner){
   w.code='mira'
   w.paint=0
   if(scene==='winter'||scene==='rain')w.committed=w.budget-3_830_000
+  // Synthetic opt-ins for this demonstration only. Real invitations start private.
+  if(scene==='rain')for(const g of w.guests)if(g.family==='Shah'&&g.id!=='riya')g.sharedEvents=['reception']
   if(scene==='several'||scene==='travel')
     await perform(w,{type:'travelIncident',guestId:'riya',kind:'cab',minutes:45,limit:50_000},planner)
   if(scene!=='quiet'&&scene!=='travel'){

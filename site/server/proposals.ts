@@ -173,15 +173,7 @@ export function approve(w: Wedding, action: Extract<Action, {type:'approve'}>) {
   p.status = 'committed'
   p.assignments = []
   w.receipts[key] = p.id
-  // A completed seating review can close a matching attendance flag. Keep
-  // the flag when another invited event still needs the host's attention.
-  w.decisions = w.decisions.filter(d => {
-    if (!d.guestId || d.id !== 'attendance-' + d.guestId) return true
-    const guest = w.guests.find(g => g.id === d.guestId)
-    if (!guest) return false
-    return w.events.some(e => e.seated && guest.eventIds.includes(e.id) &&
-      w.assignments.some(a => a.guestId === guest.id && a.eventId === e.id) !== (guest.rsvp === 'attending'))
-  })
+  publishTables(w,event.id)
   advance(w)
   const moved = previous.id !== hall.id
   log(w, moved ? `${event.name} moved to ${hall.name}` : `${event.name} approved`,
@@ -215,4 +207,14 @@ export function withdrawHall(w:Wedding,a:Extract<Action,{type:'hallIncident'}>):
   const reason=hall.name+' cancelled the '+event.name.toLowerCase()+' reservation.'
   log(w, 'Hall reservation cancelled',reason+' Directions are paused until a replacement is confirmed.',{eventId:event.id})
   return {type:'plan',eventId:event.id,indoor:hall.indoor,limit:w.limit,reason,guided:true}
+}
+
+export function publishTables(w: Wedding, eventId: string) {
+  w.approvedTables = [...new Set([...(w.approvedTables || []),eventId])]
+  w.decisions = w.decisions.filter(d => {
+    if (!d.guestId || d.id !== 'attendance-' + d.guestId) return true
+    const guest = w.guests.find(g => g.id === d.guestId)
+    return !!guest && w.events.some(e => e.seated && guest.eventIds.includes(e.id) &&
+      w.assignments.some(a => a.guestId === guest.id && a.eventId === e.id) !== (guest.rsvp === 'attending'))
+  })
 }
