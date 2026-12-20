@@ -1,0 +1,132 @@
+{
+  "region": "ap-southeast-2",
+  "date": "2026-12-20",
+  "schema": "Disruption.v1",
+  "simulation": true,
+  "delivery": "AWS MCP received each SQS body and passed it to the loopback Studio inbox. No hosted consumer ran.",
+  "logRetentionDays": 1,
+  "queueRetentionSeconds": 900,
+  "lambda128MiBBilledMs": [
+    6153,
+    232,
+    257
+  ],
+  "initial": {
+    "revision": 2,
+    "storageVersion": 2,
+    "pending": [],
+    "balancePaise": 3830000,
+    "otherWeddingVersions": [
+      1,
+      1,
+      1
+    ]
+  },
+  "traces": [
+    {
+      "eventBridge": "b38b02e6-c2be-21b5-873a-3b0e59d0a801",
+      "observedAt": "2026-12-20T08:06:40.000Z",
+      "cloudWatch": {
+        "at": "2026-12-20T08:06:47.974Z",
+        "incidentId": "f43e5789-8ec3-41bc-b3ef-fe4406273e71",
+        "kind": "train.delay",
+        "outcome": "enqueued"
+      },
+      "queueBodyMatched": true,
+      "ackAfterAppReceipt": true,
+      "studio": {
+        "proposalId": "trip-15da92a1-0634-4b12-a6f9-264094945c91",
+        "outcome": "pending",
+        "storageVersion": 3,
+        "pending": [
+          "trip"
+        ],
+        "balancePaise": 3830000,
+        "otherWeddingVersions": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "eventBridge": "5662868f-be8f-9e44-3539-ff4396ac7da0",
+      "observedAt": "2026-12-20T08:07:00.000Z",
+      "cloudWatch": {
+        "at": "2026-12-20T08:07:01.753Z",
+        "incidentId": "91c794d3-e1ea-4a51-af53-bd4ad3a16f83",
+        "kind": "cab.cancelled",
+        "outcome": "enqueued"
+      },
+      "queueBodyMatched": true,
+      "ackAfterAppReceipt": true,
+      "studio": {
+        "proposalId": "trip-4a7d1b85-844d-48a9-88fe-e9b0751118b5",
+        "outcome": "pending",
+        "storageVersion": 4,
+        "pending": [
+          "trip"
+        ],
+        "balancePaise": 3830000,
+        "otherWeddingVersions": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "eventBridge": "15a0349b-f764-3ec8-b810-bfe047b5be21",
+      "observedAt": "2026-12-20T08:07:11.000Z",
+      "cloudWatch": {
+        "at": "2026-12-20T08:07:12.690Z",
+        "incidentId": "cb8b1f89-8099-41e7-b283-2ce3a255e651",
+        "kind": "rain.alert",
+        "outcome": "enqueued"
+      },
+      "queueBodyMatched": true,
+      "ackAfterAppReceipt": true,
+      "studio": {
+        "proposalId": "proposal-18b76386-8f0f-45f5-bb7a-a608f572dc60",
+        "outcome": "pending",
+        "storageVersion": 5,
+        "pending": [
+          "trip",
+          "venue"
+        ],
+        "balancePaise": 3830000,
+        "otherWeddingVersions": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "final": {
+    "hallId": "amber",
+    "hallCostPaise": 3800000,
+    "seats": 120,
+    "recommendedCabPaise": 30000,
+    "replayedRainBody": "duplicate",
+    "versionAfterReplay": 5,
+    "observedInPending": {
+      "cab": "Pink City Rides",
+      "pickupIST": "16:20",
+      "arrivalIST": "16:50",
+      "reservePaise": 3800000,
+      "hall": "Amber Hall",
+      "startIST": "19:00"
+    }
+  },
+  "cleanup": {
+    "deleted": true,
+    "remainingResources": {
+      "bus": [],
+      "logs": [],
+      "queue": [],
+      "role": [],
+      "lambda": []
+    }
+  }
+}

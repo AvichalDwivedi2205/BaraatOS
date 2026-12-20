@@ -1,5 +1,7 @@
 # Optional private Lambda rehearsal
 
+The [live disruption relay](disruptions/README.md) uses its own smaller Lambda. This page covers the separate planner.
+
 This is a server-side package for the synthetic wedding. The default website remains independently runnable. The package never deploys, uploads or invokes anything during installation or tests.
 
 Use an **on-demand Python Lambda Event Function** for a discrete planning request. The service computes one proposal and returns it synchronously. The template has no Function URL, API Gateway, resource grant, event source, provisioned concurrency, inference permission or database access. The execution role can create log streams and write events only inside its own one-day log group. IAM authorizes direct [Lambda Invoke](https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html) requests over TLS. The Lambda service endpoint is regional. No dedicated private VPC endpoint is provisioned.

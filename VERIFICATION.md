@@ -1,4 +1,35 @@
-# Design review verification
+# BaraatOS verification
+
+## 20 December 2026
+
+The Worker and Strands graphs ran locally. The [Sydney relay](planner/aws/disruptions/README.md) used live AWS APIs and simulated alerts. The [three-event test](evidence/monsoon/alerts.json) left two Pending decisions, three other wedding versions unchanged and the full balance untouched. In a second test [SQS delivered the same message twice](evidence/monsoon/redelivery.json). The [app](evidence/monsoon/pending.png) and CloudWatch show incident cbbbfccf. Only the first delivery created a decision. All temporary resources were removed.
+
+| Check | Result |
+| --- | --- |
+| Site build, TypeScript and ESLint | Build and type check passed. Nine existing image warnings and no lint errors. |
+| Site tests | 87 passed, including real TypeScript Strands checks, stale approvals, consent, rule validation and transport failures. |
+| Python tests | 82 passed, including CP-SAT, independent verification, the TypeScript to Python round trip and both local Lambda handler suites. Ruff passed on changed Python sources. |
+| Built Worker, Studio and access | Worker, organizer portfolio, guest sessions, travel and booking flows passed. All ten access tests passed. |
+| Chrome, `npm run test:monsoon` | Two organizer identities and two private invitation sessions. Wrong tenant and guest-only requests rejected. Both questions, both booking approvals, impossible 100 m rule, inline repair, three rules, seating approval, consent withdrawal and live refresh passed. No overflow or confirmation overlap at 360, 390, 768, 1024 and 1440 px. |
+| `CHROME_CHANNEL=chrome node tests/navigation.browser.mjs` | Five map checks passed in Chromium and WebKit with 2D and WebGL. |
+| Model routing | The new browser run used local question matching. [The older live recording](output/rain/Evidence.json) separately exercised Vertex via Strands Python. Nova Micro availability was NOT_AUTHORIZED. No Bedrock inference was verified. |
+
+### Movement on the same synthetic rain fixture
+
+Compare the allocator at root commit `5b6d331` with the updated allocator on the same initial assignments, guests, floor geometry and Amber Hall. Count an existing guest once when their table or chair number changes. Exclude hall ID changes, departures and new arrivals. Each row is one deterministic fixture, not a population estimate or proof of optimality.
+
+| Scenario | Seats | Earlier allocator | Updated allocator |
+| --- | ---: | ---: | ---: |
+| Rain with Riya’s requested swap | 120 | 102 | 2 |
+| After one cancellation | 119 | 101 | 2 |
+| After one later arrival | 120 | 101 | 2 |
+| Rain with the three rehearsal rules | 120 | 102, fails the new constraints | 18, verified |
+
+The [preview](evidence/monsoon/relationships.png) moved 16 guests between tables and changed two chair numbers. Both families kept 12.5 m of separation, the caregiver pair sat side by side, and all eight Shah guests reached the front row. The approved move preserved 120 distinct seats and all four step-free requests. The [invitation](evidence/monsoon/table.png) showed Riya at Table 2, Seat 5, with Seat 6 on her left and Seat 4 on her right. Only two simulated booking receipts were issued. The ₹300 cab and ₹38,000 venue used exactly ₹38,300.
+
+Search is bounded. A timeout or an impossible hard rule blocks approval. The site uses a bounded search and the optional Python planner uses CP-SAT. They may choose different valid plans. Both independently check hard constraints. Real-world geometry, weather, provider inventory and guest consent were simulated.
+
+## Earlier design review
 
 Checks were run on 18 December 2026. These are local results unless the row explicitly identifies a remote operation. The private Site was deployed from the same UI and worker sources. Commands use the root working directory. The web tests require a running server on 5249, with the production emulator on 5250 for the final worker test. Both require the local migration described in the README.
 

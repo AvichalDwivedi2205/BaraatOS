@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-20",
+  "region": "ap-southeast-2",
+  "simulation": true,
+  "delivery": "Official AWS MCP to the local Python consumer and Studio. After the first commit, ChangeMessageVisibility(0) forced redelivery before acknowledgement.",
+  "cloudFormationValidation": [
+    "CAPABILITY_IAM"
+  ],
+  "provisioning": "Direct service APIs",
+  "initial": {
+    "revision": 2,
+    "storageVersion": 2,
+    "pending": [],
+    "balancePaise": 3830000,
+    "otherWeddingVersions": [
+      1,
+      1,
+      1
+    ]
+  },
+  "eventBridge": "955bf8ab-9dff-f74e-522c-61bf57f30007",
+  "cloudWatch": {
+    "at": "2026-12-20T08:23:01.651Z",
+    "incidentId": "cbbbfccf-df84-4991-b9c0-8271e9a88ac6",
+    "kind": "rain.alert",
+    "outcome": "enqueued"
+  },
+  "logRetentionDays": 1,
+  "lambda128MiBBilledMs": 6426,
+  "queue": {
+    "FifoQueue": "true",
+    "SqsManagedSseEnabled": "true",
+    "MessageRetentionPeriod": "900"
+  },
+  "sameMessageAndBody": true,
+  "deliveries": [
+    {
+      "receiveCount": 1,
+      "storageVersion": 3,
+      "balancePaise": 3830000,
+      "receipt": {
+        "incidentId": "cbbbfccf-df84-4991-b9c0-8271e9a88ac6",
+        "kind": "rain.alert",
+        "outcome": "pending",
+        "proposalId": "proposal-971cab70-6711-450c-a03a-5b6d0514546e"
+      },
+      "pending": [
+        [
+          "venue",
+          "proposal-971cab70-6711-450c-a03a-5b6d0514546e"
+        ]
+      ],
+      "otherVersions": [
+        1,
+        1,
+        1
+      ],
+      "venue": {
+        "hall": "amber",
+        "cost": 3800000,
+        "seats": 120
+      },
+      "acknowledged": false
+    },
+    {
+      "receiveCount": 2,
+      "storageVersion": 3,
+      "balancePaise": 3830000,
+      "receipt": {
+        "incidentId": "cbbbfccf-df84-4991-b9c0-8271e9a88ac6",
+        "kind": "rain.alert",
+        "outcome": "duplicate"
+      },
+      "pending": [
+        [
+          "venue",
+          "proposal-971cab70-6711-450c-a03a-5b6d0514546e"
+        ]
+      ],
+      "otherVersions": [
+        1,
+        1,
+        1
+      ],
+      "venue": {
+        "hall": "amber",
+        "cost": 3800000,
+        "seats": 120
+      },
+      "acknowledged": true
+    }
+  ],
+  "cleanup": {
+    "deleted": true,
+    "remainingResources": {
+      "bus": [],
+      "logs": [],
+      "lambda": [],
+      "queue": [],
+      "role": []
+    }
+  }
+}

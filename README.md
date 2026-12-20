@@ -2,9 +2,13 @@
 
 A wedding organizer can look after several weddings in the same workspace. Ask **What needs my attention?** to see pending decisions across the assigned weddings, then open one couple’s plans. Each guest has a private invitation with their itinerary, room, ride and route to their seat.
 
-[![BaraatOS · A rainy evening in Jaipur](output/rain/BaraatOS-Thumbnail.jpg)](output/rain/AWS.md)
+## When plans change
 
-[How we used AWS](output/rain/AWS.md) · [Recorded checks](output/rain/Checks.md) · [Demo dialogue](planning/RAIN-DIALOGUE.txt) · [English captions](output/rain/BaraatOS.en.srt)
+A late train and a cancelled pickup compete with the rain contingency for the last ₹38,300. [Follow an alert through AWS](planner/aws/disruptions/README.md) from a wedding-scoped EventBridge rule to Lambda, encrypted SQS and local Studio. CloudWatch records the delivery outcome. The organizer sees a decision and approves the expense.
+
+[![The tested Sydney alert path](evidence/monsoon/architecture.png)](planner/aws/disruptions/README.md)
+
+[Three simulated disruptions](evidence/monsoon/alerts.json) · [Live SQS redelivery](evidence/monsoon/redelivery.json) · [Matching Pending decision](evidence/monsoon/pending.png) · [Verification](VERIFICATION.md)
 
 ## Run locally
 
@@ -23,7 +27,9 @@ Open [All weddings](http://127.0.0.1:5249/organizer?screen=weddings&wedding=all)
 
 Open **Mira & Arjun** and create a private link for Riya Shah. Open it in a separate private window. Choose **Train 45 minutes late** in the organizer’s rehearsal controls, then ask which cab can reach the ceremony by five and still leave enough for Amber Hall.
 
-A ₹300 ride leaves ₹38,000 for the indoor reception. A ₹350 ride would prevent the move. Approve the ride and watch Riya’s invitation update. Ask “Meri cab kab aayegi?” there. Review the step-free requests and approve Amber Hall separately. The same invitation now leads to Table 12, Seat 4.
+A ₹300 ride leaves ₹38,000 for the indoor reception. A ₹350 ride would prevent the move. Approve the ride and watch Riya’s invitation update. Ask “Meri cab kab aayegi?” there. Before approving the hall, open **Seating → Reception → Relationships**. Ask to keep the Bose and Kapur families at least eight metres apart, place Diya Mehta next to caregiver Neha Mehta, and bring the Shah family near the stage. Preview each request, edit the rules and approve seating. Check the four step-free routes and approve Amber Hall separately.
+
+The [organizer preview](evidence/monsoon/relationships.png) shows the measured separation and who moves. On [Riya’s private invitation](evidence/monsoon/table.png), Table 2, Seat 5 has an interactive map. Ayan and Leena have opted in for this reception. Names disappear when sharing is withdrawn.
 
 See the [step-by-step rehearsal](site/README.md#replay-the-rainy-evening-in-two-windows) for direct links, reset instructions and test commands. Weather, people, reservations, payments and transport availability are simulated.
 
@@ -32,10 +38,16 @@ See the [step-by-step rehearsal](site/README.md#replay-the-rainy-evening-in-two-
 - [Studio](site/components/Studio) and the [guest experience](site/components/StudioGuest) use [versioned storage and membership checks](site/server/store.ts). The application issues private invitation sessions and restricts guest data to [their own view](site/lib/guest-view.ts).
 - AWS Strands Agents for TypeScript coordinates [travel](site/server/travelGraph.ts) and [venue](site/server/hosted.ts) checks. The [comparison](site/server/impact.ts) tests each eligible fare on a separate copy of the plan. [Approval](site/server/workflow.ts) revalidates the outstanding decisions.
 - The [optional Python assistant](planner/intent.py) uses Strands with Gemini on Vertex AI to select read-only tools. The [stream](site/server/assistant-stream.ts) delivers tool status and verified data for [interactive answer cards](site/components/AnswerCards.tsx). The organizer controls spending.
-- The app runs locally without a cloud account. To enable live model calls, follow the [Vertex setup and usage limits](site/README.md#start-a-rehearsal). [The Python planner](planner/README.md) and [proposed Lambda deployment](planner/aws/README.md) are separate from the local app.
+- The app runs locally without a cloud account. To enable live model calls, follow the [Vertex setup and usage limits](site/README.md#start-a-rehearsal). [The Python planner](planner/README.md) and [optional synchronous planner Lambda](planner/aws/README.md) are separate from the local app.
 
 ## Verify the implementation
 
 From `site`, run `npm test` and `npm run check`. For Python integration tests, first install the site dependencies, then run `uv sync --frozen --python 3.12` and `uv run pytest -q` from `planner`.
 
-The current [architecture diagrams](planning/RAIN-AWS-CLOSE.html) distinguish the working application from the proposed AWS deployment. [Earlier plans](planning/BUILD-PLAN.md) and [prior test notes](VERIFICATION.md) document the development process. [Project credits](site/README.md#credits) cover the software and artwork.
+[Project credits](site/README.md#credits) cover the software and artwork.
+
+## Earlier rain film
+
+[![BaraatOS · A rainy evening in Jaipur](output/rain/BaraatOS-Thumbnail.jpg)](output/rain/AWS.md)
+
+These [AWS notes](output/rain/AWS.md), [recorded checks](output/rain/Checks.md), [dialogue](planning/RAIN-DIALOGUE.txt) and [captions](output/rain/BaraatOS.en.srt) describe the earlier film. They predate the live alert relay and relationship-aware seating.
