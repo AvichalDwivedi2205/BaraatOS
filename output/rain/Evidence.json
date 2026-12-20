@@ -1,0 +1,109 @@
+{
+  "capture": {
+    "otherWeddings": 3,
+    "seats": 120,
+    "table": 12,
+    "seat": 4,
+    "receipts": 2,
+    "balance": 0
+  },
+  "proof": {
+    "hall": [
+      "AWS Strands Agents · TypeScript graph · 3 checks · run 513eea6f-f01b-488f-ae8f-dbddb68d39b7 · revision 3",
+      "Venue · 5 halls checked · 1 within limits before seat and route checks",
+      "Logistics · 120 attending · 4 step-free requests · 0 transport conflicts",
+      "Seating · 1 feasible at the requested limit · 0 checked at a higher limit",
+      "Verifier · 120 unique chairs · ₹0 remaining"
+    ],
+    "cab": [
+      "AWS Strands Agents · Travel review · c2730430-65d4-45bc-8797-888c407e8ca0 · Revision 2",
+      "Timing and access · 2 suitable",
+      "Spending · 3 within both limits",
+      "Available after all checks · 2"
+    ],
+    "responses": {
+      "answer": {
+        "mode": "vertex",
+        "tools": [
+          [
+            "pending",
+            "done"
+          ]
+        ]
+      },
+      "advised": {
+        "mode": "vertex",
+        "tools": [
+          [
+            "impact",
+            "done"
+          ]
+        ]
+      },
+      "reply": {
+        "mode": "vertex",
+        "tools": [
+          [
+            "hotel",
+            "done"
+          ]
+        ]
+      },
+      "hindiReply": {
+        "mode": "vertex",
+        "tools": [
+          [
+            "pickup",
+            "done"
+          ]
+        ]
+      },
+      "previewMoney": {
+        "mode": "vertex",
+        "tools": [
+          [
+            "budget",
+            "done"
+          ]
+        ]
+      }
+    }
+  },
+  "guestRefresh": {
+    "capturedFrameSeconds": 2.499,
+    "browserAssertionSeconds": 2.813
+  },
+  "outputs": {
+    "Submission": {
+      "file": "BaraatOS-Submission.mp4",
+      "sha256": "45cfac5b37cca9a9ba425bd7624dd08c15adc92aa739cbab3c5982849ecdc815",
+      "seconds": 179,
+      "frames": 5370,
+      "captions": 60,
+      "LUFS": -16.0,
+      "dBTP": -1.5,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 30
+    },
+    "Master": {
+      "file": "BaraatOS-Master.mp4",
+      "sha256": "9383d5bc20e0808a9465766dcb792460b31428fe3ae8ec4df3d0ea92de95fd27",
+      "seconds": 180,
+      "frames": 5400,
+      "captions": 60,
+      "LUFS": -16.0,
+      "dBTP": -1.5,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 30
+    }
+  },
+  "identicalFirst5370Frames": true,
+  "approvalFramesChecked": 260,
+  "confirmationFrames": 123
+}
