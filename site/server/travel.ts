@@ -69,10 +69,10 @@ export function planTravel(w:Wedding,a:Request) {
 }
 
 // Delay reports can suggest a new ride. They cannot cancel one or authorize any spend.
-export function checkConnection(w:Wedding,g:Guest) {
+export function checkConnection(w:Wedding,g:Guest,limit=50000) {
   const eta=expectedArrival(g.ride)
   if(g.rsvp==='attending' && eta && g.ride?.pickup && shift(eta,10)>g.ride.pickup && nextInvitation(w,g,at(w))) {
-    planTravel(w,{type:'travelPlan',guestId:g.id,kind:'cab',limit:50000})
+    planTravel(w,{type:'travelPlan',guestId:g.id,kind:'cab',limit})
   }
 }
 
@@ -89,7 +89,7 @@ export function travelReplay(w:Wedding,a:Approval) {
 // Storage omits undefined ride fields. Rebuilding a cancelled trip can then
 // insert the same fields in a different order. Compare the full persisted
 // quote, preserving array order and every value while sorting object keys.
-function quoteSnapshot(offer:TravelOption) {
+export function quoteSnapshot(offer:TravelOption) {
   return JSON.stringify(offer, (_, value) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return value
     return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
@@ -159,10 +159,16 @@ export function approveTravel(w:Wedding,a:Approval) {
   return {message}
 }
 
-export function rejectTravel(w:Wedding,id:string) {
+export function rejectTravel(w:Wedding,id:string,handled=false) {
   const p=recordById(w.travelPlans||[],id,'travel plan')
   requireThat(open(p),'This travel request is closed.')
   p.status='rejected'
+  if(handled){
+    w.decisions=w.decisions.filter(d=>d.id!=='travel-'+p.kind+'-'+p.guestId &&
+      (p.kind!=='cab'||d.id!=='delay-'+p.guestId))
+    log(w,'Decision resolved',recordById(w.guests,p.guestId,'guest').name+' · '+labels[p.kind]+' handled elsewhere. No reservation made.')
+    return {message:'Handled elsewhere.'}
+  }
   log(w,'Travel options declined',recordById(w.guests,p.guestId,'guest').name+' · No reservation made.')
   return {message:'Options declined. No reservation made.'}
 }

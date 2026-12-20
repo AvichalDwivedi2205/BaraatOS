@@ -37,7 +37,7 @@ function stayRecord(input: Stay): Stay {
   const checkIn = input.checkIn ? timestamp(input.checkIn, 'hotel check-in') : undefined
   const departure = input.departure ? timestamp(input.departure, 'hotel departure') : undefined
   if (departure && checkIn) requireThat(checkIn < departure, 'Hotel departure must be after check-in.')
-  return { hotel: textField(input.hotel, 'the hotel'), room: optional(input.room, 'the room'), checkIn, departure,
+  return { hotel: textField(input.hotel, 'the hotel'), room: optional(input.room, 'the room', 32), floor: optional(input.floor, 'the hotel floor', 40), checkIn, departure,
     address: optional(input.address, 'the hotel address', 250) }
 }
 
@@ -120,7 +120,7 @@ function saveHall(w: Wedding, input: Hall) {
   const tables = integer(input.tables, 'the number of tables', 1, 20)
   const capacity = integer(input.capacity, 'usable places', 1, tables * 8)
   const hall: Hall = {
-    id: old?.id || newId('hall'), name: textField(input.name, 'the hall name'), entrance: textField(input.entrance, 'an entrance'),
+    id: old?.id || newId('hall'), name: textField(input.name, 'the hall name'), entrance: textField(input.entrance, 'an entrance'), floor: optional(input.floor, 'the hall floor', 40),
     tables, capacity, cost: integer(input.cost, 'the quoted cost in paise'), accessible: integer(input.accessible, 'step-free places', 0, capacity),
     indoor: flag(input.indoor, 'whether the hall is indoors'), available: flag(input.available, 'the hall availability'),
   }
@@ -256,13 +256,19 @@ export function editRecord(w: Wedding, action: Action): ActionResult {
     case 'delay': {
       const guest = recordById(w.guests, action.guestId, 'guest')
       const minutes = integer(action.minutes, 'the delay in minutes', 1, 1440)
+      if(guest.ride?.delay===minutes)return { message: 'This delay has already been reported.' }
+      const cab=w.travelPlans?.find(p=>p.guestId===guest.id&&p.kind==='cab'&&['pending','failed','blocked'].includes(p.status))
       guest.ride = { ...guest.ride, delay: minutes }
       const title = `${guest.name} is delayed`
       const detail = `${minutes} minutes reported. Review the pickup. No ride has been changed.`
-      put(w.decisions, { id: 'delay-' + guest.id, title, detail, at: at(w), guestId: guest.id })
+      const cancellation=w.decisions.find(d=>d.id==='travel-cab-'+guest.id)
+      if(cancellation){
+        cancellation.detail='Pickup cancelled. Train delayed by '+minutes+' minutes. Review the new pickup.'
+        cancellation.at=at(w)
+      }else put(w.decisions, { id: 'delay-' + guest.id, title, detail, at: at(w), guestId: guest.id })
       advance(w)
       log(w, title, detail)
-      checkConnection(w,guest)
+      checkConnection(w,guest,cab?.limit)
       return { message: 'Your host can see the delay. Your ride is unchanged.' }
     }
     case 'dismiss': {

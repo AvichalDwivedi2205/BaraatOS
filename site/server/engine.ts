@@ -72,6 +72,7 @@ export function apply(w: Wedding, action: Action, external?: PlannerResult): Act
     case 'travelPlan': return planTravel(w,action)
     case 'travelApprove': return approveTravel(w,action)
     case 'travelReject': return rejectTravel(w,action.planId)
+    case 'handleTrip': return rejectTravel(w,action.planId,true)
     case 'command': {
       const parsed = parseCommand(w, action.text)
       return 'type' in parsed ? propose(w, parsed, external) : parsed
