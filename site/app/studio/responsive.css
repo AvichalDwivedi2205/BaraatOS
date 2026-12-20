@@ -433,3 +433,528 @@
     padding: 0 12px;
   }
 }
+@media (max-width: 760px) {
+  .app .two,
+  .app .two.directory,
+  .app .two.reviewGrid,
+  .welcome,
+  .sunshine,
+  .journal .columns,
+  .signalGrid,
+  .invitation,
+  .B .invitation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .two.directory > *:first-child,
+  .app .directory:not(.seating) > .context,
+  .B .reviewGrid .reviewBody,
+  .B .reviewGrid .reviewAside {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .context,
+  .reviewAside {
+    position: static;
+  }
+  .two.seating .context {
+    grid-row: 1 !important;
+  }
+  .A .journal .col {
+    padding: 0;
+    border: 0;
+  }
+  .journal .columns {
+    margin-top: 20px;
+    gap: 23px;
+  }
+  .A .mast {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 14px;
+    margin-top: 16px;
+  }
+  .edition {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    padding: 0 !important;
+  }
+  .edition button {
+    min-height: 24px;
+  }
+  .edition h1 {
+    font-size: clamp(2.45rem, 11.7vw, 3.65rem);
+    margin: 4px 0 7px;
+    letter-spacing: -0.07em;
+  }
+  .date {
+    font-size: 0.91rem;
+  }
+  .A .mast .art {
+    min-height: 0;
+    max-height: 172px;
+    object-position: 66% 51%;
+  }
+  .A .decision {
+    padding: 20px 0;
+  }
+  .A .decision h2 {
+    font-size: clamp(2.1rem, 8.9vw, 2.7rem);
+    line-height: 1.08;
+    margin: 12px 0;
+  }
+  .A .decision p,
+  .decision p {
+    font-size: 1rem;
+  }
+  .decision .inline {
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .sectionTop {
+    padding-bottom: 5px;
+  }
+  .sectionTop h3 {
+    font-size: 1.4rem;
+  }
+  .ledger b {
+    display: inline;
+  }
+  .after {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .after kbd {
+    display: none;
+  }
+  .moment {
+    min-height: 67px;
+  }
+  .sunshine {
+    margin-top: 14px;
+    gap: 18px;
+  }
+  .C .sunshine > .poster {
+    position: relative;
+    top: 0;
+    height: 175px;
+    min-height: 0;
+    border-radius: 20px;
+  }
+  .C .sunshine .poster > .art {
+    object-position: center 52%;
+  }
+  .posterText {
+    bottom: 10%;
+  }
+  .C .posterText h1 {
+    max-width: none;
+    font-size: clamp(2.4rem, 11vw, 4rem);
+    margin: 5px 0;
+  }
+  .posterText button,
+  .posterDate {
+    font-size: 0.85rem;
+    min-height: 25px;
+  }
+  .stamp {
+    width: 74px;
+    right: 4%;
+    top: 7%;
+  }
+  .C .poster:after {
+    background: linear-gradient(45deg, #230b22aa, transparent);
+  }
+  .C .dayBook {
+    padding: 0;
+  }
+  .dayTitle h2 {
+    font-size: 2.65rem;
+  }
+  .dayTitle {
+    margin-bottom: 13px;
+  }
+  .C .decision {
+    padding: 21px 22px;
+  }
+  .C .decision h2 {
+    font-size: 2rem;
+    margin: 12px 0;
+  }
+  .C .decision .inline {
+    margin-top: 16px;
+  }
+  .C .decision p {
+    font-size: 0.96rem;
+  }
+  .C .moment {
+    gap: 10px;
+    grid-template-columns: 44px 1fr 44px 16px;
+  }
+  .B .boardHeading {
+    gap: 6px;
+    margin: 21px auto 16px;
+  }
+  .B .boardHeading h1 {
+    font-size: 2rem;
+  }
+  .B .boardHeading .btn {
+    padding: 0 14px;
+    font-size: 0.87rem;
+    min-height: 41px;
+  }
+  .runline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-bottom: 15px;
+  }
+  .runline button {
+    border-bottom: 1px solid var(--rule);
+    min-width: 0;
+    gap: 1px;
+    padding: 10px 12px;
+  }
+  .runline .now {
+    flex-direction: row;
+    grid-column: 1/-1;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+  }
+  .now b {
+    font-size: 1.18rem;
+  }
+  .runline small {
+    font-size: 0.76rem;
+  }
+  .runline strong {
+    font-size: 0.88rem;
+  }
+  .runline .label {
+    font-size: 0.75rem;
+  }
+  .B .decision {
+    padding: 16px 18px;
+  }
+  .console .rowHead,
+  .planMap .rowHead,
+  .mapFoot {
+    padding: 13px 18px;
+  }
+  .B .decision h2 {
+    font-size: 2rem;
+    margin: 12px 0;
+  }
+  .B .decision .summary > div {
+    padding: 7px 0;
+    font-size: 0.88rem;
+  }
+  .B .decision p {
+    font-size: 0.94rem;
+  }
+  .B .decision .summary {
+    margin-top: 7px;
+  }
+  .B .decision .inline {
+    margin-top: 14px;
+  }
+  .planMap .floor svg {
+    max-width: 64px;
+  }
+  .top,
+  .C .top,
+  .B .top,
+  .guestHeader,
+  .C .guestHeader {
+    height: 60px;
+  }
+  .logo,
+  .guestHeader .coupleMark {
+    font-size: 1.37rem;
+  }
+  .logo svg {
+    width: 28px;
+    height: 28px;
+  }
+  .top .toptools {
+    gap: 2px;
+  }
+  .C .top .outline {
+    display: none;
+  }
+  .top .round {
+    height: 41px;
+    width: 41px;
+  }
+  .two,
+  .app .two.reviewGrid,
+  .C .two,
+  .B .two {
+    gap: 18px;
+  }
+  .welcome {
+    min-height: auto;
+    gap: 26px;
+    margin-top: 0;
+  }
+  .welcomeCopy {
+    padding: 0;
+  }
+  .welcome > .art,
+  .welcome > .poster {
+    min-height: 0;
+    height: 255px;
+  }
+  .title {
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+  }
+  .title > .btn {
+    align-self: start;
+  }
+  .title h1,
+  .B .title h1,
+  .guide h1 {
+    font-size: 2.22rem;
+  }
+  .title p {
+    font-size: 0.95rem;
+  }
+  .crumb {
+    margin-bottom: 3px;
+  }
+  .inner,
+  .guide {
+    padding-top: 13px;
+  }
+  .groups {
+    grid-template-columns: 1fr;
+  }
+  .app .panel {
+    padding: 19px;
+    gap: 16px;
+  }
+  .panel > .line + .line,
+  .panel > .log + .log {
+    margin-top: -16px;
+  }
+  .A .panel:not(.reviewAside, .context, .venuePreview) {
+    padding: 14px 0;
+  }
+  .decision .btn,
+  .btn {
+    font-size: 0.9rem;
+    padding: 9px 16px;
+    min-height: 46px;
+  }
+  .line {
+    font-size: 0.94rem;
+    gap: 10px;
+  }
+  .line .end {
+    font-size: 0.84rem;
+  }
+  .tabs {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .tabs button {
+    padding: 8px 10px;
+    flex: 1;
+    font-size: 0.83rem;
+  }
+  .tabs small {
+    font-size: 0.8rem;
+  }
+  .reviewBody .tabs {
+    flex-wrap: nowrap;
+  }
+  .reviewBody .tabs button {
+    padding: 8px 3px;
+  }
+  .pair,
+  .compare,
+  .searchline {
+    gap: 10px;
+  }
+  .searchline {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .searchline select {
+    padding: 12px 5px;
+  }
+  .searchline input {
+    padding-right: 5px;
+  }
+  .fields {
+    gap: 14px;
+  }
+  .fields .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fields .pair:has([type='datetime-local']) {
+    grid-template-columns: 1fr;
+  }
+  .reviewAside .summary {
+    order: initial;
+  }
+  .notice {
+    padding: 15px;
+  }
+  .notice h3,
+  .compare h3 {
+    font-size: 1.25rem;
+  }
+  .summary > div {
+    font-size: 0.89rem;
+    padding: 11px 0;
+  }
+  .fields input {
+    font-size: 1rem;
+  }
+  .guestWrap {
+    padding-top: 20px;
+  }
+  .guestIntro {
+    margin: 0 0 16px;
+    align-items: end;
+  }
+  .guestIntro h1 {
+    font-size: 2.28rem;
+    margin-top: 4px;
+  }
+  .guestIntro .label {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .guestIntro .txt {
+    font-size: 0.8rem;
+  }
+  .nextStep {
+    padding: 20px;
+  }
+  .guest .nextStep .bigTime {
+    font-size: 4.6rem;
+    margin: 12px 0;
+  }
+  .nextStep h2 {
+    font-size: 1.64rem;
+    margin: 10px 0;
+  }
+  .nextStep p {
+    font-size: 0.96rem;
+  }
+  .nextStep .inline {
+    gap: 8px;
+  }
+  .contact {
+    gap: 6px;
+  }
+  .nextStep .inline .btn {
+    flex: 1;
+  }
+  .nextStep .summary {
+    margin-top: 10px;
+  }
+  .app .nextStep .inline .btn {
+    font-size: 0.87rem;
+    padding: 8px;
+  }
+  .guestHeader > .txt {
+    font-size: 0.82rem;
+  }
+  .sidePortrait {
+    min-height: 0;
+    height: 260px;
+  }
+  .invitation,
+  .A .invitation {
+    padding: 0;
+    min-height: 0;
+    gap: 0;
+  }
+  .invitation .portrait,
+  .C .portrait {
+    min-height: 0;
+    height: 280px;
+  }
+  .A .invitation .portrait {
+    min-height: 0;
+    height: 235px;
+    width: 61%;
+    margin-top: 30px;
+  }
+  .A .invitation {
+    gap: 6px;
+  }
+  .A .procession {
+    height: 91px;
+    margin: 0;
+    grid-column: 1;
+  }
+  .app .inviteCopy {
+    padding: 27px 14px;
+    gap: 15px;
+  }
+  .app .inviteCopy h1 {
+    font-size: clamp(2.45rem, 11.2vw, 4rem);
+  }
+  .inviteCopy p {
+    font-size: 1rem;
+  }
+  .inviteCopy .inline {
+    gap: 8px;
+  }
+  .B .stub {
+    padding: 16px;
+    gap: 8px;
+  }
+  .perforation {
+    margin: 0;
+    width: 100%;
+    height: 26px;
+  }
+  .routeTitle {
+    gap: 10px;
+    margin-top: 22px;
+    margin-bottom: 16px;
+  }
+  .routeTitle .label {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .routeTitle h1 {
+    font-size: 2rem;
+    margin-top: 4px;
+  }
+  .routeTitle p {
+    font-size: 0.83rem;
+    margin-top: 6px;
+  }
+  .seatBadge {
+    padding: 12px 0;
+  }
+  .seatBadge span {
+    padding: 0 13px;
+    font-size: 0.8rem;
+  }
+  .seatBadge b {
+    font-size: 2rem;
+  }
+  .mapArea {
+    padding: 10px 0;
+    border: none;
+    background: none;
+    margin: 6px auto;
+  }
+  .seatmap {
+    padding: 14px 6px;
+  }
+  .floor {
+    gap: 4px 2%;
+  }
+}
