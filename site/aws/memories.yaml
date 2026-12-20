@@ -66,7 +66,7 @@ Resources:
             Action: s3:*
             Resource: [!GetAtt Album.Arn, !Sub '${Album.Arn}/*']
             Condition:
-              Bool: {'aws:SecureTransport': 'false'}
+              Bool: {'aws:SecureTransport': false}
   Logs:
     Type: AWS::Logs::LogGroup
     Metadata:
@@ -89,20 +89,26 @@ Resources:
           - Effect: Allow
             Principal: {Service: lambda.amazonaws.com}
             Action: sts:AssumeRole
-      Policies:
-        - PolicyName: DevelopPhotos
-          PolicyDocument:
-            Version: '2012-10-17'
-            Statement:
-              - Effect: Allow
-                Action: [s3:GetObject, s3:DeleteObject]
-                Resource: !Sub '${Album.Arn}/incoming/${Wedding}/*.jpg'
-              - Effect: Allow
-                Action: s3:PutObject
-                Resource: !Sub '${Album.Arn}/ready/${Wedding}/*/*.jpg'
-              - Effect: Allow
-                Action: [logs:CreateLogStream, logs:PutLogEvents]
-                Resource: !GetAtt Logs.Arn
+      ManagedPolicyArns: [!Ref DevelopPhotos]
+  DevelopPhotos:
+    Type: AWS::IAM::ManagedPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Review the processor permissions independently of its trust policy.
+        must: Limit image access to the configured wedding and logs to the processor group.
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: [s3:GetObject, s3:DeleteObject]
+            Resource: !Sub '${Album.Arn}/incoming/${Wedding}/*.jpg'
+          - Effect: Allow
+            Action: s3:PutObject
+            Resource: !Sub '${Album.Arn}/ready/${Wedding}/*/*.jpg'
+          - Effect: Allow
+            Action: [logs:CreateLogStream, logs:PutLogEvents]
+            Resource: !GetAtt Logs.Arn
   Processor:
     Type: AWS::Lambda::Function
     Metadata:
