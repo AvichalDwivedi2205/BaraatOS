@@ -638,3 +638,325 @@
     opacity: 1;
   }
 }
+@media (max-width: 840px) {
+  .D .masthead {
+    padding: 0 21px;
+    gap: 0;
+  }
+  .identityGroup {
+    gap: 10px;
+  }
+  .modeSwitch {
+    gap: 1px;
+  }
+  .modeSwitch button {
+    padding: 0 12px;
+  }
+  .profileToggle {
+    gap: 7px;
+  }
+}
+@media (max-width: 700px) {
+  :root[data-v='D'] {
+    --top: 112px;
+  }
+  .D .masthead {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 61px 51px;
+    padding: 0 18px;
+  }
+  .masthead nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .chatLogo {
+    font-size: 24px;
+  }
+  .profileToggle {
+    font-size: 13px;
+  }
+  .profileToggle img,
+  .initialAvatar {
+    width: 29px;
+    height: 29px;
+  }
+  .modeSwitch {
+    gap: 6px;
+  }
+  .modeSwitch button {
+    padding: 0 15px;
+    min-height: 37px;
+  }
+  .quietWidth {
+    width: calc(100% - 36px);
+  }
+  .birds {
+    width: 172px;
+    margin-bottom: 19px;
+  }
+  .welcomeGroup h1 {
+    font-size: clamp(30px, 8.9vw, 42px);
+    letter-spacing: -0.04em;
+  }
+  .newRoom,
+  .emptyQueue {
+    padding-bottom: max(19dvh, 94px);
+  }
+  .newRoom .composerDock {
+    margin-top: 24px;
+  }
+  .askBox {
+    border-radius: 20px;
+    padding: 15px 12px 12px;
+  }
+  .askBox textarea {
+    font-size: 16px;
+    min-height: 45px;
+    padding: 0 4px;
+  }
+  .askControls {
+    margin-top: 10px;
+    gap: 3px;
+  }
+  .goButton {
+    width: 38px;
+    height: 38px;
+  }
+  .simpleIcon,
+  .topicButton,
+  .plainAction {
+    min-height: 40px;
+  }
+  .addButton {
+    width: 36px;
+    min-height: 36px;
+  }
+  .topicButton {
+    max-width: calc(100vw - 152px);
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .topicsPop {
+    left: -37px;
+    width: min(240px, 78vw);
+  }
+  .working .roomWrap,
+  .past {
+    padding-top: 35px;
+  }
+  .working .composerDock {
+    padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+  }
+  .working .askBox textarea {
+    min-height: 30px;
+  }
+  .decisionText h1 {
+    margin: 16px 0 11px;
+    font-size: 36px;
+  }
+  .decisionText > p,
+  .turn {
+    font-size: 16px;
+  }
+  .decisionTop {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .lineActions {
+    margin-top: 18px;
+    gap: 5px 18px;
+  }
+  .caseNav .simpleIcon {
+    width: 33px;
+  }
+  .caseName {
+    padding: 5px;
+  }
+  .decisionBottom {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pairFact {
+    font-size: 14px;
+  }
+  .tripOptions button {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .subnav {
+    gap: 20px;
+  }
+  .subnav button {
+    font-size: 14px;
+  }
+  .entry summary {
+    font-size: 16px;
+  }
+  .entry small {
+    font-size: 13px;
+  }
+  .floater button {
+    min-height: 44px;
+  }
+  .floater {
+    max-height: calc(100dvh - var(--top) - 16px);
+  }
+  .composerDock .floater {
+    max-height: calc(52dvh - 90px);
+  }
+  .D.host .toast {
+    max-width: 90vw;
+    width: max-content;
+  }
+}
+@media (max-width: 365px) {
+  .profileToggle > span:nth-child(2) {
+    display: none;
+  }
+  .modeSwitch button {
+    padding: 0 12px;
+  }
+  .subnav {
+    gap: 14px;
+  }
+  .subnav button {
+    font-size: 13px;
+  }
+  .decisionTop {
+    font-size: 12px;
+  }
+}
+@media (max-height: 570px) {
+  :root[data-v='D'] {
+    --top: 60px;
+  }
+  .D .masthead {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+  }
+  .profileToggle > span:nth-child(2),
+  .chatLogo,
+  .newRoom .birds {
+    display: none;
+  }
+  .modeSwitch {
+    gap: 2px;
+  }
+  .modeSwitch button {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  .newRoom,
+  .emptyQueue {
+    padding: 18px 0 33px;
+  }
+  .working .roomWrap {
+    padding-top: 12px;
+  }
+  .working .composerDock {
+    position: relative;
+  }
+  .composerDock .floater {
+    max-height: 48dvh;
+  }
+  .newRoom .composerDock {
+    margin-top: 14px;
+  }
+}
+@media (max-height: 570px) and (max-width: 420px) {
+  .D .masthead {
+    padding-inline: 12px;
+  }
+  .profileToggle svg {
+    display: none;
+  }
+  .modeSwitch button {
+    padding-inline: 7px;
+  }
+}
+
+.D .entry:first-of-type {
+  margin-top: 0;
+}
+.D .decisionText h1 {
+  text-wrap: balance;
+}
+.D .modeSwitch [aria-current='page']:hover {
+  background: #e7efe7;
+}
+.D .answer p {
+  overflow-wrap: anywhere;
+}
+.D .welcomeGroup em {
+  margin-left: 0.035em;
+}
+.D .caseName:only-child {
+  cursor: default;
+}
+.D .threadTitle {
+  position: sticky;
+  top: var(--top);
+  background: var(--paper);
+  z-index: 3;
+}
+.D .threadTitle .simpleIcon {
+  color: var(--brand);
+}
+.D .messages:has(> .turn) {
+  padding-bottom: 20px;
+}
+@media (max-width: 700px) {
+  .D .profile {
+    margin-right: -8px;
+  }
+  .D .entry {
+    padding: 8px 0;
+  }
+}
+.D .nextStep {
+  background: var(--tint);
+  border-radius: 20px;
+}
+.D .guestWrap .update {
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--rule);
+}
+.D .guestWrap .update span {
+  flex: 1;
+}
+.D .guestWrap .agendaPanel,
+.D .guestWrap .stay {
+  border: 0;
+  padding: 8px 0;
+  background: transparent;
+}
+.D .guestWrap .agendaPanel .moment.past {
+  display: none;
+}
+.D .guestWrap .agendaPanel .moment {
+  margin-top: 0;
+  padding-block: 10px;
+}
+.D .guestWrap .agendaPanel > .rowHead h2 {
+  font-size: 1.8rem;
+}
+.D .toast {
+  animation: arriveToast 0.18s ease-out;
+}
+@keyframes arriveToast {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.D .guestWrap .timeline .past {
+  padding: 0;
+}
